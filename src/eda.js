@@ -1,0 +1,77 @@
+// Local bridge. Inputs are always staged into disposable copies.
+const fs = require('node:fs')
+const os = require('node:os')
+const path = require('node:path')
+const {execFile} = require('node:child_process')
+const {promisify} = require('node:util')
+const run = promisify(execFile)
+const exe = process.env.EDA_CLI || (process.platform === 'win32' ? 'lceda-pro.exe' : 'easyeda-pro')
+async function command(...args) {
+  const {stdout} = await run(exe,args,{windowsHide:true,timeout:160000,maxBuffer:64*1024*1024})
+  const result = JSON.parse(stdout.trim())
+  if (!result.ok) throw Error(result.error?.message || 'EDA 命令失败')
+  return result.value
+}
+const read = `const pause=ms=>new Promise(r=>setTimeout(r,ms))
+let pages
+for(let i=0;i<80;i++){
+  try{pages=await eda.dmt_Schematic.getAllSchematicPagesInfo()}catch{}
+  if(pages?.length)break
+  await pause(500)
+}
+if(!pages?.length)throw Error("未加载本地工程，请切换到半离线模式后重试")
+const owners=new Set(pages.map(p=>p.schematicUuid||p.schematicId))
+if(owners.size>1)throw Error('请提供单原理图工程')
+for(const page of pages){
+ const tab=await eda.dmt_EditorControl.openDocument(page.uuid)
+ if(!tab || !(await eda.dmt_EditorControl.waitForDocumentReady(tab)))throw Error('打开图页失败')
+}
+const sync=await eda.sch_Document.waitForAllDocsConsistent({timeoutMs:30000})
+if(!sync?.ok)throw Error('同步超时')
+const violations=await eda.sch_Drc.check(true,false,true)
+const passed=await eda.sch_Drc.check(true,false,false)
+const net=await eda.sch_ManufactureData.getNetlistFile('PinBridge','JLCEDA')
+if(!net)throw Error('导出网表失败')
+let png
+if(__CLI__.args.preview){
+ const f=await eda.sch_ManufactureData.getPngFile('adapter')
+ if(f){
+  const bytes=new Uint8Array(await f.arrayBuffer())
+  let s=''
+  for(let i=0;i<bytes.length;i+=32768)s+=String.fromCharCode(...bytes.subarray(i,i+32768))
+  png=btoa(s)
+ }
+}
+return {net:JSON.parse(await net.text()),passed,violations,png,pages:pages.length}`
+function stage(input,dir) {
+  if(!input.endsWith('.eprj3') || !fs.lstatSync(input).isFile()) throw Error('请选择 .eprj3 文件')
+  const project=JSON.parse(fs.readFileSync(input,'utf8').replace(/^\uFEFF/,''))
+  if(Object.keys(project.profile?.schematics||{}).length!==1) throw Error('仅支持单原理图文件夹工程')
+  const root=path.dirname(input)
+  if(path.relative(root,dir).split(path.sep)[0]!=='..' && !path.isAbsolute(path.relative(root,dir))) throw Error('临时目录不能放在输入工程内')
+  fs.copyFileSync(input,path.join(dir,path.basename(input)))
+  for(const name of ['sch','pcb','library','lib','resources','config']){
+    const src=path.join(root,name)
+    if(fs.existsSync(src))fs.cpSync(src,path.join(dir,name),{recursive:true,filter:f=>{
+      if(fs.lstatSync(f).isSymbolicLink()) throw Error('不读取符号链接')
+      return true
+    }})
+  }
+  return path.join(dir,path.basename(input)).replaceAll('\\','/')
+}
+async function exportProject(input,preview=false){
+  const temp=fs.mkdtempSync(path.join(process.env.PINBRIDGE_TEMP||os.tmpdir(),'pinbridge-'))
+  let win
+  try {
+    const file=stage(path.resolve(input),temp)
+    win=await command('open','--path',file,'--headless','true')
+    if(!win.headless||!win.sessionId||path.resolve(win.path)!==path.resolve(file))throw Error('无法确认独立 EDA 窗口')
+    const result=await command('invoke','--session',String(win.sessionId),'--timeout','125000','--args',JSON.stringify({preview}),'--code',read)
+    if(!result.net?.components || !Array.isArray(result.violations))throw Error('网表或 DRC 结果不完整')
+    return result
+  }finally{
+    if(win?.headless && win.sessionId)await command('session','close','--session',String(win.sessionId),'--destroy','true')
+    fs.rmSync(temp,{recursive:true,force:true})
+  }
+}
+module.exports={command,exportProject}
