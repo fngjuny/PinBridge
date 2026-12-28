@@ -1,0 +1,7 @@
+runs/
+.env*
+node_modules/
+*.log
+*.tmp
+private/
+.DS_Store

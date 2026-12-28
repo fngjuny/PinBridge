@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.esch2 -text
+*.eprj3 -text
+*.enet -text
+*.png binary
+*.mp4 binary
