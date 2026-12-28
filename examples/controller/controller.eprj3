@@ -1,0 +1,62 @@
+{
+  "name": "controller",
+  "owner_uuid": "eddeaf56ae90c4de6f2d7f488be00d27",
+  "creator_uuid": "eddeaf56ae90c4de6f2d7f488be00d27",
+  "created_at": "2026-12-28 21:40:37",
+  "updated_at": "2026-12-28 21:40:37",
+  "modifier_uuid": "eddeaf56ae90c4de6f2d7f488be00d27",
+  "content": "",
+  "archive": false,
+  "cbb_project": 0,
+  "thumb": "",
+  "ticket": 1,
+  "g_ticket": 1,
+  "boards": [],
+  "block_symbol_attrs_groups": {},
+  "default_sheet": "",
+  "branch_uuid": "",
+  "pcb_count": 0,
+  "format": "folder",
+  "profile": {
+    "boards": {
+      "bc6e340239e904c4": {
+        "uuid": "bc6e340239e904c4",
+        "title": "Board1",
+        "zIndex": 1
+      }
+    },
+    "schematics": {
+      "9e7e6260fe566d2a": {
+        "uuid": "9e7e6260fe566d2a",
+        "name": "Schematic1",
+        "board": "bc6e340239e904c4",
+        "source": "",
+        "version": "1798461637415",
+        "updateTime": 1798461637415
+      }
+    },
+    "sheets": {
+      "d413915438269252": {
+        "uuid": "d413915438269252",
+        "title": "P1",
+        "schematic_uuid": "9e7e6260fe566d2a",
+        "zIndex": 1,
+        "source": "",
+        "version": "1798461637416",
+        "updateTime": 1798461637416
+      }
+    },
+    "pcbs": {},
+    "panels": {},
+    "blockSymbols": {},
+    "owner": {
+      "uuid": "eddeaf56ae90c4de6f2d7f488be00d27"
+    },
+    "simSchematics": {},
+    "simulations": {}
+  },
+  "config": {
+    "defaultSheet": "",
+    "settings": {}
+  }
+}
