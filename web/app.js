@@ -52,6 +52,8 @@ function reset(){
  }).join('')+'</svg><h2>两块板，一根四针线缆</h2><p>选择接口限制后开始检查，查看针号、冲突与可用方案。</p></div>'
 }
 function note(){
+ const c=cases[id]
+ $('files').innerHTML=c.boards.map((n,i)=>'<div><b>'+esc(c.ref[i])+'</b>'+esc(n)+'</div>').join('')+'<small>'+esc(c.volts.voltage)+' V　→　'+esc((id==='E'&&$('supply').checked?'3–3.6':c.volts.allowed?.join('–'))||'待确认')+' V　/　I²C</small>'
  $('notice').textContent=($('engine').value==='rules'?'规则模式忽略自然语言，按勾选项执行。':'模型将接收需求和接口摘要。')+($('live').checked?'使用本地客户端，请等待。':'使用已导出网表。')
 }
 function choose(k){
@@ -59,7 +61,7 @@ function choose(k){
  id=k
  const c=cases[id]
  for(const b of $('tabs').children)b.classList.toggle('on',b.dataset.k===k)
- $('files').innerHTML=c.boards.map((n,i)=>'<div><b>'+esc(c.ref[i])+'</b>'+esc(n)+'</div>').join('')+'<small>'+esc(c.volts.voltage)+' V　→　'+esc(c.volts.allowed?.join('–')||'待确认')+' V　/　I²C</small>'
+
  $('prompt').value=c.prompt
  $('cable').value=c.cable.join(' ')
  for(const name of ['rewire','adapter']){$(name).checked=c.limits[name];$(name).disabled=!c.limits[name]}

@@ -4,3 +4,4 @@
 *.enet -text
 *.png binary
 *.mp4 binary
+*.cmd text eol=crlf

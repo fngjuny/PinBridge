@@ -57,4 +57,11 @@ async function handle(req,res){
   results.set(result.id,true);state.result=result
  }catch(e){state.error=e.message.slice(0,480)}
 }
-http.createServer((req,res)=>handle(req,res).catch(e=>send(res,{error:e.message},400))).listen(port,host,()=>console.log('PinBridge · '+url))
+http.createServer((req,res)=>handle(req,res).catch(e=>send(res,{error:e.message},400))).listen(port,host,()=>{
+ console.log('PinBridge · '+url)
+ if(process.platform==='win32'&&process.argv.includes('--open')){
+   require('node:child_process').execFile('rundll32.exe',['url.dll,FileProtocolHandler',url],{windowsHide:true},e=>{
+     if(e)console.log('请在浏览器打开 '+url)
+   })
+ }
+})
