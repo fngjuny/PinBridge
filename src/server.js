@@ -11,7 +11,7 @@ const here=path.join(__dirname,'..','web')
 const results=new Map(),tasks=new Map()
 const files={'/':'index.html','/app.js':'app.js','/styles.css':'styles.css'}
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.json':'application/json; charset=utf-8','.png':'image/png'}
-function publicCase(j){return {title:j.title,prompt:j.prompt,limits:j.limits,volts:j.electrical,ref:[j.a.ref,j.b.ref],cable:j.cable,boards:[j.a,j.b].map(x=>path.basename(x.project))}}
+function publicCase(j){return {title:j.title,prompt:j.prompt,limits:j.limits,volts:j.electrical,ref:[j.a.ref,j.b.ref],cable:j.cable??[1,2,3,4],boards:[j.a,j.b].map(x=>path.basename(x.project))}}
 const cases=Object.fromEntries(Object.keys(samples).map(k=>[k,publicCase(sample(k))]))
 if(job)cases.X=publicCase(job)
 function send(res,data,status=200){res.writeHead(status,{'Content-Type':types['.json']});res.end(JSON.stringify(data))}

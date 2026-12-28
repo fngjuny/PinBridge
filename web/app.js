@@ -42,7 +42,7 @@ function render(r){
  $('details').innerHTML='<div class="row"><h3>核验依据与文件</h3><span><a download href="'+path+'result.json">下载报告</a>'+(r.project&&r.mode==='eda'?'<a download href="'+path+'adapter.enet">回读网表</a><a target="_blank" href="'+path+'preview.png">原理图</a>':'')+'</span></div>'+
  (r.project?'<p class="sub">工程位置　runs/'+esc(r.id)+'/adapter/PinBridge.eprj3</p>':'')+
  '<details><summary>沿网络查看器件脚号和资料</summary>'+d.ends.map(e=>e.links.map(p=>'<div><b>'+esc(e.ref)+'.'+p.pin+'　'+esc(p.net)+'</b>　'+p.evidence.map(x=>esc(x.ref+'.'+x.num+' '+x.part+' '+x.name+' · '+x.citation)).join(' / ')+'</div>').join('')).join('')+
- '<div>供电 '+esc(d.electrical.voltage)+' V　模块 '+esc(d.electrical.allowed?.join('–')||'未知')+' V　上拉 '+esc(d.electrical.pullup)+' V</div></details><details><summary>查看执行过程</summary><div class="trace">'+r.trace.map(esc).join('<br>')+'</div></details>'
+ '<div>供电 '+esc(d.electrical.voltage)+' V　模块 '+esc(d.electrical.allowed?.join('–')||'未知')+' V　上拉 '+esc(d.electrical.pullup)+' V</div><div>供电依据　'+esc(d.electrical.sourceBasis||'待补充')+'　/　'+esc(d.electrical.sinkBasis||'待补充')+'</div><div>总线依据　'+esc(d.electrical.logicBasis||'待补充')+'</div></details><details><summary>查看执行过程</summary><div class="trace">'+r.trace.map(esc).join('<br>')+'</div></details>'
 }
 function reset(){
  $('details').hidden=true
@@ -53,7 +53,7 @@ function reset(){
 }
 function note(){
  const c=cases[id]
- $('files').innerHTML=c.boards.map((n,i)=>'<div><b>'+esc(c.ref[i])+'</b>'+esc(n)+'</div>').join('')+'<small>'+esc(c.volts.voltage)+' V　→　'+esc((id==='E'&&$('supply').checked?'3–3.6':c.volts.allowed?.join('–'))||'待确认')+' V　/　I²C</small>'
+ $('files').innerHTML=c.boards.map((n,i)=>'<div><b>'+esc(c.ref[i])+'</b>'+esc(n)+'</div>').join('')+'<small>'+esc(c.volts?.voltage??"待确认")+' V　→　'+esc((id==='E'&&$('supply').checked?'3–3.6':c.volts?.allowed?.join('–'))||'待确认')+' V　/　I²C</small>'
  $('notice').textContent=($('engine').value==='rules'?'规则模式忽略自然语言，按勾选项执行。':'模型将接收需求和接口摘要。')+($('live').checked?'使用本地客户端，请等待。':'使用已导出网表。')
 }
 function choose(k){
