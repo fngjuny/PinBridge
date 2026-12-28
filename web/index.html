@@ -1,0 +1,17 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="pb" content="__TOKEN__"><title>对针 · PinBridge</title><link rel="stylesheet" href="/styles.css"></head>
+<body><header><div class="wrap nav"><div class="logo"><svg viewBox="0 0 36 36" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9h9l8 18h7M6 27h9l8-18h7"/><circle cx="5" cy="9" r="3"/><circle cx="5" cy="27" r="3"/><circle cx="31" cy="9" r="3"/><circle cx="31" cy="27" r="3"/></svg>PinBridge <b>对针</b></div><span>跨板接线检查<span class="hide">　 /　嘉立创 EDA</span></span><span class="live">本地工作台</span></div></header>
+<main class="wrap"><div class="intro"><h1>检查板间连接</h1><div id="tabs"></div></div>
+<div class="layout"><aside>
+<h2>接口与约束</h2>
+<div id="files"></div>
+<label>线缆映射 <small>主控 1–4 脚对应的远端针号</small><input id="cable" autocomplete="off"></label>
+<label>接线需求<textarea id="prompt" rows="3" maxlength="1200"></textarea></label>
+<div class="checks"><label><input type="checkbox" id="rewire">允许换线</label><label><input type="checkbox" id="adapter">允许加转接板</label></div>
+<label id="answer"><input type="checkbox" id="supply">补充模块输入范围 3.0–3.6 V</label>
+<hr><label>决策方式<select id="engine"><option value="codex">Codex · AI Agent</option><option value="api">兼容 API · AI Agent</option><option value="rules">离线规则 · 不调用模型</option></select></label>
+<label><input type="checkbox" id="live">实时读取 EDA 工程并执行 DRC</label>
+<label id="break"><input type="checkbox" id="negative">在转接副本断开 J2.4 做负测</label>
+<button id="run">开始检查　→</button><small id="notice"></small></aside>
+<section><article id="result" aria-live="polite"></article><article id="details" hidden></article></section>
+</div><footer>PinBridge　·　仅验证四针 I²C 的指定连接与已知电压条件。图中数字表示针号，实际插接面方向需另行确认。</footer></main>
+<script src="/app.js"></script></body></html>
