@@ -12,12 +12,24 @@ function identify(file){
 async function analyze({id='C',job,base=root,engine='codex',native=false,output='runs',negative=false,progress=()=>{},loadNet}={}){
  job=job||sample(id)
  if(!job.limits || typeof job.prompt!=='string'||!job.prompt.trim())throw Error('需要有效的需求和硬约束')
- const files=[job.a,job.b].map(e=>path.resolve(base,e.project))
+ if(!core.validMap(job.cable??core.seq))throw Error('请填写 1–4 四个针号，每个针号只用一次')
+ if(!['codex','api','rules'].includes(engine))throw Error('请选择有效的决策方式')
+ const files=[job.a,job.b].map((e,i)=>{
+   const side=i?'模块':'主控'
+   if(typeof e?.project!=='string'||!e.project.endsWith('.eprj3'))throw Error(side+'需指定 .eprj3 文件夹工程')
+   if(typeof e.ref!=='string'||!e.ref.trim())throw Error('请填写'+side+'连接器位号')
+   if(e.sources!=null&&!Array.isArray(e.sources))throw Error(side+'的 sources 需要使用数组')
+   return path.resolve(base,e.project)
+ })
  const mode=native?'eda':'snapshot'
  const trace=[]
  const log=(msg)=>{trace.push(msg);progress(msg)}
  const src=files.map(f=>native?f:f.replace(/\.eprj3$/,'.enet'))
  if(src.some(f=>!f.endsWith(native?'.eprj3':'.enet')))throw Error('输入类型不匹配')
+ for(const file of src){
+   if(!fs.existsSync(file))throw Error(native?'找不到工程 '+path.basename(file)+'，请检查配置中的相对路径':
+     '缺少网表 '+path.basename(file)+'，请开启实时读取，或将同名 .enet 放到工程旁')
+ }
  const hashes=src.map(identify)
  log(native?'打开两份 EDA 工程副本并导出网表':'载入两份 JLCEDA 网表快照')
  const exports=await Promise.all(src.map(f=>loadNet?loadNet(f):native?eda.exportProject(f):{net:json(f)}))
@@ -46,7 +58,7 @@ async function analyze({id='C',job,base=root,engine='codex',native=false,output=
    if(!native)return {...local,source:'template'}
    const result=await eda.exportProject(f,tag==='adapter')
    save(path.join(dir,tag+'.enet'),result.net)
-   if(result.png)fs.writeFileSync(path.join(dir,'preview.png'),Buffer.from(result.png,'base64'))
+   if(result.png){fs.writeFileSync(path.join(dir,'preview.png'),Buffer.from(result.png,'base64'));r.preview=true}
    const measured=adapter.verify(d,result.net)
    return {...measured,ok:measured.ok&&result.passed&&local.ok,source:'eda',drc:result.passed,violations:result.violations,template:local.ok}
   }

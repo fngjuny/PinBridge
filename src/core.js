@@ -9,6 +9,7 @@ const candidates=permutations(seq)
 function validMap(m) {
   return Array.isArray(m) && m.length===4 && seq.every(x=>m.includes(x))
 }
+const documented=x=>typeof x==='string'&&x.trim().length>0
 function parse(net) {
   assert(net && net.components && typeof net.components==='object','需要嘉立创 JLCEDA 格式网表')
   const byRef=new Map(), nodes=new Map()
@@ -36,8 +37,11 @@ function trace(net,port) {
     const peers=(nodes.get(n)||[]).filter(p=>p.ref!==port.ref)
     const evidence=[]
     for(const p of peers){
-      const match=port.sources?.find(x=>x.ref===p.ref && x.part===p.part && x.citation && roles.includes(x.pins?.[p.num]))
-      if(match)evidence.push({...p,role:match.pins[p.num],citation:match.citation})
+      for(const source of port.sources??[]){
+        if(source.ref!==p.ref||!documented(p.part)||source.part!==p.part||!documented(source.citation))continue
+        const role=source.pins?.[p.num]
+        if(roles.includes(role))evidence.push({...p,role,citation:source.citation})
+      }
     }
     const labels=new Set(evidence.map(e=>e.role))
     const alias={GND:'GND',VSS:'GND',VCC:'VCC',VBUS:'VCC',VDD:'VCC','3V3':'VCC','5V':'VCC',SDA:'SDA',SCL:'SCL'}
@@ -60,20 +64,30 @@ function inspect(job,nets){
   const range=r=>Array.isArray(r)&&r.length===2&&r.every(positive)&&r[0]<=r[1]
   const v=volts.voltage, r=volts.allowed
   const at=ends.map(x=>x.ref+'.'+(x.links.find(i=>i.role==='VCC')?.pin??'?')).join(' → ')
-  if(!positive(v)||!volts.sourceBasis)missing.push('请确认主控供电电压和依据')
-  if(!range(r)||!volts.sinkBasis)missing.push('请提供模块允许输入电压范围及其依据')
+  if(!positive(v)||!documented(volts.sourceBasis))missing.push('请确认主控供电电压和依据')
+  if(!range(r)||!documented(volts.sinkBasis))missing.push('请提供模块允许输入电压范围及其依据')
   if(positive(v)&&range(r)&&(v<r[0]||v>r[1]))issues.push(at+' 供电 '+v+' V 超出模块 '+r.join('–')+' V')
   if(!['source','sink'].includes(volts.aMode)||!['source','sink'].includes(volts.bMode))missing.push('请确认两端供电方向')
   else if(volts.aMode!=='source'||volts.bMode!=='sink')issues.push('本版限定主控供电、模块受电，当前方向冲突')
-  if(!positive(volts.pullup)||!range(volts.aLogic)||!range(volts.bLogic)||!volts.logicBasis)missing.push('请确认上拉电压和两端允许的总线电平范围')
-  for(const allowed of [volts.aLogic,volts.bLogic]){
-    if(range(allowed)&&positive(volts.pullup)&&(volts.pullup<allowed[0]||volts.pullup>allowed[1]))issues.push('上拉 '+volts.pullup+' V 与信号范围 '+allowed.join('–')+' V 冲突')
+  if(!positive(volts.pullup)||!range(volts.aLogic)||!range(volts.bLogic)||!documented(volts.logicBasis))missing.push('请确认上拉电压和两端允许的总线电平范围')
+  for(const [side,allowed] of [['主控',volts.aLogic],['模块',volts.bLogic]]){
+    if(range(allowed)&&positive(volts.pullup)&&(volts.pullup<allowed[0]||volts.pullup>allowed[1]))issues.push('上拉 '+volts.pullup+' V 与'+side+'信号范围 '+allowed.join('–')+' V 冲突')
   }
   for(const end of ends){
     const unknown=end.links.filter(p=>!p.net||!p.role)
     if(unknown.length)missing.push('请核对 '+unknown.map(p=>end.ref+'.'+p.pin).join('、')+' 的器件脚号依据或冲突标注')
-    if(new Set(end.links.map(p=>p.net)).size<4||new Set(end.links.map(p=>p.role).filter(Boolean)).size<4-unknown.length)
-      issues.push(end.ref+' 存在合并网络或重复功能')
+    // Missing network names are not evidence of a short between open pins.
+    for(const key of ['net','role']){
+      const groups=new Map()
+      for(const pin of end.links){
+        if(!pin[key])continue
+        if(!groups.has(pin[key]))groups.set(pin[key],[])
+        groups.get(pin[key]).push(end.ref+'.'+pin.pin)
+      }
+      for(const [name,pins] of groups){
+        if(pins.length>1)issues.push(pins.join('、')+(key==='net'?' 共享网络 ':' 重复功能 ')+name)
+      }
+    }
     const label=end.links.find(p=>p.role==='VCC')?.net?.toUpperCase()
     const nominal=({'3V3':3.3,'5V':5,'3.3V':3.3})[label]
     if(typeof nominal==='number'&&positive(v)&&Math.abs(nominal-v)>0.05)issues.push(end.ref+' 电源标注与给定电压矛盾')
