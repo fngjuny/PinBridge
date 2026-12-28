@@ -1,19 +1,78 @@
-# 对针 PinBridge
+# PinBridge 对针 · 四针 I²C 跨板接线 Agent
 
 #嘉立创EDA AI生态热身赛
 
-AI Agent 赛道 · 嘉立创 EDA 跨板接线检查与转接原理图生成
+**主控和传感器都打样了，手里的直通线能用吗？** 在示例 B 中，主控的 IO_A 和 IO_B 分别连到 PB7、PB6。按直通线插接，SDA 会接到 SCL。对针沿网表找到器件脚号，给出 **3→4、4→3** 的换线表。如果两端已灌胶，Agent 可单独生成转接原理图，调用嘉立创 EDA 回读连接，并用故意断开的副本检查能否发现故障。
 
-## 立项目标
+[演示视频 · 约 88 秒](docs/demo.mp4) · [目标验收表](docs/验收.md) · [七组实测记录](evidence/suite.json) · [转接原理图](evidence/C/preview.png)
 
-输入两份嘉立创 EDA 工程及四针 I²C 接口限制，沿网表追踪到器件，给出直连、换线或独立转接原理图。证据不足时追问，已知电气冲突时阻止接线。保留源工程，回读转接网表逐针校验。
+![案例 C 的真实运行界面，转接方案四条路径通过并拦截副本断线](docs/workbench.png)
 
-|验收|预期|
+## 三分钟试跑
+
+安装 [Node.js](https://nodejs.org/) 22 或以上版本。下载源码后解压，在含有 package.json 的目录运行下列命令。项目仅使用 Node.js 自带模块，无需安装 npm 包。
+
+```sh
+node --version
+node --test
+node src/server.js
+```
+
+打开 http://127.0.0.1:4177 。Windows 也可双击 **Start-PinBridge.cmd**，窗口保留期间可使用工作台，按 Ctrl+C 停止。
+
+1. 首先选 **B 允许换线**，将决策方式切为 **离线规则**，保持实时读取关闭，点击检查。对照第 3、4 脚的当前和目标角色，再将线序改成 `1 2 4 3` 复查，应可沿用线缆。
+2. 切到 **C 锁定线缆**，保留断线测试。结果中的工程位置指向新建的文件夹，连同 sch 子目录一起保留。离线模式使用已导出的网表和固定模板，结果标明未运行 DRC。
+3. 配好下面的两个客户端后，选择 **Codex · AI Agent**，勾选实时读取，再检查 C。查看模型结论、逐针证据、运行记录、回读网表和原理图。实时任务可能需要数分钟。
+
+## 真实 Agent 与 EDA 环境
+
+本次实测为 Windows、Node.js 26.15.0、嘉立创 EDA 专业版 4.1.140、OpenAI Codex CLI v0.180.0-alpha.5.1。七条模型记录均由本机 CLI 回报为 `gpt-6.3-astra`。这是运行时标识，其他账号或版本可能提供不同模型。复测可使用当前账号可用的模型，保留报告中的实际名称。
+
+- 按[嘉立创 EDA CLI 文档](https://prodocs.lceda.cn/cn/api/guide/cli.html)配置本地客户端，启用 CLI，确认能打开半离线文件夹工程。运行 `lceda-pro.exe doctor`。找不到程序时，在 PowerShell 设置 `$env:EDA_CLI='D:\EDA\lceda-pro\lceda-pro.exe'`，按实际位置修改。
+- 安装支持结构化输出的 Codex CLI，完成登录，用 `codex login status` 确认。可用 `PB_CODEX` 指定可执行文件完整路径，用 `PB_MODEL` 指定模型。较早 CLI 可能缺少本项目所用选项，参见 [src/model.js](src/model.js)。
+- 另有 `--engine api` 可连兼容 Chat Completions 和 JSON 输出的服务。设置环境变量 `PB_BASE_URL`（例如服务的 /v1 地址）、`PB_MODEL` 及服务需要的 `PB_API_KEY`。此适配器未计入本次厂商实测。切勿把密钥写入仓库。
+- 模型模式会发送文字描述及接口摘要，含位号、网名、器件和引脚证据等。使用前确认可向对应服务提供这些信息。离线规则不调用模型，也不理解自然语言，按勾选项和参数执行。调用失败时不会静默切换模式。
+
+## 可运行案例与预期结果
+
+在项目根目录分别执行。前五条使用快照，可在未安装 EDA 和模型的环境运行。
+
+|命令|预期|
 |---|---|
-|A|同序直连|
-|B|找出 SDA 与 SCL 交叉，给出换线表|
-|C|锁定线缆后生成转接工程，断线负测应失败|
-|D|5 V 接入 3.0–3.6 V 输入时阻止直连|
-|E|缺少输入电压范围时追问，补全后重新验证|
+|`node src/cli.js --case A --engine rules`|DIRECT，1→1、2→2、3→3、4→4|
+|`node src/cli.js --case B --engine rules`|REWIRE，1→1、2→2、3→4、4→3|
+|`node src/cli.js --case C --engine rules --negative`|ADAPTER，生成独立工程，本地模板检查通过，断开 J2.4 后报告 SDA 故障|
+|`node src/cli.js --case D --engine rules`|BLOCK，J1.2 的 5 V 超出 J2.2 允许的 3.0–3.6 V，不提供接线方案|
+|`node src/cli.js --case E --engine rules`|ASK，追问模块输入电压及依据，不生成转接工程|
+|`node src/cli.js --case C --engine codex --live --negative`|模型选择转接，EDA 回读四条路径，正常图 DRC 通过，故障副本被拦截|
+|`node tools/bench.js codex --live`|对 A–G 做同一轮验收，F 补充电压，G 仅靠自然语言禁止重排线缆|
 
-机械配合、信号完整性与实板通信需要另外验证。
+完整规则回归用 `node tools/bench.js rules`。运行目录为 `runs/<编号>/`，套件汇总见 `runs/suite-<编号>/suite.json`。输出包含决策、模型输入和计划、证据、操作记录。需要转接时另存 `adapter/PinBridge.eprj3` 和图页。实时转接还导出 `adapter.enet` 和预览。断线测试只改 `broken/` 副本。单次负测如预期拦截，整次测试成功。
+
+## 换成自己的两份工程
+
+复制 [examples/job.json](examples/job.json)，填写经过核对的数据。可把 JSON 拖到 Windows 启动文件上，或运行以下任一命令。
+
+```sh
+node src/server.js --job examples/job.json
+node src/cli.js --job examples/job.json --engine codex --live --negative
+```
+
+- 两端的 `project` 相对配置文件解析，指向单原理图的 .eprj3 文件夹工程。实时读取会复制相关项目文件到临时目录，操作独立会话。快照模式需要工程旁有同名 .enet 文件，改图后务必重新导出。
+- `ref` 是连接器位号，针号须为 1–4。`sources` 给出相邻器件的位号、与网表一致的型号、脚号到功能的映射及依据。功能限 GND、VCC、SDA、SCL。模糊网名仅凭字面无法确证功能。
+- `cable[i-1]` 是主控第 i 脚经过现有线缆到达的远端针号。`limits` 决定能否换线或加转接板，模型只能收紧限制。两项都允许时，可把需求改为“线缆两端已经灌胶，保留原线，用中间板处理”，观察模型选择。
+- `electrical` 指定主控供电、模块受电、供电电压与模块输入范围、总线上拉与两侧逻辑容许范围，单位为 V。来源字段记录核对依据。不确定就留空，按提示补充后重查。
+- 默认结果在当前目录的 runs 下。确保输出位置在两份输入工程之外，可用 `--out` 指定其他目录。私人资料请放在仓库外，或使用已忽略的 private 目录。
+
+## 如何作出决定
+
+1. [EDA 桥接](src/eda.js)打开临时副本，等待图页同步，检查原理图 DRC，导出 JLCEDA 网表。
+2. [连接分析](src/core.js)从连接器追踪器件脚号，核对已提供的资料及电气上限，枚举 24 种排列。证据不足会追问，已知冲突直接拦截。
+3. [模型规划](src/model.js)根据自然语言、现有线缆和证据提出结构化动作。执行前独立检查动作是否获准。两种改法都被禁止时返回 STOP。
+4. [转接与复核](src/adapter.js)换算实际线缆后的针号，在独立模板中生成连接。实时模式回读网表，按原目标检查主控、线缆、转接件、模块的四条路径，同时要求 DRC 通过。可用 [独立复核命令](docs/验收.md)再检查编辑过的工程。
+
+## 资料与边界
+
+示例是便于复现的接口摘录。主控按 [ST STM32F103x8 LQFP48 引脚表](https://www.st.com/resource/en/datasheet/stm32f103c8.pdf#page=26)使用 23、24、42、43 脚，并假定 I²C1 未重映射。传感器按 [Sensirion SHTC3 表 7](https://sensirion.com/media/documents/643F9C8E/63A5A436/Datasheet_SHTC3.pdf#page=6)配置。示例模块 3.0–3.6 V 输入限制、上拉及逻辑容许范围由测试场景指定，不代表芯片完整规格或实测值。5 V 端是独立的模拟主板接口。示例工程构建所用模板的许可见 [NOTICE](examples/NOTICE.txt)。
+
+仅覆盖两块板、单个四针 I²C 接口、已知一对一线序和直接相连的器件证据。资料由使用者核定，程序不自动查整本手册，不推断插接面左右方向，不跨串联器件追踪。只生成无源转接原理图。机械配合、上拉阻值、信号完整性、实板通信和 PCB 投产均需另外验证。
