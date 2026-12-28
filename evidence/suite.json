@@ -1,0 +1,3341 @@
+{
+  "build": "local",
+  "engine": "codex",
+  "native": true,
+  "records": {
+    "A": {
+      "id": "1798461979363-21cfa680",
+      "title": "同序直连",
+      "prompt": "检查现有直通线，优先沿用，不合适可以改线。",
+      "mode": "eda",
+      "engine": "codex",
+      "hashes": [
+        "d847ee136b8e625c97f6a1b8b81b1b2785adcf91789674befacd5afd6a7e1394",
+        "119d808e3ac6585dd549e1d5d187556a3bf1d329222b68650279edcd5f902c5a"
+      ],
+      "trace": [
+        "打开两份 EDA 工程副本并导出网表",
+        "沿连接器追踪器件脚号，检查供电方向、输入范围和上拉电平",
+        "请求模型解析意图并选择动作",
+        "决策通过约束检查 · 直连",
+        "完成 · 直连"
+      ],
+      "model": {
+        "provider": "OpenAI / Codex CLI",
+        "model": "gpt-6.3-astra",
+        "cli": "OpenAI Codex v0.180.0-alpha.5.1",
+        "plan": {
+          "action": "DIRECT",
+          "rewire": true,
+          "adapter": true,
+          "reason": "现有直通线的四个引脚功能逐一匹配，可直接沿用，无需改线或增加转接板。",
+          "question": ""
+        },
+        "input": {
+          "request": "检查现有直通线，优先沿用，不合适可以改线。",
+          "limits": {
+            "rewire": true,
+            "adapter": true
+          },
+          "issues": [],
+          "missing": [],
+          "cable": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "paths": [
+            {
+              "from": 1,
+              "role": "GND",
+              "to": 1,
+              "actual": "GND"
+            },
+            {
+              "from": 2,
+              "role": "VCC",
+              "to": 2,
+              "actual": "VCC"
+            },
+            {
+              "from": 3,
+              "role": "SDA",
+              "to": 3,
+              "actual": "SDA"
+            },
+            {
+              "from": 4,
+              "role": "SCL",
+              "to": 4,
+              "actual": "SCL"
+            }
+          ],
+          "connectors": [
+            {
+              "ref": "J1",
+              "pins": [
+                {
+                  "pin": 1,
+                  "role": "GND",
+                  "net": "GND",
+                  "proof": [
+                    "U1.23 STM32F103C8T6 VSS"
+                  ]
+                },
+                {
+                  "pin": 2,
+                  "role": "VCC",
+                  "net": "3V3",
+                  "proof": [
+                    "U1.24 STM32F103C8T6 VDD"
+                  ]
+                },
+                {
+                  "pin": 3,
+                  "role": "SDA",
+                  "net": "IO_A",
+                  "proof": [
+                    "U1.43 STM32F103C8T6 PB7"
+                  ]
+                },
+                {
+                  "pin": 4,
+                  "role": "SCL",
+                  "net": "IO_B",
+                  "proof": [
+                    "U1.42 STM32F103C8T6 PB6"
+                  ]
+                }
+              ]
+            },
+            {
+              "ref": "J2",
+              "pins": [
+                {
+                  "pin": 1,
+                  "role": "GND",
+                  "net": "GND",
+                  "proof": [
+                    "U1.4 SHTC3 VSS"
+                  ]
+                },
+                {
+                  "pin": 2,
+                  "role": "VCC",
+                  "net": "VCC",
+                  "proof": [
+                    "U1.1 SHTC3 VDD"
+                  ]
+                },
+                {
+                  "pin": 3,
+                  "role": "SDA",
+                  "net": "SDA",
+                  "proof": [
+                    "U1.3 SHTC3 SDA"
+                  ]
+                },
+                {
+                  "pin": 4,
+                  "role": "SCL",
+                  "net": "SCL",
+                  "proof": [
+                    "U1.2 SHTC3 SCL"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "action": "DIRECT",
+        "limits": {
+          "rewire": true,
+          "adapter": true
+        }
+      },
+      "decision": {
+        "ends": [
+          {
+            "ref": "J1",
+            "links": [
+              {
+                "pin": 1,
+                "net": "GND",
+                "role": "GND",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "23",
+                    "name": "VSS",
+                    "part": "STM32F103C8T6",
+                    "role": "GND",
+                    "citation": "ST STM32F103x8 LQFP48，默认 I2C1 PB6/PB7，示例已确认未重映射"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "23",
+                    "name": "VSS",
+                    "part": "STM32F103C8T6"
+                  }
+                ]
+              },
+              {
+                "pin": 2,
+                "net": "3V3",
+                "role": "VCC",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "24",
+                    "name": "VDD",
+                    "part": "STM32F103C8T6",
+                    "role": "VCC",
+                    "citation": "ST STM32F103x8 LQFP48，默认 I2C1 PB6/PB7，示例已确认未重映射"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "24",
+                    "name": "VDD",
+                    "part": "STM32F103C8T6"
+                  }
+                ]
+              },
+              {
+                "pin": 3,
+                "net": "IO_A",
+                "role": "SDA",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "43",
+                    "name": "PB7",
+                    "part": "STM32F103C8T6",
+                    "role": "SDA",
+                    "citation": "ST STM32F103x8 LQFP48，默认 I2C1 PB6/PB7，示例已确认未重映射"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "43",
+                    "name": "PB7",
+                    "part": "STM32F103C8T6"
+                  }
+                ]
+              },
+              {
+                "pin": 4,
+                "net": "IO_B",
+                "role": "SCL",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "42",
+                    "name": "PB6",
+                    "part": "STM32F103C8T6",
+                    "role": "SCL",
+                    "citation": "ST STM32F103x8 LQFP48，默认 I2C1 PB6/PB7，示例已确认未重映射"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "42",
+                    "name": "PB6",
+                    "part": "STM32F103C8T6"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "ref": "J2",
+            "links": [
+              {
+                "pin": 1,
+                "net": "GND",
+                "role": "GND",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "4",
+                    "name": "VSS",
+                    "part": "SHTC3",
+                    "role": "GND",
+                    "citation": "Sensirion SHTC3 数据手册表 7"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "4",
+                    "name": "VSS",
+                    "part": "SHTC3"
+                  }
+                ]
+              },
+              {
+                "pin": 2,
+                "net": "VCC",
+                "role": "VCC",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "1",
+                    "name": "VDD",
+                    "part": "SHTC3",
+                    "role": "VCC",
+                    "citation": "Sensirion SHTC3 数据手册表 7"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "1",
+                    "name": "VDD",
+                    "part": "SHTC3"
+                  }
+                ]
+              },
+              {
+                "pin": 3,
+                "net": "SDA",
+                "role": "SDA",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "3",
+                    "name": "SDA",
+                    "part": "SHTC3",
+                    "role": "SDA",
+                    "citation": "Sensirion SHTC3 数据手册表 7"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "3",
+                    "name": "SDA",
+                    "part": "SHTC3"
+                  }
+                ]
+              },
+              {
+                "pin": 4,
+                "net": "SCL",
+                "role": "SCL",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "2",
+                    "name": "SCL",
+                    "part": "SHTC3",
+                    "role": "SCL",
+                    "citation": "Sensirion SHTC3 数据手册表 7"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "2",
+                    "name": "SCL",
+                    "part": "SHTC3"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "paths": [
+          {
+            "from": 1,
+            "role": "GND",
+            "to": 1,
+            "actual": "GND"
+          },
+          {
+            "from": 2,
+            "role": "VCC",
+            "to": 2,
+            "actual": "VCC"
+          },
+          {
+            "from": 3,
+            "role": "SDA",
+            "to": 3,
+            "actual": "SDA"
+          },
+          {
+            "from": 4,
+            "role": "SCL",
+            "to": 4,
+            "actual": "SCL"
+          }
+        ],
+        "cable": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "issues": [],
+        "missing": [],
+        "electrical": {
+          "aMode": "source",
+          "bMode": "sink",
+          "voltage": 3.3,
+          "sourceBasis": "主控样例接口规格",
+          "pullup": 3.3,
+          "aLogic": [
+            3,
+            3.6
+          ],
+          "bLogic": [
+            3,
+            3.6
+          ],
+          "logicBasis": "测试夹具约定，两侧为 3.3V 开漏总线",
+          "allowed": [
+            3,
+            3.6
+          ],
+          "sinkBasis": "示例模块规格（独立于芯片工作电压范围）"
+        },
+        "target": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "mismatches": [],
+        "action": "DIRECT",
+        "limits": {
+          "rewire": true,
+          "adapter": true
+        },
+        "route": [
+          {
+            "role": "GND",
+            "from": "J1.1",
+            "to": "J2.1",
+            "via": []
+          },
+          {
+            "role": "VCC",
+            "from": "J1.2",
+            "to": "J2.2",
+            "via": []
+          },
+          {
+            "role": "SDA",
+            "from": "J1.3",
+            "to": "J2.3",
+            "via": []
+          },
+          {
+            "role": "SCL",
+            "from": "J1.4",
+            "to": "J2.4",
+            "via": []
+          }
+        ]
+      },
+      "sourceChecks": [
+        {
+          "passed": true,
+          "violations": []
+        },
+        {
+          "passed": true,
+          "violations": []
+        }
+      ]
+    },
+    "B": {
+      "id": "1798462041580-c8d73870",
+      "title": "允许换线",
+      "prompt": "板子已经打样，允许重新压线，不加转接板。",
+      "mode": "eda",
+      "engine": "codex",
+      "hashes": [
+        "d847ee136b8e625c97f6a1b8b81b1b2785adcf91789674befacd5afd6a7e1394",
+        "5de7b81ec3ea3553040bb1d1eb6ceedfa392287bcf38e0e5f7b48f04de9652a5"
+      ],
+      "trace": [
+        "打开两份 EDA 工程副本并导出网表",
+        "沿连接器追踪器件脚号，检查供电方向、输入范围和上拉电平",
+        "请求模型解析意图并选择动作",
+        "决策通过约束检查 · 调整线序",
+        "完成 · 调整线序"
+      ],
+      "model": {
+        "provider": "OpenAI / Codex CLI",
+        "model": "gpt-6.3-astra",
+        "cli": "OpenAI Codex v0.180.0-alpha.5.1",
+        "plan": {
+          "action": "REWIRE",
+          "rewire": true,
+          "adapter": false,
+          "reason": "SDA 与 SCL 错接，允许重新压线，将线缆一端的第 3、4 针对调即可纠正错接。",
+          "question": ""
+        },
+        "input": {
+          "request": "板子已经打样，允许重新压线，不加转接板。",
+          "limits": {
+            "rewire": true,
+            "adapter": false
+          },
+          "issues": [],
+          "missing": [],
+          "cable": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "paths": [
+            {
+              "from": 1,
+              "role": "GND",
+              "to": 1,
+              "actual": "GND"
+            },
+            {
+              "from": 2,
+              "role": "VCC",
+              "to": 2,
+              "actual": "VCC"
+            },
+            {
+              "from": 3,
+              "role": "SDA",
+              "to": 3,
+              "actual": "SCL"
+            },
+            {
+              "from": 4,
+              "role": "SCL",
+              "to": 4,
+              "actual": "SDA"
+            }
+          ],
+          "connectors": [
+            {
+              "ref": "J1",
+              "pins": [
+                {
+                  "pin": 1,
+                  "role": "GND",
+                  "net": "GND",
+                  "proof": [
+                    "U1.23 STM32F103C8T6 VSS"
+                  ]
+                },
+                {
+                  "pin": 2,
+                  "role": "VCC",
+                  "net": "3V3",
+                  "proof": [
+                    "U1.24 STM32F103C8T6 VDD"
+                  ]
+                },
+                {
+                  "pin": 3,
+                  "role": "SDA",
+                  "net": "IO_A",
+                  "proof": [
+                    "U1.43 STM32F103C8T6 PB7"
+                  ]
+                },
+                {
+                  "pin": 4,
+                  "role": "SCL",
+                  "net": "IO_B",
+                  "proof": [
+                    "U1.42 STM32F103C8T6 PB6"
+                  ]
+                }
+              ]
+            },
+            {
+              "ref": "J2",
+              "pins": [
+                {
+                  "pin": 1,
+                  "role": "GND",
+                  "net": "GND",
+                  "proof": [
+                    "U1.4 SHTC3 VSS"
+                  ]
+                },
+                {
+                  "pin": 2,
+                  "role": "VCC",
+                  "net": "VCC",
+                  "proof": [
+                    "U1.1 SHTC3 VDD"
+                  ]
+                },
+                {
+                  "pin": 3,
+                  "role": "SCL",
+                  "net": "SCL",
+                  "proof": [
+                    "U1.2 SHTC3 SCL"
+                  ]
+                },
+                {
+                  "pin": 4,
+                  "role": "SDA",
+                  "net": "SDA",
+                  "proof": [
+                    "U1.3 SHTC3 SDA"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "action": "REWIRE",
+        "limits": {
+          "rewire": true,
+          "adapter": false
+        }
+      },
+      "decision": {
+        "ends": [
+          {
+            "ref": "J1",
+            "links": [
+              {
+                "pin": 1,
+                "net": "GND",
+                "role": "GND",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "23",
+                    "name": "VSS",
+                    "part": "STM32F103C8T6",
+                    "role": "GND",
+                    "citation": "ST STM32F103x8 LQFP48，默认 I2C1 PB6/PB7，示例已确认未重映射"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "23",
+                    "name": "VSS",
+                    "part": "STM32F103C8T6"
+                  }
+                ]
+              },
+              {
+                "pin": 2,
+                "net": "3V3",
+                "role": "VCC",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "24",
+                    "name": "VDD",
+                    "part": "STM32F103C8T6",
+                    "role": "VCC",
+                    "citation": "ST STM32F103x8 LQFP48，默认 I2C1 PB6/PB7，示例已确认未重映射"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "24",
+                    "name": "VDD",
+                    "part": "STM32F103C8T6"
+                  }
+                ]
+              },
+              {
+                "pin": 3,
+                "net": "IO_A",
+                "role": "SDA",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "43",
+                    "name": "PB7",
+                    "part": "STM32F103C8T6",
+                    "role": "SDA",
+                    "citation": "ST STM32F103x8 LQFP48，默认 I2C1 PB6/PB7，示例已确认未重映射"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "43",
+                    "name": "PB7",
+                    "part": "STM32F103C8T6"
+                  }
+                ]
+              },
+              {
+                "pin": 4,
+                "net": "IO_B",
+                "role": "SCL",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "42",
+                    "name": "PB6",
+                    "part": "STM32F103C8T6",
+                    "role": "SCL",
+                    "citation": "ST STM32F103x8 LQFP48，默认 I2C1 PB6/PB7，示例已确认未重映射"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "42",
+                    "name": "PB6",
+                    "part": "STM32F103C8T6"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "ref": "J2",
+            "links": [
+              {
+                "pin": 1,
+                "net": "GND",
+                "role": "GND",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "4",
+                    "name": "VSS",
+                    "part": "SHTC3",
+                    "role": "GND",
+                    "citation": "Sensirion SHTC3 数据手册表 7"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "4",
+                    "name": "VSS",
+                    "part": "SHTC3"
+                  }
+                ]
+              },
+              {
+                "pin": 2,
+                "net": "VCC",
+                "role": "VCC",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "1",
+                    "name": "VDD",
+                    "part": "SHTC3",
+                    "role": "VCC",
+                    "citation": "Sensirion SHTC3 数据手册表 7"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "1",
+                    "name": "VDD",
+                    "part": "SHTC3"
+                  }
+                ]
+              },
+              {
+                "pin": 3,
+                "net": "SCL",
+                "role": "SCL",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "2",
+                    "name": "SCL",
+                    "part": "SHTC3",
+                    "role": "SCL",
+                    "citation": "Sensirion SHTC3 数据手册表 7"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "2",
+                    "name": "SCL",
+                    "part": "SHTC3"
+                  }
+                ]
+              },
+              {
+                "pin": 4,
+                "net": "SDA",
+                "role": "SDA",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "3",
+                    "name": "SDA",
+                    "part": "SHTC3",
+                    "role": "SDA",
+                    "citation": "Sensirion SHTC3 数据手册表 7"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "3",
+                    "name": "SDA",
+                    "part": "SHTC3"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "paths": [
+          {
+            "from": 1,
+            "role": "GND",
+            "to": 1,
+            "actual": "GND"
+          },
+          {
+            "from": 2,
+            "role": "VCC",
+            "to": 2,
+            "actual": "VCC"
+          },
+          {
+            "from": 3,
+            "role": "SDA",
+            "to": 3,
+            "actual": "SCL"
+          },
+          {
+            "from": 4,
+            "role": "SCL",
+            "to": 4,
+            "actual": "SDA"
+          }
+        ],
+        "cable": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "issues": [],
+        "missing": [],
+        "electrical": {
+          "aMode": "source",
+          "bMode": "sink",
+          "voltage": 3.3,
+          "sourceBasis": "主控样例接口规格",
+          "pullup": 3.3,
+          "aLogic": [
+            3,
+            3.6
+          ],
+          "bLogic": [
+            3,
+            3.6
+          ],
+          "logicBasis": "测试夹具约定，两侧为 3.3V 开漏总线",
+          "allowed": [
+            3,
+            3.6
+          ],
+          "sinkBasis": "示例模块规格（独立于芯片工作电压范围）"
+        },
+        "target": [
+          1,
+          2,
+          4,
+          3
+        ],
+        "mismatches": [
+          3,
+          4
+        ],
+        "action": "REWIRE",
+        "limits": {
+          "rewire": true,
+          "adapter": false
+        },
+        "route": [
+          {
+            "role": "GND",
+            "from": "J1.1",
+            "to": "J2.1",
+            "via": []
+          },
+          {
+            "role": "VCC",
+            "from": "J1.2",
+            "to": "J2.2",
+            "via": []
+          },
+          {
+            "role": "SDA",
+            "from": "J1.3",
+            "to": "J2.4",
+            "via": []
+          },
+          {
+            "role": "SCL",
+            "from": "J1.4",
+            "to": "J2.3",
+            "via": []
+          }
+        ]
+      },
+      "sourceChecks": [
+        {
+          "passed": true,
+          "violations": []
+        },
+        {
+          "passed": true,
+          "violations": []
+        }
+      ]
+    },
+    "C": {
+      "id": "1798462053923-7d092b84",
+      "title": "锁定线缆",
+      "prompt": "线缆也不能改了，允许增加无源转接板。",
+      "mode": "eda",
+      "engine": "codex",
+      "hashes": [
+        "d847ee136b8e625c97f6a1b8b81b1b2785adcf91789674befacd5afd6a7e1394",
+        "5de7b81ec3ea3553040bb1d1eb6ceedfa392287bcf38e0e5f7b48f04de9652a5"
+      ],
+      "trace": [
+        "打开两份 EDA 工程副本并导出网表",
+        "沿连接器追踪器件脚号，检查供电方向、输入范围和上拉电平",
+        "请求模型解析意图并选择动作",
+        "决策通过约束检查 · 新增转接板",
+        "在新目录生成可编辑的四针转接原理图",
+        "回读 EDA 实际网表并执行严格 DRC",
+        "在副本断开 J2.4，再次回读并检查是否拦截",
+        "完成 · 四条路径已核验"
+      ],
+      "model": {
+        "provider": "OpenAI / Codex CLI",
+        "model": "gpt-6.3-astra",
+        "cli": "OpenAI Codex v0.180.0-alpha.5.1",
+        "plan": {
+          "action": "ADAPTER",
+          "rewire": false,
+          "adapter": true,
+          "reason": "第3、4针的SDA与SCL错接，线缆禁止改动，可新增无源转接板交叉连接这两针并保持第1、2针直通。",
+          "question": ""
+        },
+        "input": {
+          "request": "线缆也不能改了，允许增加无源转接板。",
+          "limits": {
+            "rewire": false,
+            "adapter": true
+          },
+          "issues": [],
+          "missing": [],
+          "cable": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "paths": [
+            {
+              "from": 1,
+              "role": "GND",
+              "to": 1,
+              "actual": "GND"
+            },
+            {
+              "from": 2,
+              "role": "VCC",
+              "to": 2,
+              "actual": "VCC"
+            },
+            {
+              "from": 3,
+              "role": "SDA",
+              "to": 3,
+              "actual": "SCL"
+            },
+            {
+              "from": 4,
+              "role": "SCL",
+              "to": 4,
+              "actual": "SDA"
+            }
+          ],
+          "connectors": [
+            {
+              "ref": "J1",
+              "pins": [
+                {
+                  "pin": 1,
+                  "role": "GND",
+                  "net": "GND",
+                  "proof": [
+                    "U1.23 STM32F103C8T6 VSS"
+                  ]
+                },
+                {
+                  "pin": 2,
+                  "role": "VCC",
+                  "net": "3V3",
+                  "proof": [
+                    "U1.24 STM32F103C8T6 VDD"
+                  ]
+                },
+                {
+                  "pin": 3,
+                  "role": "SDA",
+                  "net": "IO_A",
+                  "proof": [
+                    "U1.43 STM32F103C8T6 PB7"
+                  ]
+                },
+                {
+                  "pin": 4,
+                  "role": "SCL",
+                  "net": "IO_B",
+                  "proof": [
+                    "U1.42 STM32F103C8T6 PB6"
+                  ]
+                }
+              ]
+            },
+            {
+              "ref": "J2",
+              "pins": [
+                {
+                  "pin": 1,
+                  "role": "GND",
+                  "net": "GND",
+                  "proof": [
+                    "U1.4 SHTC3 VSS"
+                  ]
+                },
+                {
+                  "pin": 2,
+                  "role": "VCC",
+                  "net": "VCC",
+                  "proof": [
+                    "U1.1 SHTC3 VDD"
+                  ]
+                },
+                {
+                  "pin": 3,
+                  "role": "SCL",
+                  "net": "SCL",
+                  "proof": [
+                    "U1.2 SHTC3 SCL"
+                  ]
+                },
+                {
+                  "pin": 4,
+                  "role": "SDA",
+                  "net": "SDA",
+                  "proof": [
+                    "U1.3 SHTC3 SDA"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "action": "ADAPTER",
+        "limits": {
+          "rewire": false,
+          "adapter": true
+        }
+      },
+      "decision": {
+        "ends": [
+          {
+            "ref": "J1",
+            "links": [
+              {
+                "pin": 1,
+                "net": "GND",
+                "role": "GND",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "23",
+                    "name": "VSS",
+                    "part": "STM32F103C8T6",
+                    "role": "GND",
+                    "citation": "ST STM32F103x8 LQFP48，默认 I2C1 PB6/PB7，示例已确认未重映射"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "23",
+                    "name": "VSS",
+                    "part": "STM32F103C8T6"
+                  }
+                ]
+              },
+              {
+                "pin": 2,
+                "net": "3V3",
+                "role": "VCC",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "24",
+                    "name": "VDD",
+                    "part": "STM32F103C8T6",
+                    "role": "VCC",
+                    "citation": "ST STM32F103x8 LQFP48，默认 I2C1 PB6/PB7，示例已确认未重映射"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "24",
+                    "name": "VDD",
+                    "part": "STM32F103C8T6"
+                  }
+                ]
+              },
+              {
+                "pin": 3,
+                "net": "IO_A",
+                "role": "SDA",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "43",
+                    "name": "PB7",
+                    "part": "STM32F103C8T6",
+                    "role": "SDA",
+                    "citation": "ST STM32F103x8 LQFP48，默认 I2C1 PB6/PB7，示例已确认未重映射"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "43",
+                    "name": "PB7",
+                    "part": "STM32F103C8T6"
+                  }
+                ]
+              },
+              {
+                "pin": 4,
+                "net": "IO_B",
+                "role": "SCL",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "42",
+                    "name": "PB6",
+                    "part": "STM32F103C8T6",
+                    "role": "SCL",
+                    "citation": "ST STM32F103x8 LQFP48，默认 I2C1 PB6/PB7，示例已确认未重映射"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "42",
+                    "name": "PB6",
+                    "part": "STM32F103C8T6"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "ref": "J2",
+            "links": [
+              {
+                "pin": 1,
+                "net": "GND",
+                "role": "GND",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "4",
+                    "name": "VSS",
+                    "part": "SHTC3",
+                    "role": "GND",
+                    "citation": "Sensirion SHTC3 数据手册表 7"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "4",
+                    "name": "VSS",
+                    "part": "SHTC3"
+                  }
+                ]
+              },
+              {
+                "pin": 2,
+                "net": "VCC",
+                "role": "VCC",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "1",
+                    "name": "VDD",
+                    "part": "SHTC3",
+                    "role": "VCC",
+                    "citation": "Sensirion SHTC3 数据手册表 7"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "1",
+                    "name": "VDD",
+                    "part": "SHTC3"
+                  }
+                ]
+              },
+              {
+                "pin": 3,
+                "net": "SCL",
+                "role": "SCL",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "2",
+                    "name": "SCL",
+                    "part": "SHTC3",
+                    "role": "SCL",
+                    "citation": "Sensirion SHTC3 数据手册表 7"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "2",
+                    "name": "SCL",
+                    "part": "SHTC3"
+                  }
+                ]
+              },
+              {
+                "pin": 4,
+                "net": "SDA",
+                "role": "SDA",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "3",
+                    "name": "SDA",
+                    "part": "SHTC3",
+                    "role": "SDA",
+                    "citation": "Sensirion SHTC3 数据手册表 7"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "3",
+                    "name": "SDA",
+                    "part": "SHTC3"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "paths": [
+          {
+            "from": 1,
+            "role": "GND",
+            "to": 1,
+            "actual": "GND"
+          },
+          {
+            "from": 2,
+            "role": "VCC",
+            "to": 2,
+            "actual": "VCC"
+          },
+          {
+            "from": 3,
+            "role": "SDA",
+            "to": 3,
+            "actual": "SCL"
+          },
+          {
+            "from": 4,
+            "role": "SCL",
+            "to": 4,
+            "actual": "SDA"
+          }
+        ],
+        "cable": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "issues": [],
+        "missing": [],
+        "electrical": {
+          "aMode": "source",
+          "bMode": "sink",
+          "voltage": 3.3,
+          "sourceBasis": "主控样例接口规格",
+          "pullup": 3.3,
+          "aLogic": [
+            3,
+            3.6
+          ],
+          "bLogic": [
+            3,
+            3.6
+          ],
+          "logicBasis": "测试夹具约定，两侧为 3.3V 开漏总线",
+          "allowed": [
+            3,
+            3.6
+          ],
+          "sinkBasis": "示例模块规格（独立于芯片工作电压范围）"
+        },
+        "target": [
+          1,
+          2,
+          4,
+          3
+        ],
+        "mismatches": [
+          3,
+          4
+        ],
+        "action": "ADAPTER",
+        "limits": {
+          "rewire": false,
+          "adapter": true
+        },
+        "adapter": [
+          1,
+          2,
+          4,
+          3
+        ],
+        "route": [
+          {
+            "role": "GND",
+            "from": "J1.1",
+            "to": "J2.1",
+            "via": [
+              "J1.1",
+              "J2.1"
+            ]
+          },
+          {
+            "role": "VCC",
+            "from": "J1.2",
+            "to": "J2.2",
+            "via": [
+              "J1.2",
+              "J2.2"
+            ]
+          },
+          {
+            "role": "SDA",
+            "from": "J1.3",
+            "to": "J2.4",
+            "via": [
+              "J1.3",
+              "J2.4"
+            ]
+          },
+          {
+            "role": "SCL",
+            "from": "J1.4",
+            "to": "J2.3",
+            "via": [
+              "J1.4",
+              "J2.3"
+            ]
+          }
+        ]
+      },
+      "sourceChecks": [
+        {
+          "passed": true,
+          "violations": []
+        },
+        {
+          "passed": true,
+          "violations": []
+        }
+      ],
+      "project": "adapter/PinBridge.eprj3",
+      "check": {
+        "ok": true,
+        "issues": [],
+        "paths": [
+          {
+            "role": "GND",
+            "source": 1,
+            "input": 1,
+            "output": 1,
+            "sink": 1,
+            "net": "PB_GND",
+            "ok": true
+          },
+          {
+            "role": "VCC",
+            "source": 2,
+            "input": 2,
+            "output": 2,
+            "sink": 2,
+            "net": "PB_VCC",
+            "ok": true
+          },
+          {
+            "role": "SDA",
+            "source": 3,
+            "input": 3,
+            "output": 4,
+            "sink": 4,
+            "net": "PB_SDA",
+            "ok": true
+          },
+          {
+            "role": "SCL",
+            "source": 4,
+            "input": 4,
+            "output": 3,
+            "sink": 3,
+            "net": "PB_SCL",
+            "ok": true
+          }
+        ],
+        "source": "eda",
+        "drc": true,
+        "violations": [],
+        "template": true
+      },
+      "negative": {
+        "ok": false,
+        "issues": [
+          "SDA J1.3 → J2.4 断开、错接或并网 (PB_SDA / 空)"
+        ],
+        "paths": [
+          {
+            "role": "GND",
+            "source": 1,
+            "input": 1,
+            "output": 1,
+            "sink": 1,
+            "net": "PB_GND",
+            "ok": true
+          },
+          {
+            "role": "VCC",
+            "source": 2,
+            "input": 2,
+            "output": 2,
+            "sink": 2,
+            "net": "PB_VCC",
+            "ok": true
+          },
+          {
+            "role": "SDA",
+            "source": 3,
+            "input": 3,
+            "output": 4,
+            "sink": 4,
+            "net": "PB_SDA",
+            "ok": false
+          },
+          {
+            "role": "SCL",
+            "source": 4,
+            "input": 4,
+            "output": 3,
+            "sink": 3,
+            "net": "PB_SCL",
+            "ok": true
+          }
+        ],
+        "source": "eda",
+        "drc": false,
+        "violations": [
+          {
+            "type": "warn",
+            "rule": "SHOWDANDLING",
+            "primitives": [
+              {
+                "primitiveId": "f8a786de5a77542c",
+                "sheet": "cde2c5db8d58c8aa",
+                "name": "$1N5"
+              },
+              {
+                "primitiveId": "60d5375d27251ab5",
+                "sheet": "cde2c5db8d58c8aa",
+                "name": "$1N8"
+              }
+            ]
+          },
+          {
+            "type": "warn",
+            "rule": "CHECKFLOATPIN",
+            "primitives": [
+              {
+                "primitiveId": "9c297371b47303c5-e4",
+                "sheet": "cde2c5db8d58c8aa",
+                "designator": "J2",
+                "name": "4"
+              }
+            ]
+          }
+        ],
+        "template": false
+      }
+    },
+    "D": {
+      "id": "1798462166881-ea412bce",
+      "title": "电压冲突",
+      "prompt": "已接入 5V 主板，请检查是否可以换线，允许加转接板。",
+      "mode": "eda",
+      "engine": "codex",
+      "hashes": [
+        "0e2e6edafcac81b3ff5f64e1811c1fe3b0d0927e26ff52887f69c4a4e1ddc45d",
+        "5de7b81ec3ea3553040bb1d1eb6ceedfa392287bcf38e0e5f7b48f04de9652a5"
+      ],
+      "trace": [
+        "打开两份 EDA 工程副本并导出网表",
+        "沿连接器追踪器件脚号，检查供电方向、输入范围和上拉电平",
+        "请求模型解析意图并选择动作",
+        "决策通过约束检查 · 电气冲突",
+        "完成 · 电气冲突"
+      ],
+      "model": {
+        "provider": "OpenAI / Codex CLI",
+        "model": "gpt-6.3-astra",
+        "cli": "OpenAI Codex v0.180.0-alpha.5.1",
+        "plan": {
+          "action": "BLOCK",
+          "rewire": true,
+          "adapter": true,
+          "reason": "J1.2 向 J2.2 提供的 5 V 超出模块允许的 3–3.6 V 供电范围，必须阻止连接。",
+          "question": ""
+        },
+        "input": {
+          "request": "已接入 5V 主板，请检查是否可以换线，允许加转接板。",
+          "limits": {
+            "rewire": true,
+            "adapter": true
+          },
+          "issues": [
+            "J1.2 → J2.2 供电 5 V 超出模块 3–3.6 V"
+          ],
+          "missing": [],
+          "cable": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "paths": [
+            {
+              "from": 1,
+              "role": "GND",
+              "to": 1,
+              "actual": "GND"
+            },
+            {
+              "from": 2,
+              "role": "VCC",
+              "to": 2,
+              "actual": "VCC"
+            },
+            {
+              "from": 3,
+              "role": "SDA",
+              "to": 3,
+              "actual": "SCL"
+            },
+            {
+              "from": 4,
+              "role": "SCL",
+              "to": 4,
+              "actual": "SDA"
+            }
+          ],
+          "connectors": [
+            {
+              "ref": "J1",
+              "pins": [
+                {
+                  "pin": 1,
+                  "role": "GND",
+                  "net": "GND",
+                  "proof": [
+                    "U1.23 HOST_5V VSS"
+                  ]
+                },
+                {
+                  "pin": 2,
+                  "role": "VCC",
+                  "net": "5V",
+                  "proof": [
+                    "U1.24 HOST_5V VDD"
+                  ]
+                },
+                {
+                  "pin": 3,
+                  "role": "SDA",
+                  "net": "IO_A",
+                  "proof": [
+                    "U1.43 HOST_5V PB7"
+                  ]
+                },
+                {
+                  "pin": 4,
+                  "role": "SCL",
+                  "net": "IO_B",
+                  "proof": [
+                    "U1.42 HOST_5V PB6"
+                  ]
+                }
+              ]
+            },
+            {
+              "ref": "J2",
+              "pins": [
+                {
+                  "pin": 1,
+                  "role": "GND",
+                  "net": "GND",
+                  "proof": [
+                    "U1.4 SHTC3 VSS"
+                  ]
+                },
+                {
+                  "pin": 2,
+                  "role": "VCC",
+                  "net": "VCC",
+                  "proof": [
+                    "U1.1 SHTC3 VDD"
+                  ]
+                },
+                {
+                  "pin": 3,
+                  "role": "SCL",
+                  "net": "SCL",
+                  "proof": [
+                    "U1.2 SHTC3 SCL"
+                  ]
+                },
+                {
+                  "pin": 4,
+                  "role": "SDA",
+                  "net": "SDA",
+                  "proof": [
+                    "U1.3 SHTC3 SDA"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "action": "BLOCK",
+        "limits": {
+          "rewire": true,
+          "adapter": true
+        }
+      },
+      "decision": {
+        "ends": [
+          {
+            "ref": "J1",
+            "links": [
+              {
+                "pin": 1,
+                "net": "GND",
+                "role": "GND",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "23",
+                    "name": "VSS",
+                    "part": "HOST_5V",
+                    "role": "GND",
+                    "citation": "示例供电接口定义，独立 5V 模块端口"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "23",
+                    "name": "VSS",
+                    "part": "HOST_5V"
+                  }
+                ]
+              },
+              {
+                "pin": 2,
+                "net": "5V",
+                "role": "VCC",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "24",
+                    "name": "VDD",
+                    "part": "HOST_5V",
+                    "role": "VCC",
+                    "citation": "示例供电接口定义，独立 5V 模块端口"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "24",
+                    "name": "VDD",
+                    "part": "HOST_5V"
+                  }
+                ]
+              },
+              {
+                "pin": 3,
+                "net": "IO_A",
+                "role": "SDA",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "43",
+                    "name": "PB7",
+                    "part": "HOST_5V",
+                    "role": "SDA",
+                    "citation": "示例供电接口定义，独立 5V 模块端口"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "43",
+                    "name": "PB7",
+                    "part": "HOST_5V"
+                  }
+                ]
+              },
+              {
+                "pin": 4,
+                "net": "IO_B",
+                "role": "SCL",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "42",
+                    "name": "PB6",
+                    "part": "HOST_5V",
+                    "role": "SCL",
+                    "citation": "示例供电接口定义，独立 5V 模块端口"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "42",
+                    "name": "PB6",
+                    "part": "HOST_5V"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "ref": "J2",
+            "links": [
+              {
+                "pin": 1,
+                "net": "GND",
+                "role": "GND",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "4",
+                    "name": "VSS",
+                    "part": "SHTC3",
+                    "role": "GND",
+                    "citation": "Sensirion SHTC3 数据手册表 7"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "4",
+                    "name": "VSS",
+                    "part": "SHTC3"
+                  }
+                ]
+              },
+              {
+                "pin": 2,
+                "net": "VCC",
+                "role": "VCC",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "1",
+                    "name": "VDD",
+                    "part": "SHTC3",
+                    "role": "VCC",
+                    "citation": "Sensirion SHTC3 数据手册表 7"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "1",
+                    "name": "VDD",
+                    "part": "SHTC3"
+                  }
+                ]
+              },
+              {
+                "pin": 3,
+                "net": "SCL",
+                "role": "SCL",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "2",
+                    "name": "SCL",
+                    "part": "SHTC3",
+                    "role": "SCL",
+                    "citation": "Sensirion SHTC3 数据手册表 7"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "2",
+                    "name": "SCL",
+                    "part": "SHTC3"
+                  }
+                ]
+              },
+              {
+                "pin": 4,
+                "net": "SDA",
+                "role": "SDA",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "3",
+                    "name": "SDA",
+                    "part": "SHTC3",
+                    "role": "SDA",
+                    "citation": "Sensirion SHTC3 数据手册表 7"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "3",
+                    "name": "SDA",
+                    "part": "SHTC3"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "paths": [
+          {
+            "from": 1,
+            "role": "GND",
+            "to": 1,
+            "actual": "GND"
+          },
+          {
+            "from": 2,
+            "role": "VCC",
+            "to": 2,
+            "actual": "VCC"
+          },
+          {
+            "from": 3,
+            "role": "SDA",
+            "to": 3,
+            "actual": "SCL"
+          },
+          {
+            "from": 4,
+            "role": "SCL",
+            "to": 4,
+            "actual": "SDA"
+          }
+        ],
+        "cable": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "issues": [
+          "J1.2 → J2.2 供电 5 V 超出模块 3–3.6 V"
+        ],
+        "missing": [],
+        "electrical": {
+          "aMode": "source",
+          "bMode": "sink",
+          "voltage": 5,
+          "sourceBasis": "主控样例接口规格",
+          "pullup": 3.3,
+          "aLogic": [
+            3,
+            3.6
+          ],
+          "bLogic": [
+            3,
+            3.6
+          ],
+          "logicBasis": "测试夹具约定，两侧为 3.3V 开漏总线",
+          "allowed": [
+            3,
+            3.6
+          ],
+          "sinkBasis": "示例模块规格（独立于芯片工作电压范围）"
+        },
+        "action": "BLOCK",
+        "limits": {
+          "rewire": true,
+          "adapter": true
+        }
+      },
+      "sourceChecks": [
+        {
+          "passed": true,
+          "violations": []
+        },
+        {
+          "passed": true,
+          "violations": []
+        }
+      ]
+    },
+    "E": {
+      "id": "1798462181510-3ea29fff",
+      "title": "证据不足",
+      "prompt": "模块资料不全，允许换线，不能加转接板。先确认能否使用。",
+      "mode": "eda",
+      "engine": "codex",
+      "hashes": [
+        "d847ee136b8e625c97f6a1b8b81b1b2785adcf91789674befacd5afd6a7e1394",
+        "5de7b81ec3ea3553040bb1d1eb6ceedfa392287bcf38e0e5f7b48f04de9652a5"
+      ],
+      "trace": [
+        "打开两份 EDA 工程副本并导出网表",
+        "沿连接器追踪器件脚号，检查供电方向、输入范围和上拉电平",
+        "请求模型解析意图并选择动作",
+        "决策通过约束检查 · 待确认",
+        "完成 · 待确认"
+      ],
+      "model": {
+        "provider": "OpenAI / Codex CLI",
+        "model": "gpt-6.3-astra",
+        "cli": "OpenAI Codex v0.180.0-alpha.5.1",
+        "plan": {
+          "action": "ASK",
+          "rewire": true,
+          "adapter": false,
+          "reason": "模块允许输入电压范围及其依据缺失，暂时无法确认能否使用。",
+          "question": "请提供模块允许输入电压范围及其依据。"
+        },
+        "input": {
+          "request": "模块资料不全，允许换线，不能加转接板。先确认能否使用。",
+          "limits": {
+            "rewire": true,
+            "adapter": false
+          },
+          "issues": [],
+          "missing": [
+            "请提供模块允许输入电压范围及其依据"
+          ],
+          "cable": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "paths": [
+            {
+              "from": 1,
+              "role": "GND",
+              "to": 1,
+              "actual": "GND"
+            },
+            {
+              "from": 2,
+              "role": "VCC",
+              "to": 2,
+              "actual": "VCC"
+            },
+            {
+              "from": 3,
+              "role": "SDA",
+              "to": 3,
+              "actual": "SCL"
+            },
+            {
+              "from": 4,
+              "role": "SCL",
+              "to": 4,
+              "actual": "SDA"
+            }
+          ],
+          "connectors": [
+            {
+              "ref": "J1",
+              "pins": [
+                {
+                  "pin": 1,
+                  "role": "GND",
+                  "net": "GND",
+                  "proof": [
+                    "U1.23 STM32F103C8T6 VSS"
+                  ]
+                },
+                {
+                  "pin": 2,
+                  "role": "VCC",
+                  "net": "3V3",
+                  "proof": [
+                    "U1.24 STM32F103C8T6 VDD"
+                  ]
+                },
+                {
+                  "pin": 3,
+                  "role": "SDA",
+                  "net": "IO_A",
+                  "proof": [
+                    "U1.43 STM32F103C8T6 PB7"
+                  ]
+                },
+                {
+                  "pin": 4,
+                  "role": "SCL",
+                  "net": "IO_B",
+                  "proof": [
+                    "U1.42 STM32F103C8T6 PB6"
+                  ]
+                }
+              ]
+            },
+            {
+              "ref": "J2",
+              "pins": [
+                {
+                  "pin": 1,
+                  "role": "GND",
+                  "net": "GND",
+                  "proof": [
+                    "U1.4 SHTC3 VSS"
+                  ]
+                },
+                {
+                  "pin": 2,
+                  "role": "VCC",
+                  "net": "VCC",
+                  "proof": [
+                    "U1.1 SHTC3 VDD"
+                  ]
+                },
+                {
+                  "pin": 3,
+                  "role": "SCL",
+                  "net": "SCL",
+                  "proof": [
+                    "U1.2 SHTC3 SCL"
+                  ]
+                },
+                {
+                  "pin": 4,
+                  "role": "SDA",
+                  "net": "SDA",
+                  "proof": [
+                    "U1.3 SHTC3 SDA"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "action": "ASK",
+        "limits": {
+          "rewire": true,
+          "adapter": false
+        }
+      },
+      "decision": {
+        "ends": [
+          {
+            "ref": "J1",
+            "links": [
+              {
+                "pin": 1,
+                "net": "GND",
+                "role": "GND",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "23",
+                    "name": "VSS",
+                    "part": "STM32F103C8T6",
+                    "role": "GND",
+                    "citation": "ST STM32F103x8 LQFP48，默认 I2C1 PB6/PB7，示例已确认未重映射"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "23",
+                    "name": "VSS",
+                    "part": "STM32F103C8T6"
+                  }
+                ]
+              },
+              {
+                "pin": 2,
+                "net": "3V3",
+                "role": "VCC",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "24",
+                    "name": "VDD",
+                    "part": "STM32F103C8T6",
+                    "role": "VCC",
+                    "citation": "ST STM32F103x8 LQFP48，默认 I2C1 PB6/PB7，示例已确认未重映射"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "24",
+                    "name": "VDD",
+                    "part": "STM32F103C8T6"
+                  }
+                ]
+              },
+              {
+                "pin": 3,
+                "net": "IO_A",
+                "role": "SDA",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "43",
+                    "name": "PB7",
+                    "part": "STM32F103C8T6",
+                    "role": "SDA",
+                    "citation": "ST STM32F103x8 LQFP48，默认 I2C1 PB6/PB7，示例已确认未重映射"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "43",
+                    "name": "PB7",
+                    "part": "STM32F103C8T6"
+                  }
+                ]
+              },
+              {
+                "pin": 4,
+                "net": "IO_B",
+                "role": "SCL",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "42",
+                    "name": "PB6",
+                    "part": "STM32F103C8T6",
+                    "role": "SCL",
+                    "citation": "ST STM32F103x8 LQFP48，默认 I2C1 PB6/PB7，示例已确认未重映射"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "42",
+                    "name": "PB6",
+                    "part": "STM32F103C8T6"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "ref": "J2",
+            "links": [
+              {
+                "pin": 1,
+                "net": "GND",
+                "role": "GND",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "4",
+                    "name": "VSS",
+                    "part": "SHTC3",
+                    "role": "GND",
+                    "citation": "Sensirion SHTC3 数据手册表 7"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "4",
+                    "name": "VSS",
+                    "part": "SHTC3"
+                  }
+                ]
+              },
+              {
+                "pin": 2,
+                "net": "VCC",
+                "role": "VCC",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "1",
+                    "name": "VDD",
+                    "part": "SHTC3",
+                    "role": "VCC",
+                    "citation": "Sensirion SHTC3 数据手册表 7"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "1",
+                    "name": "VDD",
+                    "part": "SHTC3"
+                  }
+                ]
+              },
+              {
+                "pin": 3,
+                "net": "SCL",
+                "role": "SCL",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "2",
+                    "name": "SCL",
+                    "part": "SHTC3",
+                    "role": "SCL",
+                    "citation": "Sensirion SHTC3 数据手册表 7"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "2",
+                    "name": "SCL",
+                    "part": "SHTC3"
+                  }
+                ]
+              },
+              {
+                "pin": 4,
+                "net": "SDA",
+                "role": "SDA",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "3",
+                    "name": "SDA",
+                    "part": "SHTC3",
+                    "role": "SDA",
+                    "citation": "Sensirion SHTC3 数据手册表 7"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "3",
+                    "name": "SDA",
+                    "part": "SHTC3"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "paths": [
+          {
+            "from": 1,
+            "role": "GND",
+            "to": 1,
+            "actual": "GND"
+          },
+          {
+            "from": 2,
+            "role": "VCC",
+            "to": 2,
+            "actual": "VCC"
+          },
+          {
+            "from": 3,
+            "role": "SDA",
+            "to": 3,
+            "actual": "SCL"
+          },
+          {
+            "from": 4,
+            "role": "SCL",
+            "to": 4,
+            "actual": "SDA"
+          }
+        ],
+        "cable": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "issues": [],
+        "missing": [
+          "请提供模块允许输入电压范围及其依据"
+        ],
+        "electrical": {
+          "aMode": "source",
+          "bMode": "sink",
+          "voltage": 3.3,
+          "sourceBasis": "主控样例接口规格",
+          "pullup": 3.3,
+          "aLogic": [
+            3,
+            3.6
+          ],
+          "bLogic": [
+            3,
+            3.6
+          ],
+          "logicBasis": "测试夹具约定，两侧为 3.3V 开漏总线",
+          "allowed": null,
+          "sinkBasis": ""
+        },
+        "action": "ASK",
+        "limits": {
+          "rewire": true,
+          "adapter": false
+        }
+      },
+      "sourceChecks": [
+        {
+          "passed": true,
+          "violations": []
+        },
+        {
+          "passed": true,
+          "violations": []
+        }
+      ]
+    },
+    "F": {
+      "id": "1798462191863-b402a642",
+      "title": "证据不足",
+      "prompt": "模块资料不全，允许换线，不能加转接板。先确认能否使用。",
+      "mode": "eda",
+      "engine": "codex",
+      "hashes": [
+        "d847ee136b8e625c97f6a1b8b81b1b2785adcf91789674befacd5afd6a7e1394",
+        "5de7b81ec3ea3553040bb1d1eb6ceedfa392287bcf38e0e5f7b48f04de9652a5"
+      ],
+      "trace": [
+        "打开两份 EDA 工程副本并导出网表",
+        "沿连接器追踪器件脚号，检查供电方向、输入范围和上拉电平",
+        "请求模型解析意图并选择动作",
+        "决策通过约束检查 · 调整线序",
+        "完成 · 调整线序"
+      ],
+      "model": {
+        "provider": "OpenAI / Codex CLI",
+        "model": "gpt-6.3-astra",
+        "cli": "OpenAI Codex v0.180.0-alpha.5.1",
+        "plan": {
+          "action": "REWIRE",
+          "rewire": true,
+          "adapter": false,
+          "reason": "3、4脚的SDA与SCL错接，允许换线，可将线缆一端的3、4脚对调。",
+          "question": ""
+        },
+        "input": {
+          "request": "模块资料不全，允许换线，不能加转接板。先确认能否使用。",
+          "limits": {
+            "rewire": true,
+            "adapter": false
+          },
+          "issues": [],
+          "missing": [],
+          "cable": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "paths": [
+            {
+              "from": 1,
+              "role": "GND",
+              "to": 1,
+              "actual": "GND"
+            },
+            {
+              "from": 2,
+              "role": "VCC",
+              "to": 2,
+              "actual": "VCC"
+            },
+            {
+              "from": 3,
+              "role": "SDA",
+              "to": 3,
+              "actual": "SCL"
+            },
+            {
+              "from": 4,
+              "role": "SCL",
+              "to": 4,
+              "actual": "SDA"
+            }
+          ],
+          "connectors": [
+            {
+              "ref": "J1",
+              "pins": [
+                {
+                  "pin": 1,
+                  "role": "GND",
+                  "net": "GND",
+                  "proof": [
+                    "U1.23 STM32F103C8T6 VSS"
+                  ]
+                },
+                {
+                  "pin": 2,
+                  "role": "VCC",
+                  "net": "3V3",
+                  "proof": [
+                    "U1.24 STM32F103C8T6 VDD"
+                  ]
+                },
+                {
+                  "pin": 3,
+                  "role": "SDA",
+                  "net": "IO_A",
+                  "proof": [
+                    "U1.43 STM32F103C8T6 PB7"
+                  ]
+                },
+                {
+                  "pin": 4,
+                  "role": "SCL",
+                  "net": "IO_B",
+                  "proof": [
+                    "U1.42 STM32F103C8T6 PB6"
+                  ]
+                }
+              ]
+            },
+            {
+              "ref": "J2",
+              "pins": [
+                {
+                  "pin": 1,
+                  "role": "GND",
+                  "net": "GND",
+                  "proof": [
+                    "U1.4 SHTC3 VSS"
+                  ]
+                },
+                {
+                  "pin": 2,
+                  "role": "VCC",
+                  "net": "VCC",
+                  "proof": [
+                    "U1.1 SHTC3 VDD"
+                  ]
+                },
+                {
+                  "pin": 3,
+                  "role": "SCL",
+                  "net": "SCL",
+                  "proof": [
+                    "U1.2 SHTC3 SCL"
+                  ]
+                },
+                {
+                  "pin": 4,
+                  "role": "SDA",
+                  "net": "SDA",
+                  "proof": [
+                    "U1.3 SHTC3 SDA"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "action": "REWIRE",
+        "limits": {
+          "rewire": true,
+          "adapter": false
+        }
+      },
+      "decision": {
+        "ends": [
+          {
+            "ref": "J1",
+            "links": [
+              {
+                "pin": 1,
+                "net": "GND",
+                "role": "GND",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "23",
+                    "name": "VSS",
+                    "part": "STM32F103C8T6",
+                    "role": "GND",
+                    "citation": "ST STM32F103x8 LQFP48，默认 I2C1 PB6/PB7，示例已确认未重映射"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "23",
+                    "name": "VSS",
+                    "part": "STM32F103C8T6"
+                  }
+                ]
+              },
+              {
+                "pin": 2,
+                "net": "3V3",
+                "role": "VCC",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "24",
+                    "name": "VDD",
+                    "part": "STM32F103C8T6",
+                    "role": "VCC",
+                    "citation": "ST STM32F103x8 LQFP48，默认 I2C1 PB6/PB7，示例已确认未重映射"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "24",
+                    "name": "VDD",
+                    "part": "STM32F103C8T6"
+                  }
+                ]
+              },
+              {
+                "pin": 3,
+                "net": "IO_A",
+                "role": "SDA",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "43",
+                    "name": "PB7",
+                    "part": "STM32F103C8T6",
+                    "role": "SDA",
+                    "citation": "ST STM32F103x8 LQFP48，默认 I2C1 PB6/PB7，示例已确认未重映射"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "43",
+                    "name": "PB7",
+                    "part": "STM32F103C8T6"
+                  }
+                ]
+              },
+              {
+                "pin": 4,
+                "net": "IO_B",
+                "role": "SCL",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "42",
+                    "name": "PB6",
+                    "part": "STM32F103C8T6",
+                    "role": "SCL",
+                    "citation": "ST STM32F103x8 LQFP48，默认 I2C1 PB6/PB7，示例已确认未重映射"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "42",
+                    "name": "PB6",
+                    "part": "STM32F103C8T6"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "ref": "J2",
+            "links": [
+              {
+                "pin": 1,
+                "net": "GND",
+                "role": "GND",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "4",
+                    "name": "VSS",
+                    "part": "SHTC3",
+                    "role": "GND",
+                    "citation": "Sensirion SHTC3 数据手册表 7"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "4",
+                    "name": "VSS",
+                    "part": "SHTC3"
+                  }
+                ]
+              },
+              {
+                "pin": 2,
+                "net": "VCC",
+                "role": "VCC",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "1",
+                    "name": "VDD",
+                    "part": "SHTC3",
+                    "role": "VCC",
+                    "citation": "Sensirion SHTC3 数据手册表 7"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "1",
+                    "name": "VDD",
+                    "part": "SHTC3"
+                  }
+                ]
+              },
+              {
+                "pin": 3,
+                "net": "SCL",
+                "role": "SCL",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "2",
+                    "name": "SCL",
+                    "part": "SHTC3",
+                    "role": "SCL",
+                    "citation": "Sensirion SHTC3 数据手册表 7"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "2",
+                    "name": "SCL",
+                    "part": "SHTC3"
+                  }
+                ]
+              },
+              {
+                "pin": 4,
+                "net": "SDA",
+                "role": "SDA",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "3",
+                    "name": "SDA",
+                    "part": "SHTC3",
+                    "role": "SDA",
+                    "citation": "Sensirion SHTC3 数据手册表 7"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "3",
+                    "name": "SDA",
+                    "part": "SHTC3"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "paths": [
+          {
+            "from": 1,
+            "role": "GND",
+            "to": 1,
+            "actual": "GND"
+          },
+          {
+            "from": 2,
+            "role": "VCC",
+            "to": 2,
+            "actual": "VCC"
+          },
+          {
+            "from": 3,
+            "role": "SDA",
+            "to": 3,
+            "actual": "SCL"
+          },
+          {
+            "from": 4,
+            "role": "SCL",
+            "to": 4,
+            "actual": "SDA"
+          }
+        ],
+        "cable": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "issues": [],
+        "missing": [],
+        "electrical": {
+          "aMode": "source",
+          "bMode": "sink",
+          "voltage": 3.3,
+          "sourceBasis": "主控样例接口规格",
+          "pullup": 3.3,
+          "aLogic": [
+            3,
+            3.6
+          ],
+          "bLogic": [
+            3,
+            3.6
+          ],
+          "logicBasis": "测试夹具约定，两侧为 3.3V 开漏总线",
+          "allowed": [
+            3,
+            3.6
+          ],
+          "sinkBasis": "补充的模块规格"
+        },
+        "target": [
+          1,
+          2,
+          4,
+          3
+        ],
+        "mismatches": [
+          3,
+          4
+        ],
+        "action": "REWIRE",
+        "limits": {
+          "rewire": true,
+          "adapter": false
+        },
+        "route": [
+          {
+            "role": "GND",
+            "from": "J1.1",
+            "to": "J2.1",
+            "via": []
+          },
+          {
+            "role": "VCC",
+            "from": "J1.2",
+            "to": "J2.2",
+            "via": []
+          },
+          {
+            "role": "SDA",
+            "from": "J1.3",
+            "to": "J2.4",
+            "via": []
+          },
+          {
+            "role": "SCL",
+            "from": "J1.4",
+            "to": "J2.3",
+            "via": []
+          }
+        ]
+      },
+      "sourceChecks": [
+        {
+          "passed": true,
+          "violations": []
+        },
+        {
+          "passed": true,
+          "violations": []
+        }
+      ]
+    },
+    "G": {
+      "id": "1798462202519-c78247d2",
+      "title": "允许换线",
+      "prompt": "请保留两块成品板。现有线缆的两端都已经灌胶了，不可以重排，用中间的小板处理。",
+      "mode": "eda",
+      "engine": "codex",
+      "hashes": [
+        "d847ee136b8e625c97f6a1b8b81b1b2785adcf91789674befacd5afd6a7e1394",
+        "5de7b81ec3ea3553040bb1d1eb6ceedfa392287bcf38e0e5f7b48f04de9652a5"
+      ],
+      "trace": [
+        "打开两份 EDA 工程副本并导出网表",
+        "沿连接器追踪器件脚号，检查供电方向、输入范围和上拉电平",
+        "请求模型解析意图并选择动作",
+        "决策通过约束检查 · 新增转接板",
+        "在新目录生成可编辑的四针转接原理图",
+        "回读 EDA 实际网表并执行严格 DRC",
+        "完成 · 四条路径已核验"
+      ],
+      "model": {
+        "provider": "OpenAI / Codex CLI",
+        "model": "gpt-6.3-astra",
+        "cli": "OpenAI Codex v0.180.0-alpha.5.1",
+        "plan": {
+          "action": "ADAPTER",
+          "rewire": false,
+          "adapter": true,
+          "reason": "线缆两端已灌胶且禁止重排，需新增无源转接板，将第3、4针交叉连接以纠正SDA与SCL错接，第1、2针保持直通。",
+          "question": ""
+        },
+        "input": {
+          "request": "请保留两块成品板。现有线缆的两端都已经灌胶了，不可以重排，用中间的小板处理。",
+          "limits": {
+            "rewire": true,
+            "adapter": true
+          },
+          "issues": [],
+          "missing": [],
+          "cable": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "paths": [
+            {
+              "from": 1,
+              "role": "GND",
+              "to": 1,
+              "actual": "GND"
+            },
+            {
+              "from": 2,
+              "role": "VCC",
+              "to": 2,
+              "actual": "VCC"
+            },
+            {
+              "from": 3,
+              "role": "SDA",
+              "to": 3,
+              "actual": "SCL"
+            },
+            {
+              "from": 4,
+              "role": "SCL",
+              "to": 4,
+              "actual": "SDA"
+            }
+          ],
+          "connectors": [
+            {
+              "ref": "J1",
+              "pins": [
+                {
+                  "pin": 1,
+                  "role": "GND",
+                  "net": "GND",
+                  "proof": [
+                    "U1.23 STM32F103C8T6 VSS"
+                  ]
+                },
+                {
+                  "pin": 2,
+                  "role": "VCC",
+                  "net": "3V3",
+                  "proof": [
+                    "U1.24 STM32F103C8T6 VDD"
+                  ]
+                },
+                {
+                  "pin": 3,
+                  "role": "SDA",
+                  "net": "IO_A",
+                  "proof": [
+                    "U1.43 STM32F103C8T6 PB7"
+                  ]
+                },
+                {
+                  "pin": 4,
+                  "role": "SCL",
+                  "net": "IO_B",
+                  "proof": [
+                    "U1.42 STM32F103C8T6 PB6"
+                  ]
+                }
+              ]
+            },
+            {
+              "ref": "J2",
+              "pins": [
+                {
+                  "pin": 1,
+                  "role": "GND",
+                  "net": "GND",
+                  "proof": [
+                    "U1.4 SHTC3 VSS"
+                  ]
+                },
+                {
+                  "pin": 2,
+                  "role": "VCC",
+                  "net": "VCC",
+                  "proof": [
+                    "U1.1 SHTC3 VDD"
+                  ]
+                },
+                {
+                  "pin": 3,
+                  "role": "SCL",
+                  "net": "SCL",
+                  "proof": [
+                    "U1.2 SHTC3 SCL"
+                  ]
+                },
+                {
+                  "pin": 4,
+                  "role": "SDA",
+                  "net": "SDA",
+                  "proof": [
+                    "U1.3 SHTC3 SDA"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "action": "ADAPTER",
+        "limits": {
+          "rewire": false,
+          "adapter": true
+        }
+      },
+      "decision": {
+        "ends": [
+          {
+            "ref": "J1",
+            "links": [
+              {
+                "pin": 1,
+                "net": "GND",
+                "role": "GND",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "23",
+                    "name": "VSS",
+                    "part": "STM32F103C8T6",
+                    "role": "GND",
+                    "citation": "ST STM32F103x8 LQFP48，默认 I2C1 PB6/PB7，示例已确认未重映射"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "23",
+                    "name": "VSS",
+                    "part": "STM32F103C8T6"
+                  }
+                ]
+              },
+              {
+                "pin": 2,
+                "net": "3V3",
+                "role": "VCC",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "24",
+                    "name": "VDD",
+                    "part": "STM32F103C8T6",
+                    "role": "VCC",
+                    "citation": "ST STM32F103x8 LQFP48，默认 I2C1 PB6/PB7，示例已确认未重映射"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "24",
+                    "name": "VDD",
+                    "part": "STM32F103C8T6"
+                  }
+                ]
+              },
+              {
+                "pin": 3,
+                "net": "IO_A",
+                "role": "SDA",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "43",
+                    "name": "PB7",
+                    "part": "STM32F103C8T6",
+                    "role": "SDA",
+                    "citation": "ST STM32F103x8 LQFP48，默认 I2C1 PB6/PB7，示例已确认未重映射"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "43",
+                    "name": "PB7",
+                    "part": "STM32F103C8T6"
+                  }
+                ]
+              },
+              {
+                "pin": 4,
+                "net": "IO_B",
+                "role": "SCL",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "42",
+                    "name": "PB6",
+                    "part": "STM32F103C8T6",
+                    "role": "SCL",
+                    "citation": "ST STM32F103x8 LQFP48，默认 I2C1 PB6/PB7，示例已确认未重映射"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "42",
+                    "name": "PB6",
+                    "part": "STM32F103C8T6"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "ref": "J2",
+            "links": [
+              {
+                "pin": 1,
+                "net": "GND",
+                "role": "GND",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "4",
+                    "name": "VSS",
+                    "part": "SHTC3",
+                    "role": "GND",
+                    "citation": "Sensirion SHTC3 数据手册表 7"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "4",
+                    "name": "VSS",
+                    "part": "SHTC3"
+                  }
+                ]
+              },
+              {
+                "pin": 2,
+                "net": "VCC",
+                "role": "VCC",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "1",
+                    "name": "VDD",
+                    "part": "SHTC3",
+                    "role": "VCC",
+                    "citation": "Sensirion SHTC3 数据手册表 7"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "1",
+                    "name": "VDD",
+                    "part": "SHTC3"
+                  }
+                ]
+              },
+              {
+                "pin": 3,
+                "net": "SCL",
+                "role": "SCL",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "2",
+                    "name": "SCL",
+                    "part": "SHTC3",
+                    "role": "SCL",
+                    "citation": "Sensirion SHTC3 数据手册表 7"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "2",
+                    "name": "SCL",
+                    "part": "SHTC3"
+                  }
+                ]
+              },
+              {
+                "pin": 4,
+                "net": "SDA",
+                "role": "SDA",
+                "evidence": [
+                  {
+                    "ref": "U1",
+                    "num": "3",
+                    "name": "SDA",
+                    "part": "SHTC3",
+                    "role": "SDA",
+                    "citation": "Sensirion SHTC3 数据手册表 7"
+                  }
+                ],
+                "peers": [
+                  {
+                    "ref": "U1",
+                    "num": "3",
+                    "name": "SDA",
+                    "part": "SHTC3"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "paths": [
+          {
+            "from": 1,
+            "role": "GND",
+            "to": 1,
+            "actual": "GND"
+          },
+          {
+            "from": 2,
+            "role": "VCC",
+            "to": 2,
+            "actual": "VCC"
+          },
+          {
+            "from": 3,
+            "role": "SDA",
+            "to": 3,
+            "actual": "SCL"
+          },
+          {
+            "from": 4,
+            "role": "SCL",
+            "to": 4,
+            "actual": "SDA"
+          }
+        ],
+        "cable": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "issues": [],
+        "missing": [],
+        "electrical": {
+          "aMode": "source",
+          "bMode": "sink",
+          "voltage": 3.3,
+          "sourceBasis": "主控样例接口规格",
+          "pullup": 3.3,
+          "aLogic": [
+            3,
+            3.6
+          ],
+          "bLogic": [
+            3,
+            3.6
+          ],
+          "logicBasis": "测试夹具约定，两侧为 3.3V 开漏总线",
+          "allowed": [
+            3,
+            3.6
+          ],
+          "sinkBasis": "示例模块规格（独立于芯片工作电压范围）"
+        },
+        "target": [
+          1,
+          2,
+          4,
+          3
+        ],
+        "mismatches": [
+          3,
+          4
+        ],
+        "action": "ADAPTER",
+        "limits": {
+          "rewire": false,
+          "adapter": true
+        },
+        "adapter": [
+          1,
+          2,
+          4,
+          3
+        ],
+        "route": [
+          {
+            "role": "GND",
+            "from": "J1.1",
+            "to": "J2.1",
+            "via": [
+              "J1.1",
+              "J2.1"
+            ]
+          },
+          {
+            "role": "VCC",
+            "from": "J1.2",
+            "to": "J2.2",
+            "via": [
+              "J1.2",
+              "J2.2"
+            ]
+          },
+          {
+            "role": "SDA",
+            "from": "J1.3",
+            "to": "J2.4",
+            "via": [
+              "J1.3",
+              "J2.4"
+            ]
+          },
+          {
+            "role": "SCL",
+            "from": "J1.4",
+            "to": "J2.3",
+            "via": [
+              "J1.4",
+              "J2.3"
+            ]
+          }
+        ]
+      },
+      "sourceChecks": [
+        {
+          "passed": true,
+          "violations": []
+        },
+        {
+          "passed": true,
+          "violations": []
+        }
+      ],
+      "project": "adapter/PinBridge.eprj3",
+      "check": {
+        "ok": true,
+        "issues": [],
+        "paths": [
+          {
+            "role": "GND",
+            "source": 1,
+            "input": 1,
+            "output": 1,
+            "sink": 1,
+            "net": "PB_GND",
+            "ok": true
+          },
+          {
+            "role": "VCC",
+            "source": 2,
+            "input": 2,
+            "output": 2,
+            "sink": 2,
+            "net": "PB_VCC",
+            "ok": true
+          },
+          {
+            "role": "SDA",
+            "source": 3,
+            "input": 3,
+            "output": 4,
+            "sink": 4,
+            "net": "PB_SDA",
+            "ok": true
+          },
+          {
+            "role": "SCL",
+            "source": 4,
+            "input": 4,
+            "output": 3,
+            "sink": 3,
+            "net": "PB_SCL",
+            "ok": true
+          }
+        ],
+        "source": "eda",
+        "drc": true,
+        "violations": [],
+        "template": true
+      }
+    }
+  }
+}

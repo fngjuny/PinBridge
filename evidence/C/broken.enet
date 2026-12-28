@@ -1,0 +1,196 @@
+{
+  "version": "2.0.0",
+  "projectId": "b1adc44912c3162848350e4cdf2889ddd38d7e9b9ec1dd0c73714c8428bf696b",
+  "components": {
+    "gge1": {
+      "props": {
+        "Add into BOM": "yes",
+        "Convert to PCB": "yes",
+        "Device": "11f0261c0df2d214",
+        "Footprint": "a09eda52e796984d",
+        "PCB Layer": "Default",
+        "Name": "I2C_IN",
+        "Designator": "J1",
+        "Symbol": "f97e2ddd7122e5f0",
+        "Unique ID": "gge1",
+        "Relevance": "[]",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I2",
+        "Description": "",
+        "DeviceName": "I2C_IN",
+        "FootprintName": "HDR-4_L9.9-W2.3-P2.54"
+      },
+      "altLibs": {
+        "devices": [],
+        "footprints": []
+      },
+      "pinInfoMap": {
+        "1": {
+          "name": "P1",
+          "number": "1",
+          "net": "PB_GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "1"
+          }
+        },
+        "2": {
+          "name": "P2",
+          "number": "2",
+          "net": "PB_VCC",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "2"
+          }
+        },
+        "3": {
+          "name": "P3",
+          "number": "3",
+          "net": "PB_SDA",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "3"
+          }
+        },
+        "4": {
+          "name": "P4",
+          "number": "4",
+          "net": "PB_SCL",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "4"
+          }
+        }
+      }
+    },
+    "gge2": {
+      "props": {
+        "Add into BOM": "yes",
+        "Convert to PCB": "yes",
+        "Device": "fe95f8f8be0fe190",
+        "Footprint": "a09eda52e796984d",
+        "PCB Layer": "Default",
+        "Name": "I2C_OUT",
+        "Designator": "J2",
+        "Symbol": "49a611b396b8d614",
+        "Unique ID": "gge2",
+        "Relevance": "[]",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I3",
+        "Description": "",
+        "DeviceName": "I2C_OUT",
+        "FootprintName": "HDR-4_L9.9-W2.3-P2.54"
+      },
+      "altLibs": {
+        "devices": [],
+        "footprints": []
+      },
+      "pinInfoMap": {
+        "1": {
+          "name": "P1",
+          "number": "1",
+          "net": "PB_GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "1"
+          }
+        },
+        "2": {
+          "name": "P2",
+          "number": "2",
+          "net": "PB_VCC",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "2"
+          }
+        },
+        "3": {
+          "name": "P3",
+          "number": "3",
+          "net": "PB_SCL",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "3"
+          }
+        },
+        "4": {
+          "name": "P4",
+          "number": "4",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "4"
+          }
+        }
+      }
+    }
+  },
+  "designRule": {
+    "trackPhysics": {
+      "copperThickness1oz": {
+        "name": "copperThickness1oz",
+        "isDefault": true,
+        "unit": "mm",
+        "strokeValue": {
+          "common": {
+            "min": 0.127,
+            "max": 2.54,
+            "default": 0.254
+          }
+        }
+      },
+      "copperThickness2oz": {
+        "name": "copperThickness2oz",
+        "isDefault": false,
+        "unit": "mm",
+        "strokeValue": {
+          "common": {
+            "min": 0.203,
+            "max": 2.54,
+            "default": 0.254
+          }
+        }
+      }
+    },
+    "netRule": {
+      "PB_GND": {
+        "net": "PB_GND",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "PB_VCC": {
+        "net": "PB_VCC",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "PB_SDA": {
+        "net": "PB_SDA",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "PB_SCL": {
+        "net": "PB_SCL",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      }
+    }
+  },
+  "differentialPair": {},
+  "netClass": {},
+  "equalLengthNetGroup": {},
+  "differentialPairGroups": {}
+}
