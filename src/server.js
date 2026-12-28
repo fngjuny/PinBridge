@@ -1,14 +1,17 @@
 'use strict'
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),crypto=require('node:crypto')
 const {analyze}=require('./run')
+const {projectZip}=require('./archive')
 const {sample,samples,root}=require('./sample')
 const arg=process.argv.indexOf('--job')
 const custom=arg>=0?path.resolve(process.argv[arg+1]):null
 const job=custom?JSON.parse(fs.readFileSync(custom,'utf8').replace(/^\uFEFF/,'')):null
-const port=Number(process.env.PORT||4177),host='127.0.0.1',url='http://'+host+':'+port
+const host='127.0.0.1'
+let port=Number(process.env.PORT||4177),url
 const token=crypto.randomBytes(24).toString('hex')
 const here=path.join(__dirname,'..','web')
 const results=new Map(),tasks=new Map()
+results.set('sample-C',path.resolve(__dirname,'../evidence/C'))
 const files={'/':'index.html','/app.js':'app.js','/styles.css':'styles.css'}
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.json':'application/json; charset=utf-8','.png':'image/png'}
 function publicCase(j){return {title:j.title,prompt:j.prompt,limits:j.limits,volts:j.electrical,ref:[j.a.ref,j.b.ref],cable:j.cable??[1,2,3,4],boards:[j.a,j.b].map(x=>path.basename(x.project))}}
@@ -25,9 +28,16 @@ async function handle(req,res){
   res.writeHead(200,{'Content-Type':types[path.extname(f)]})
   return res.end(fs.readFileSync(path.join(here,f),'utf8').replace('__TOKEN__',token))
  }
- const match=req.url.match(/^\/results\/([0-9a-f-]+)\/(result.json|preview.png|adapter.enet|broken.enet)$/)
+ const match=req.url.match(/^\/results\/(sample-C|[0-9a-f-]+)\/(result\.json|preview\.png|adapter\.enet|broken\.enet|project\.zip)$/)
  if(match&&results.has(match[1])){
-   const f=path.resolve('runs',match[1],match[2])
+   const folder=results.get(match[1])
+   if(match[2]==='project.zip'){
+     if(!fs.existsSync(path.join(folder,'adapter/PinBridge.eprj3')))return send(res,{},404)
+     const zip=projectZip(folder)
+     res.writeHead(200,{'Content-Type':'application/zip','Content-Disposition':'attachment; filename="PinBridge-'+match[1]+'.zip"'})
+     return res.end(zip)
+   }
+   const f=path.join(folder,match[2])
    if(!fs.existsSync(f))return send(res,{},404)
    res.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream'})
    return res.end(fs.readFileSync(f))
@@ -47,17 +57,29 @@ async function handle(req,res){
  for(const k of ['adapter','rewire'])j.limits[k]=j.limits[k]===true&&p[k]===true
  if(p.id==='E'&&p.supply){j.electrical.allowed=[3,3.6];j.electrical.sinkBasis='用户补充的示例模块规格'}
  if(!Array.isArray(p.cable))throw Error('缺少线序')
+ if(!['api','codex','rules'].includes(p.engine))throw Error('请选择决策方式')
  j.cable=p.cable
  const key=crypto.randomUUID(),state={events:[]}
  tasks.set(key,state)
- if(tasks.size>40)tasks.delete(tasks.keys().next().value)
+ if(tasks.size>40){
+   const oldKey=tasks.keys().next().value
+   results.delete(tasks.get(oldKey).result?.id)
+   tasks.delete(oldKey)
+ }
  send(res,{key})
  try{
   const result=await analyze({job:j,base:p.id==='X'?path.dirname(custom):root,engine:p.engine,native:p.live===true,negative:p.negative===true,progress:x=>state.events.push(x)})
-  results.set(result.id,true);state.result=result
+  results.set(result.id,path.resolve('runs',result.id));state.result=result
  }catch(e){state.error=e.message.slice(0,480)}
 }
-http.createServer((req,res)=>handle(req,res).catch(e=>send(res,{error:e.message},400))).listen(port,host,()=>{
+const server=http.createServer((req,res)=>handle(req,res).catch(e=>send(res,{error:e.message},400)))
+server.on('error',e=>{
+ console.error(e.code==='EADDRINUSE'?'端口已被占用。请先关闭已有工作台，或修改 PORT 后重新启动。':e.message)
+ process.exitCode=1
+})
+server.listen(port,host,()=>{
+ port=server.address().port
+ url='http://'+host+':'+port
  console.log('PinBridge · '+url)
  if(process.platform==='win32'&&process.argv.includes('--open')){
    require('node:child_process').execFile('rundll32.exe',['url.dll,FileProtocolHandler',url],{windowsHide:true},e=>{
