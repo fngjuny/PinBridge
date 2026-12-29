@@ -39,7 +39,7 @@ function build(){
   .replace('<meta name="pb" content="__TOKEN__">',`<meta name="pb" content=""><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">`)
   .replace('<link rel="stylesheet" href="/styles.css">',()=>'<style>'+read('web/styles.css')+'\n'+read('web/standalone.css')+'</style>')
   .replace('<script src="/app.js"></script><script src="/scan.js"></script>',()=>'<script>'+script+'</script>')
-  .replace('</body>',()=>'<details class="wrap license"><summary>示例模板许可</summary><pre>'+read('examples/NOTICE.txt').replaceAll('&','&amp;').replaceAll('<','&lt;')+'</pre></details></body>')
+  .replace('</body>',()=>'<details class="wrap license"><summary>开源许可与第三方声明</summary><a href="https://github.com/fngjuny/PinBridge/blob/main/docs/signing.md">Code signing policy</a><pre>'+[read('LICENSE'),read('examples/NOTICE.txt')].join('\n').replaceAll('&','&amp;').replaceAll('<','&lt;')+'</pre></details></body>')
 }
 if(require.main===module){
  const out=path.resolve(process.argv[2]||'dist/index.html')

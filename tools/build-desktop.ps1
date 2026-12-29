@@ -30,7 +30,7 @@ try{
   $assets['runtime/'+$name]=$path
  }
 } finally {$sdk.Dispose()}
-$files=git -C $root -c core.quotepath=false ls-files -- src web examples evidence README.md package.json
+$files=git -C $root -c core.quotepath=false ls-files -- src web examples evidence README.md package.json LICENSE docs/signing.md
 if($LASTEXITCODE -ne 0 -or $files.Count -lt 10){throw 'Run in a Git checkout'}
 foreach($p in $files){$assets[$p]=Join-Path $root $p}
 $manifest=Join-Path $work 'files.txt'

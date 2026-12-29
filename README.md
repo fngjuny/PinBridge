@@ -13,7 +13,15 @@
 
 网页版和离线 HTML 不调用 AI。蓝色提示标明已保存的实测记录。Windows 用户可直接打开压缩包内的 PinBridge.html 手填针号。使用 AI 或真实 EDA 工程时，再按下方说明配置完整工作台。
 
-## 0.5.0 · Windows 桌面版
+## 许可与发布
+
+PinBridge 自有代码采用 [MIT 许可](LICENSE)，署名 fngjuny。原理图模板的许可见 [NOTICE](examples/NOTICE.txt)。Node.js 和 WebView2 组件附带各自的许可文件。
+
+[Code signing policy](docs/signing.md) · [Windows 构建记录](https://github.com/fngjuny/PinBridge/actions/workflows/windows.yml)
+
+GitHub Releases 的稳定版与自动构建候选包分开管理。当前公开 EXE 未附加正式代码签名。候选文件仅供测试和人工审核，不会自动替换发行页的下载。
+
+## Windows 桌面版
 
 1. 下载单个 `PinBridge.exe`，双击即可。首次启动会在 `%LOCALAPPDATA%\PinBridge` 准备组件，后续启动会复用并校验它们。无需管理员权限。运行环境为 Windows x64、.NET Framework 4.8 和 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。
 2. 默认进入「整图匹配」。用双板示例开始识别，选择 J1 → CN8，点击「生成转接原理图」。可切换到「四针检查」。打开自己的 .eprj3 和调用 DRC 需另行配置嘉立创 EDA，实时 AI 需自己的模型账号。
@@ -157,6 +165,17 @@ node src/cli.js --job examples/job.json --engine codex --live --negative
 四针转接模式仅覆盖两块板、单个四针 I²C 接口、已知一对一线序和直接相连的器件证据。资料由使用者核定，程序不自动查整本手册，不推断插接面左右方向，不跨串联器件追踪。只生成无源转接原理图。机械配合、上拉阻值、信号完整性、实板通信和 PCB 投产均需另外验证。
 
 ## 重新构建发布文件
+
+在 Windows x64 上使用 PowerShell 7 和干净的 Git 检出目录。运行 `./tools/build-release.ps1`，脚本从 Node.js 和 NuGet 下载锁定的依赖，先校验摘要，再测试并生成桌面 EXE、免安装 ZIP、离线 HTML、6 针和 8 针样例、许可、签名政策、来源记录与校验清单。输出目录为 `dist/build-<标识>/candidate`。已有依赖时可使用本地文件。
+
+```powershell
+./tools/build-release.ps1 -NodeArchive ..\node-v26.15.0-win-x64.zip -WebViewSDK ..\microsoft.web.webview2.1.0.3405.78.nupkg
+```
+
+从构建记录下载候选包后，在与该提交一致的源码目录内运行 `./tools/verify-candidate.ps1 -Folder <解压目录> -Revision (git rev-parse HEAD)`。核对提交号、产品版本及文件摘要。校验清单本身无法证明发布者身份。工作流仅保存候选包 14 天，不自动签名或创建 Release。
+
+### 单独构建
+
 
 - `node tools/build-web.js` 生成 dist/index.html。发布的 HTML 只含前端、共享规则、模板和公开示例，不读取 runs 或任何账号配置。
 - Windows x64 发行包使用 [Node.js v26.15.0 Windows x64 官方压缩包](https://nodejs.org/dist/v26.15.0/node-v26.15.0-win-x64.zip) 内的 node.exe 和 LICENSE。先生成网页，再从 Git 工作目录运行 `./tools/build-windows.ps1 -Runtime 路径/node.exe -License 路径/LICENSE`。脚本检查散列值及签名，输出到 dist 目录。输出文件需为新文件。
