@@ -1,6 +1,6 @@
 'use strict'
 // Standalone entry. The build wraps this module with the two shared calculation modules.
-function createWorkbench(core,schematic,data){
+function createWorkbench(core,schematic,discovery,data){
  const el=id=>document.getElementById(id)
  const win='https://github.com/fngjuny/PinBridge/releases/latest/download/PinBridge-Windows-x64.zip'
  const read64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
@@ -101,7 +101,13 @@ function createWorkbench(core,schematic,data){
    if(link.hasAttribute('download'))link.download='PinBridge-'+file
   }
  }
- return {api,init,configure,links}
+ function scan(request){
+  if(request.mode==='record')return data.savedScan
+  const inputs=request.mode==='net'?request.inputs:data.demo
+  const boards=inputs.map(x=>({name:x.name,...discovery.project(discovery.inventory(x.net))}))
+  return {boards,pairs:discovery.match(boards),engine:'rules'}
+ }
+ return {api,init,configure,links,scan}
 }
 
 // Four known template files. ZIP store mode works offline without external libraries.

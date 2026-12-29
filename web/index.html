@@ -1,5 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="pb" content="__TOKEN__"><title>对针 · PinBridge</title><link rel="stylesheet" href="/styles.css"></head>
 <body><header><div class="wrap nav"><div class="logo"><svg viewBox="0 0 36 36" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9h9l8 18h7M6 27h9l8-18h7"/><circle cx="5" cy="9" r="3"/><circle cx="5" cy="27" r="3"/><circle cx="31" cy="9" r="3"/><circle cx="31" cy="27" r="3"/></svg>PinBridge <b>对针</b></div><span>跨板接线检查<span class="hide">　 /　嘉立创 EDA</span></span><span class="live">本地工作台</span></div></header>
+<div class="wrap modes"><button id="fourMode" class="on" aria-pressed="true">四针检查</button><button id="scanMode" aria-pressed="false">整图匹配</button></div>
+<section id="scanPanel" class="wrap" hidden></section>
 <main class="wrap"><div class="intro"><h1>检查板间连接</h1><div id="tabs" aria-label="示例场景"></div></div>
 <div class="layout"><aside>
 <h2>接口与约束</h2>
@@ -14,4 +16,4 @@
 <button id="run" disabled>开始检查　→</button><small id="notice"></small></aside>
 <section><article id="result" aria-live="polite"></article><article id="details" hidden></article></section>
 </div><footer>PinBridge　·　仅验证四针 I²C 的指定连接与已知电压条件。图中数字表示针号，实际插接面方向需另行确认。</footer></main>
-<script src="/app.js"></script></body></html>
+<script src="/app.js"></script><script src="/scan.js"></script></body></html>

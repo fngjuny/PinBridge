@@ -12,7 +12,7 @@ const token=crypto.randomBytes(24).toString('hex')
 const here=path.join(__dirname,'..','web')
 const results=new Map(),tasks=new Map()
 results.set('sample-C',path.resolve(__dirname,'../evidence/C'))
-const files={'/':'index.html','/?mode=rules':'index.html','/app.js':'app.js','/styles.css':'styles.css'}
+const files={'/':'index.html','/?mode=rules':'index.html','/app.js':'app.js','/styles.css':'styles.css','/scan.js':'scan.js'}
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.json':'application/json; charset=utf-8','.png':'image/png'}
 function publicCase(j){return {title:j.title,prompt:j.prompt,limits:j.limits,volts:j.electrical,ref:[j.a.ref,j.b.ref],cable:j.cable??[1,2,3,4],boards:[j.a,j.b].map(x=>path.basename(x.project))}}
 const cases=Object.fromEntries(Object.keys(samples).map(k=>[k,publicCase(sample(k))]))
@@ -43,6 +43,7 @@ async function handle(req,res){
    return res.end(fs.readFileSync(f))
  }
  if(req.headers['x-pinbridge']!==token)return send(res,{},403)
+ if(req.method==='POST'&&req.url==='/discover')return send(res,await require('./scan-server').handleScan(req))
  if(req.url==='/cases')return send(res,cases)
  if(req.url.startsWith('/task/'))return send(res,tasks.get(req.url.slice(6))||{error:'任务不存在'})
  if(req.method!=='POST'||req.url!=='/run')return send(res,{},404)

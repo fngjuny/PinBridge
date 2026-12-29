@@ -32,3 +32,24 @@ td .bad{border-radius:4px;padding:2px 5px}
  .empty{padding:12px 0}.mapping{font-size:12px}.switch button{padding:5px 7px}
  .row{gap:7px}.eyebrow{letter-spacing:.4px}.views{align-items:center}
 }
+
+.modes{display:flex;gap:6px;margin-top:18px}
+.modes button{font-size:15px;min-width:116px}
+#scanPanel{padding-bottom:36px}
+#scanPanel .intro{margin-top:16px}
+#scanPanel #scanRun{margin:16px 0 6px;width:100%;background:#067668;color:white;padding:12px;font-size:15px}
+#scanPanel input[type=file]{font-size:12px;padding:8px 4px}
+#scanPanel #scanResults{min-width:0;overflow-wrap:anywhere}
+#scanPanel .scanNote{padding:12px 14px;border-radius:7px;background:#f0f5f8;color:#344e61;font-size:13px;margin:12px 0}
+#scanPanel .scanWelcome{padding:clamp(18px,5vw,72px) 6%}
+.scanWelcome h2{font-size:22px;margin:10px 0}
+.scanSteps{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.scanSteps b{padding:10px 14px;background:#eef7f4;color:#056859;border-radius:8px}
+#scanPanel .desktopLink{display:block;font-size:13px;margin-top:9px}
+#scanResults table{margin:9px 0}
+#scanResults details{border-top:1px solid #e3ebee;padding-top:10px}
+#scanResults details p{color:#526a7c}
+#scanResults select{max-width:100%;font-weight:600}
+#scanResults article small{margin-top:3px}
+#scanResults tr:hover{background:#f0f8f6}
+@media(max-width:640px){#scanPanel .intro{gap:3px}#scanResults td,#scanResults th{font-size:12px;padding:7px 3px}#scanPanel .row{gap:5px}.modes button{flex:1}.scanSteps{gap:6px}}

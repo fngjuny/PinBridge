@@ -18,22 +18,25 @@ function build(){
  const archive={'preview.png':b64(evidence+'preview.png'),'adapter.enet':b64(evidence+'adapter.enet'),
    'project.zip':projectZip(path.join(root,evidence)).toString('base64')}
  const data={jobs,nets,template,saved:JSON.parse(read(evidence+'result.json')),archive}
- const pack=JSON.stringify(data).replaceAll('<','\\u003c')
+ const demo=['mainboard','expansion'].map(k=>({name:k+'.enet',net:JSON.parse(read('examples/'+k+'/'+k+'.enet'))}))
+ const savedScan=JSON.parse(read('evidence/scan.json'))
+ const pack=JSON.stringify({...data,demo,savedScan}).replaceAll('<','\\u003c')
  const moduleCode=f=>'(()=>{const module={exports:{}};\n'+read(f)+'\nreturn module.exports})()'
  const script=[
   "(()=>{ 'use strict'",
   "const require=name=>{if(name==='node:assert/strict')return (ok,msg)=>{if(!ok)throw Error(msg)};if(name==='./core')return core;throw Error(name)}",
   'const core='+moduleCode('src/core.js'),
   'const schematic='+moduleCode('src/schematic.js'),
+  'const discovery='+moduleCode('src/discovery.js'),
   read('web/standalone.js'),
-  'globalThis.PinBridgeWeb=createWorkbench(core,schematic,'+pack+')',
+  'globalThis.PinBridgeWeb=createWorkbench(core,schematic,discovery,'+pack+')',
   '})()',
-  read('web/app.js')
+  read('web/app.js'),read('web/scan.js')
  ].join(';\n')
  return read('web/index.html')
   .replace('<meta name="pb" content="__TOKEN__">',`<meta name="pb" content=""><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">`)
   .replace('<link rel="stylesheet" href="/styles.css">',()=>'<style>'+read('web/styles.css')+'\n'+read('web/standalone.css')+'</style>')
-  .replace('<script src="/app.js"></script>',()=>'<script>'+script+'</script>')
+  .replace('<script src="/app.js"></script><script src="/scan.js"></script>',()=>'<script>'+script+'</script>')
   .replace('</body>',()=>'<details class="wrap license"><summary>示例模板许可</summary><pre>'+read('examples/NOTICE.txt').replaceAll('&','&amp;').replaceAll('<','&lt;')+'</pre></details></body>')
 }
 if(require.main===module){

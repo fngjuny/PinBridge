@@ -168,7 +168,7 @@ api('/cases').then(c=>{
  $('run').onclick=run
  if(browser)browser.init()
  if(browser||new URLSearchParams(location.search).get('mode')==='rules')$('engine').value='rules'
- document.querySelectorAll('input,select,textarea').forEach(e=>e.addEventListener('input',()=>{note();reset()}))
+ document.querySelector('main').querySelectorAll('input,select,textarea').forEach(e=>e.addEventListener('input',()=>{note();reset()}))
  $('live').checked=!!c.X&&!browser
  choose(c.X?'X':'B')
 }).catch(e=>$('result').textContent=e.message)

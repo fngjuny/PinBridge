@@ -1,4 +1,4 @@
-# PinBridge 对针 · 四针 I²C 跨板接线 Agent
+# PinBridge 对针 · 整图连接器匹配与四针 I²C 接线 Agent
 
 #嘉立创EDA AI生态热身赛
 
@@ -11,6 +11,33 @@
 |Windows 10/11 x64|完整解压 ZIP，双击 Start-PinBridge.cmd，保留启动窗口|默认使用离线规则。可选用自己的模型账号和本机 EDA 客户端读取工程、执行 DRC。无需单独安装 Node.js。|
 
 网页版和离线 HTML 不调用 AI。蓝色提示标明已保存的实测记录。Windows 用户可直接打开压缩包内的 PinBridge.html 手填针号。使用 AI 或真实 EDA 工程时，再按下方说明配置完整工作台。
+
+## 0.3.0 · 整图匹配
+
+[打开整图匹配](https://fngjuny.github.io/PinBridge/#scan) · [查看实际 AI 报告](evidence/scan.json)
+
+**从原理图直接识别连接器**　Windows 版打开「整图匹配」，选择「选择两份 .eprj3 工程」和「Codex · AI 识别」。点击「开始 AI 识别」后，依次在系统文件窗口中选择两份本地工程的 .eprj3 文件。只分析同图的接口时选一份。请先保存图页，保留工程文件夹结构，并配置下文所列的 EDA CLI 和模型。兼容 API 也可选，尚未做第二家模型实测。
+
+**无需安装的用法**　网页版可直接体验两块示例板、回看 AI 实测，或选择「导入整图网表」一次选取一份或两份 JLCEDA 格式 .enet。规则在浏览器本地执行。自行打开网页时无法读取电脑里的原始 .eprj3 或调用桌面 AI。已有网表也可以导入 Windows 版再选择 AI 识别。
+
+1. 每个输入支持一个原理图、多个图页。程序打开副本，等待所有图页同步，做原理图 DRC 并导出网表。以导出的器件清单为准，不处理 PDF、截图、PCB 或缺失图页的工程。单图比较不同连接器，双图比较板间的每一对。
+2. 根据位号、器件名称、封装、网络名与同网器件引脚追踪功能。AI 模式将**全图器件和网络摘要**发送给所选模型，包括位号、器件名称、封装、引脚名称、脚号、网名。只在获准发送时使用。网表中的文本按数据处理。模型仅可对现有元件、针脚给出推断和接口建议，不能添加不存在的针脚。
+3. 逐针对照表按功能比较 I²C、UART、SPI、SWD、供电与常见信号。UART 收发按 TX 与 RX 对应。重复 GND、未知针脚、标注矛盾或同分候选保留人工确认。数字表示已对应针数与两端较大的有效针数，NC 不计。功能对应不保证电气或机械兼容，务必核实电源方向、允许电平、主从关系和接口朝向。
+4. 选择候选查看对照表，展开下方接口查看引脚和同网器件，点击「下载报告」保存 JSON。未收录的非常规命名可能漏检，元件复用功能与多单元同位号需人工确认。支持不同针数，不限制为 4 针。整图模式输出候选和对照表，多针模式不会生成转接原理图或修改源工程。
+
+**复现实测**　根目录下执行以下命令。在解压的 Windows 免安装包内，将 node 替换为 `.\\runtime\\node.exe`。
+
+```sh
+node src/scan.js --engine codex examples/mainboard/mainboard.eprj3 examples/expansion/expansion.eprj3
+node src/scan.js --engine rules examples/mainboard/mainboard.enet examples/expansion/expansion.enet
+node src/scan.js --engine rules examples/mainboard/mainboard.enet
+```
+
+两份演示图均为专用接口示例，共 12 个器件，含 6 个连接器。实测回读后两图 DRC 均通过。九组跨板比较中，J1 与 CN8 对应 8/8，P2 与 J9 对应 6/6。CN3 的 5 V 与 P10 的 3.3 V 标注冲突。第三条单图命令比较 3 组。命令行输出在 runs 下。网页导入上限合计 20 MB。单次 AI 摘要预算 16 万字符，候选不超过 1 万组，另有端点总量保护。过大的工程请拆分。完整模型回放见 evidence/scan.json。
+
+![整图接口识别实测](docs/scan.png)
+
+## 四针互连与转接原理图
 
 **主控和传感器都打样了，手里的直通线能用吗？** 在示例 B 中，主控的 IO_A 和 IO_B 分别连到 PB7、PB6。按直通线插接，SDA 会接到 SCL。对针沿网表找到器件脚号，给出 **3→4、4→3** 的换线表。如果两端已灌胶，Agent 可单独生成转接原理图，调用嘉立创 EDA 回读连接，并用故意断开的副本检查能否发现故障。
 
@@ -93,7 +120,7 @@ node src/cli.js --job examples/job.json --engine codex --live --negative
 
 示例是便于复现的接口摘录。主控按 [ST STM32F103x8 LQFP48 引脚表](https://www.st.com/resource/en/datasheet/stm32f103c8.pdf#page=26)使用 23、24、42、43 脚，并假定 I²C1 未重映射。传感器按 [Sensirion SHTC3 表 7](https://sensirion.com/media/documents/643F9C8E/63A5A436/Datasheet_SHTC3.pdf#page=6)配置。示例模块 3.0–3.6 V 输入限制、上拉及逻辑容许范围由测试场景指定，不代表芯片完整规格或实测值。5 V 端是独立的模拟主板接口。示例工程构建所用模板的许可见 [NOTICE](examples/NOTICE.txt)。
 
-仅覆盖两块板、单个四针 I²C 接口、已知一对一线序和直接相连的器件证据。资料由使用者核定，程序不自动查整本手册，不推断插接面左右方向，不跨串联器件追踪。只生成无源转接原理图。机械配合、上拉阻值、信号完整性、实板通信和 PCB 投产均需另外验证。
+四针转接模式仅覆盖两块板、单个四针 I²C 接口、已知一对一线序和直接相连的器件证据。资料由使用者核定，程序不自动查整本手册，不推断插接面左右方向，不跨串联器件追踪。只生成无源转接原理图。机械配合、上拉阻值、信号完整性、实板通信和 PCB 投产均需另外验证。
 
 ## 重新构建发布文件
 

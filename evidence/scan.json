@@ -1,0 +1,1577 @@
+{
+  "boards": [
+    {
+      "components": 6,
+      "connectors": [
+        {
+          "ref": "J1",
+          "label": "HEADER_8",
+          "footprint": "HDR-8_L20.1-W2.3-P2.54",
+          "reason": "名称或封装",
+          "ai": "名称为 HEADER_8，采用 2.54 mm 间距的 HDR-8 排针封装，8 个引脚引出 3V3、GND、I²C、UART、RESET 和 INT 信号。",
+          "uncertain": false,
+          "pins": [
+            {
+              "num": "1",
+              "name": "P1",
+              "net": "GND",
+              "role": "GND",
+              "source": "网表",
+              "voltage": null,
+              "peers": [
+                {
+                  "ref": "U1",
+                  "num": "1",
+                  "name": "GND",
+                  "part": "FUNCTION_BLOCK_1"
+                },
+                {
+                  "ref": "U2",
+                  "num": "1",
+                  "name": "GND",
+                  "part": "FUNCTION_BLOCK_2"
+                },
+                {
+                  "ref": "U3",
+                  "num": "1",
+                  "name": "GND",
+                  "part": "FUNCTION_BLOCK_3"
+                }
+              ],
+              "peerCount": 3,
+              "hint": "",
+              "evidence": [
+                "GND"
+              ]
+            },
+            {
+              "num": "2",
+              "name": "P2",
+              "net": "3V3",
+              "role": "POWER",
+              "source": "网表",
+              "voltage": 3.3,
+              "peers": [
+                {
+                  "ref": "U1",
+                  "num": "2",
+                  "name": "3V3",
+                  "part": "FUNCTION_BLOCK_1"
+                },
+                {
+                  "ref": "U2",
+                  "num": "2",
+                  "name": "3V3",
+                  "part": "FUNCTION_BLOCK_2"
+                }
+              ],
+              "peerCount": 2,
+              "hint": "",
+              "evidence": [
+                "POWER"
+              ]
+            },
+            {
+              "num": "3",
+              "name": "P3",
+              "net": "IO_A",
+              "role": "SDA",
+              "source": "网表",
+              "voltage": null,
+              "peers": [
+                {
+                  "ref": "U1",
+                  "num": "3",
+                  "name": "SDA",
+                  "part": "FUNCTION_BLOCK_1"
+                }
+              ],
+              "peerCount": 1,
+              "hint": "网络 IO_A 连接 A 板 U1 的 3 脚，该脚明确命名为 SDA，支持推断为 I²C 数据线。",
+              "evidence": [
+                "SDA"
+              ]
+            },
+            {
+              "num": "4",
+              "name": "P4",
+              "net": "IO_B",
+              "role": "SCL",
+              "source": "网表",
+              "voltage": null,
+              "peers": [
+                {
+                  "ref": "U1",
+                  "num": "4",
+                  "name": "SCL",
+                  "part": "FUNCTION_BLOCK_1"
+                }
+              ],
+              "peerCount": 1,
+              "hint": "网络 IO_B 连接 A 板 U1 的 4 脚，该脚明确命名为 SCL，支持推断为 I²C 时钟线。",
+              "evidence": [
+                "SCL"
+              ]
+            },
+            {
+              "num": "5",
+              "name": "P5",
+              "net": "TXD",
+              "role": "TX",
+              "source": "网表",
+              "voltage": null,
+              "peers": [
+                {
+                  "ref": "U1",
+                  "num": "5",
+                  "name": "TXD",
+                  "part": "FUNCTION_BLOCK_1"
+                }
+              ],
+              "peerCount": 1,
+              "hint": "",
+              "evidence": [
+                "TX"
+              ]
+            },
+            {
+              "num": "6",
+              "name": "P6",
+              "net": "RXD",
+              "role": "RX",
+              "source": "网表",
+              "voltage": null,
+              "peers": [
+                {
+                  "ref": "U1",
+                  "num": "6",
+                  "name": "RXD",
+                  "part": "FUNCTION_BLOCK_1"
+                }
+              ],
+              "peerCount": 1,
+              "hint": "",
+              "evidence": [
+                "RX"
+              ]
+            },
+            {
+              "num": "7",
+              "name": "P7",
+              "net": "RESET",
+              "role": "RESET",
+              "source": "网表",
+              "voltage": null,
+              "peers": [
+                {
+                  "ref": "U1",
+                  "num": "7",
+                  "name": "RESET",
+                  "part": "FUNCTION_BLOCK_1"
+                }
+              ],
+              "peerCount": 1,
+              "hint": "",
+              "evidence": [
+                "RESET"
+              ]
+            },
+            {
+              "num": "8",
+              "name": "P8",
+              "net": "INT",
+              "role": "INT",
+              "source": "网表",
+              "voltage": null,
+              "peers": [
+                {
+                  "ref": "U1",
+                  "num": "8",
+                  "name": "INT",
+                  "part": "FUNCTION_BLOCK_1"
+                }
+              ],
+              "peerCount": 1,
+              "hint": "",
+              "evidence": [
+                "INT"
+              ]
+            }
+          ]
+        },
+        {
+          "ref": "P2",
+          "label": "HEADER_6",
+          "footprint": "HDR-6_L15.0-W2.3-P2.54",
+          "reason": "名称或封装",
+          "ai": "名称为 HEADER_6，采用 2.54 mm 间距的 HDR-6 排针封装，包含完整的 SPI 信号及 3V3、GND。",
+          "uncertain": false,
+          "pins": [
+            {
+              "num": "1",
+              "name": "P1",
+              "net": "GND",
+              "role": "GND",
+              "source": "网表",
+              "voltage": null,
+              "peers": [
+                {
+                  "ref": "U1",
+                  "num": "1",
+                  "name": "GND",
+                  "part": "FUNCTION_BLOCK_1"
+                },
+                {
+                  "ref": "U2",
+                  "num": "1",
+                  "name": "GND",
+                  "part": "FUNCTION_BLOCK_2"
+                },
+                {
+                  "ref": "U3",
+                  "num": "1",
+                  "name": "GND",
+                  "part": "FUNCTION_BLOCK_3"
+                }
+              ],
+              "peerCount": 3,
+              "hint": "",
+              "evidence": [
+                "GND"
+              ]
+            },
+            {
+              "num": "2",
+              "name": "P2",
+              "net": "3V3",
+              "role": "POWER",
+              "source": "网表",
+              "voltage": 3.3,
+              "peers": [
+                {
+                  "ref": "U1",
+                  "num": "2",
+                  "name": "3V3",
+                  "part": "FUNCTION_BLOCK_1"
+                },
+                {
+                  "ref": "U2",
+                  "num": "2",
+                  "name": "3V3",
+                  "part": "FUNCTION_BLOCK_2"
+                }
+              ],
+              "peerCount": 2,
+              "hint": "",
+              "evidence": [
+                "POWER"
+              ]
+            },
+            {
+              "num": "3",
+              "name": "P3",
+              "net": "MOSI",
+              "role": "MOSI",
+              "source": "网表",
+              "voltage": null,
+              "peers": [
+                {
+                  "ref": "U2",
+                  "num": "3",
+                  "name": "MOSI",
+                  "part": "FUNCTION_BLOCK_2"
+                }
+              ],
+              "peerCount": 1,
+              "hint": "",
+              "evidence": [
+                "MOSI"
+              ]
+            },
+            {
+              "num": "4",
+              "name": "P4",
+              "net": "MISO",
+              "role": "MISO",
+              "source": "网表",
+              "voltage": null,
+              "peers": [
+                {
+                  "ref": "U2",
+                  "num": "4",
+                  "name": "MISO",
+                  "part": "FUNCTION_BLOCK_2"
+                }
+              ],
+              "peerCount": 1,
+              "hint": "",
+              "evidence": [
+                "MISO"
+              ]
+            },
+            {
+              "num": "5",
+              "name": "P5",
+              "net": "SCK",
+              "role": "SCK",
+              "source": "网表",
+              "voltage": null,
+              "peers": [
+                {
+                  "ref": "U2",
+                  "num": "5",
+                  "name": "SCK",
+                  "part": "FUNCTION_BLOCK_2"
+                }
+              ],
+              "peerCount": 1,
+              "hint": "",
+              "evidence": [
+                "SCK"
+              ]
+            },
+            {
+              "num": "6",
+              "name": "P6",
+              "net": "CS",
+              "role": "CS",
+              "source": "网表",
+              "voltage": null,
+              "peers": [
+                {
+                  "ref": "U2",
+                  "num": "6",
+                  "name": "CS",
+                  "part": "FUNCTION_BLOCK_2"
+                }
+              ],
+              "peerCount": 1,
+              "hint": "",
+              "evidence": [
+                "CS"
+              ]
+            }
+          ]
+        },
+        {
+          "ref": "CN3",
+          "label": "HEADER_2",
+          "footprint": "HDR-2_L4.8-W2.3-P2.54",
+          "reason": "名称或封装",
+          "ai": "名称为 HEADER_2，采用 2.54 mm 间距的 HDR-2 排针封装，两个引脚分别接 GND 和 5V，属于电源接口候选。",
+          "uncertain": false,
+          "pins": [
+            {
+              "num": "1",
+              "name": "P1",
+              "net": "GND",
+              "role": "GND",
+              "source": "网表",
+              "voltage": null,
+              "peers": [
+                {
+                  "ref": "U1",
+                  "num": "1",
+                  "name": "GND",
+                  "part": "FUNCTION_BLOCK_1"
+                },
+                {
+                  "ref": "U2",
+                  "num": "1",
+                  "name": "GND",
+                  "part": "FUNCTION_BLOCK_2"
+                },
+                {
+                  "ref": "U3",
+                  "num": "1",
+                  "name": "GND",
+                  "part": "FUNCTION_BLOCK_3"
+                }
+              ],
+              "peerCount": 3,
+              "hint": "",
+              "evidence": [
+                "GND"
+              ]
+            },
+            {
+              "num": "2",
+              "name": "P2",
+              "net": "5V",
+              "role": "POWER",
+              "source": "网表",
+              "voltage": 5,
+              "peers": [
+                {
+                  "ref": "U3",
+                  "num": "2",
+                  "name": "5V",
+                  "part": "FUNCTION_BLOCK_3"
+                }
+              ],
+              "peerCount": 1,
+              "hint": "",
+              "evidence": [
+                "POWER"
+              ]
+            }
+          ]
+        }
+      ],
+      "warnings": [],
+      "name": "mainboard.eprj3",
+      "pages": 1,
+      "drc": true,
+      "violations": []
+    },
+    {
+      "components": 6,
+      "connectors": [
+        {
+          "ref": "CN8",
+          "label": "HEADER_8",
+          "footprint": "HDR-8_L20.1-W2.3-P2.54",
+          "reason": "名称或封装",
+          "ai": "名称为 HEADER_8，采用 2.54 mm 间距的 HDR-8 排针封装，8 个引脚引出 3V3、GND、I²C、UART、INT 和 RESET 信号。",
+          "uncertain": false,
+          "pins": [
+            {
+              "num": "1",
+              "name": "P1",
+              "net": "GND",
+              "role": "GND",
+              "source": "网表",
+              "voltage": null,
+              "peers": [
+                {
+                  "ref": "U1",
+                  "num": "1",
+                  "name": "GND",
+                  "part": "FUNCTION_BLOCK_1"
+                },
+                {
+                  "ref": "U2",
+                  "num": "2",
+                  "name": "GND",
+                  "part": "FUNCTION_BLOCK_2"
+                },
+                {
+                  "ref": "U3",
+                  "num": "1",
+                  "name": "GND",
+                  "part": "FUNCTION_BLOCK_3"
+                }
+              ],
+              "peerCount": 3,
+              "hint": "",
+              "evidence": [
+                "GND"
+              ]
+            },
+            {
+              "num": "2",
+              "name": "P2",
+              "net": "3V3",
+              "role": "POWER",
+              "source": "网表",
+              "voltage": 3.3,
+              "peers": [
+                {
+                  "ref": "U1",
+                  "num": "2",
+                  "name": "3V3",
+                  "part": "FUNCTION_BLOCK_1"
+                },
+                {
+                  "ref": "U2",
+                  "num": "1",
+                  "name": "3V3",
+                  "part": "FUNCTION_BLOCK_2"
+                },
+                {
+                  "ref": "U3",
+                  "num": "2",
+                  "name": "3V3",
+                  "part": "FUNCTION_BLOCK_3"
+                }
+              ],
+              "peerCount": 3,
+              "hint": "",
+              "evidence": [
+                "POWER"
+              ]
+            },
+            {
+              "num": "3",
+              "name": "P3",
+              "net": "IO_B",
+              "role": "SCL",
+              "source": "网表",
+              "voltage": null,
+              "peers": [
+                {
+                  "ref": "U1",
+                  "num": "3",
+                  "name": "SCL",
+                  "part": "FUNCTION_BLOCK_1"
+                }
+              ],
+              "peerCount": 1,
+              "hint": "网络 IO_B 连接 B 板 U1 的 3 脚，该脚明确命名为 SCL，支持推断为 I²C 时钟线。",
+              "evidence": [
+                "SCL"
+              ]
+            },
+            {
+              "num": "4",
+              "name": "P4",
+              "net": "IO_A",
+              "role": "SDA",
+              "source": "网表",
+              "voltage": null,
+              "peers": [
+                {
+                  "ref": "U1",
+                  "num": "4",
+                  "name": "SDA",
+                  "part": "FUNCTION_BLOCK_1"
+                }
+              ],
+              "peerCount": 1,
+              "hint": "网络 IO_A 连接 B 板 U1 的 4 脚，该脚明确命名为 SDA，支持推断为 I²C 数据线。",
+              "evidence": [
+                "SDA"
+              ]
+            },
+            {
+              "num": "5",
+              "name": "P5",
+              "net": "TXD",
+              "role": "TX",
+              "source": "网表",
+              "voltage": null,
+              "peers": [
+                {
+                  "ref": "U1",
+                  "num": "5",
+                  "name": "TXD",
+                  "part": "FUNCTION_BLOCK_1"
+                }
+              ],
+              "peerCount": 1,
+              "hint": "",
+              "evidence": [
+                "TX"
+              ]
+            },
+            {
+              "num": "6",
+              "name": "P6",
+              "net": "RXD",
+              "role": "RX",
+              "source": "网表",
+              "voltage": null,
+              "peers": [
+                {
+                  "ref": "U1",
+                  "num": "6",
+                  "name": "RXD",
+                  "part": "FUNCTION_BLOCK_1"
+                }
+              ],
+              "peerCount": 1,
+              "hint": "",
+              "evidence": [
+                "RX"
+              ]
+            },
+            {
+              "num": "7",
+              "name": "P7",
+              "net": "INT",
+              "role": "INT",
+              "source": "网表",
+              "voltage": null,
+              "peers": [
+                {
+                  "ref": "U1",
+                  "num": "7",
+                  "name": "INT",
+                  "part": "FUNCTION_BLOCK_1"
+                }
+              ],
+              "peerCount": 1,
+              "hint": "",
+              "evidence": [
+                "INT"
+              ]
+            },
+            {
+              "num": "8",
+              "name": "P8",
+              "net": "RESET",
+              "role": "RESET",
+              "source": "网表",
+              "voltage": null,
+              "peers": [
+                {
+                  "ref": "U1",
+                  "num": "8",
+                  "name": "RESET",
+                  "part": "FUNCTION_BLOCK_1"
+                }
+              ],
+              "peerCount": 1,
+              "hint": "",
+              "evidence": [
+                "RESET"
+              ]
+            }
+          ]
+        },
+        {
+          "ref": "J9",
+          "label": "HEADER_6",
+          "footprint": "HDR-6_L15.0-W2.3-P2.54",
+          "reason": "名称或封装",
+          "ai": "名称为 HEADER_6，采用 2.54 mm 间距的 HDR-6 排针封装，包含完整的 SPI 信号及 3V3、GND。",
+          "uncertain": false,
+          "pins": [
+            {
+              "num": "1",
+              "name": "P1",
+              "net": "3V3",
+              "role": "POWER",
+              "source": "网表",
+              "voltage": 3.3,
+              "peers": [
+                {
+                  "ref": "U1",
+                  "num": "2",
+                  "name": "3V3",
+                  "part": "FUNCTION_BLOCK_1"
+                },
+                {
+                  "ref": "U2",
+                  "num": "1",
+                  "name": "3V3",
+                  "part": "FUNCTION_BLOCK_2"
+                },
+                {
+                  "ref": "U3",
+                  "num": "2",
+                  "name": "3V3",
+                  "part": "FUNCTION_BLOCK_3"
+                }
+              ],
+              "peerCount": 3,
+              "hint": "",
+              "evidence": [
+                "POWER"
+              ]
+            },
+            {
+              "num": "2",
+              "name": "P2",
+              "net": "GND",
+              "role": "GND",
+              "source": "网表",
+              "voltage": null,
+              "peers": [
+                {
+                  "ref": "U1",
+                  "num": "1",
+                  "name": "GND",
+                  "part": "FUNCTION_BLOCK_1"
+                },
+                {
+                  "ref": "U2",
+                  "num": "2",
+                  "name": "GND",
+                  "part": "FUNCTION_BLOCK_2"
+                },
+                {
+                  "ref": "U3",
+                  "num": "1",
+                  "name": "GND",
+                  "part": "FUNCTION_BLOCK_3"
+                }
+              ],
+              "peerCount": 3,
+              "hint": "",
+              "evidence": [
+                "GND"
+              ]
+            },
+            {
+              "num": "3",
+              "name": "P3",
+              "net": "MISO",
+              "role": "MISO",
+              "source": "网表",
+              "voltage": null,
+              "peers": [
+                {
+                  "ref": "U2",
+                  "num": "3",
+                  "name": "MISO",
+                  "part": "FUNCTION_BLOCK_2"
+                }
+              ],
+              "peerCount": 1,
+              "hint": "",
+              "evidence": [
+                "MISO"
+              ]
+            },
+            {
+              "num": "4",
+              "name": "P4",
+              "net": "MOSI",
+              "role": "MOSI",
+              "source": "网表",
+              "voltage": null,
+              "peers": [
+                {
+                  "ref": "U2",
+                  "num": "4",
+                  "name": "MOSI",
+                  "part": "FUNCTION_BLOCK_2"
+                }
+              ],
+              "peerCount": 1,
+              "hint": "",
+              "evidence": [
+                "MOSI"
+              ]
+            },
+            {
+              "num": "5",
+              "name": "P5",
+              "net": "CS",
+              "role": "CS",
+              "source": "网表",
+              "voltage": null,
+              "peers": [
+                {
+                  "ref": "U2",
+                  "num": "5",
+                  "name": "CS",
+                  "part": "FUNCTION_BLOCK_2"
+                }
+              ],
+              "peerCount": 1,
+              "hint": "",
+              "evidence": [
+                "CS"
+              ]
+            },
+            {
+              "num": "6",
+              "name": "P6",
+              "net": "SCK",
+              "role": "SCK",
+              "source": "网表",
+              "voltage": null,
+              "peers": [
+                {
+                  "ref": "U2",
+                  "num": "6",
+                  "name": "SCK",
+                  "part": "FUNCTION_BLOCK_2"
+                }
+              ],
+              "peerCount": 1,
+              "hint": "",
+              "evidence": [
+                "SCK"
+              ]
+            }
+          ]
+        },
+        {
+          "ref": "P10",
+          "label": "HEADER_2",
+          "footprint": "HDR-2_L4.8-W2.3-P2.54",
+          "reason": "名称或封装",
+          "ai": "名称为 HEADER_2，采用 2.54 mm 间距的 HDR-2 排针封装，两个引脚分别接 GND 和 3V3，属于电源接口候选。与 A 板 CN3 的 5V 标注不匹配。",
+          "uncertain": false,
+          "pins": [
+            {
+              "num": "1",
+              "name": "P1",
+              "net": "GND",
+              "role": "GND",
+              "source": "网表",
+              "voltage": null,
+              "peers": [
+                {
+                  "ref": "U1",
+                  "num": "1",
+                  "name": "GND",
+                  "part": "FUNCTION_BLOCK_1"
+                },
+                {
+                  "ref": "U2",
+                  "num": "2",
+                  "name": "GND",
+                  "part": "FUNCTION_BLOCK_2"
+                },
+                {
+                  "ref": "U3",
+                  "num": "1",
+                  "name": "GND",
+                  "part": "FUNCTION_BLOCK_3"
+                }
+              ],
+              "peerCount": 3,
+              "hint": "",
+              "evidence": [
+                "GND"
+              ]
+            },
+            {
+              "num": "2",
+              "name": "P2",
+              "net": "3V3",
+              "role": "POWER",
+              "source": "网表",
+              "voltage": 3.3,
+              "peers": [
+                {
+                  "ref": "U1",
+                  "num": "2",
+                  "name": "3V3",
+                  "part": "FUNCTION_BLOCK_1"
+                },
+                {
+                  "ref": "U2",
+                  "num": "1",
+                  "name": "3V3",
+                  "part": "FUNCTION_BLOCK_2"
+                },
+                {
+                  "ref": "U3",
+                  "num": "2",
+                  "name": "3V3",
+                  "part": "FUNCTION_BLOCK_3"
+                }
+              ],
+              "peerCount": 3,
+              "hint": "",
+              "evidence": [
+                "POWER"
+              ]
+            }
+          ]
+        }
+      ],
+      "warnings": [],
+      "name": "expansion.eprj3",
+      "pages": 1,
+      "drc": true,
+      "violations": []
+    }
+  ],
+  "pairs": [
+    {
+      "left": "J1",
+      "right": "CN8",
+      "matched": 8,
+      "count": 8,
+      "signal": 6,
+      "status": "CANDIDATE",
+      "issues": [],
+      "rows": [
+        {
+          "from": "1",
+          "role": "GND",
+          "to": "1",
+          "expected": "GND",
+          "why": "功能对应",
+          "options": [
+            "1"
+          ]
+        },
+        {
+          "from": "2",
+          "role": "POWER",
+          "to": "2",
+          "expected": "POWER",
+          "why": "功能对应",
+          "options": [
+            "2"
+          ]
+        },
+        {
+          "from": "3",
+          "role": "SDA",
+          "to": "4",
+          "expected": "SDA",
+          "why": "功能对应",
+          "options": [
+            "4"
+          ]
+        },
+        {
+          "from": "4",
+          "role": "SCL",
+          "to": "3",
+          "expected": "SCL",
+          "why": "功能对应",
+          "options": [
+            "3"
+          ]
+        },
+        {
+          "from": "5",
+          "role": "TX",
+          "to": "6",
+          "expected": "RX",
+          "why": "收发交叉",
+          "options": [
+            "6"
+          ]
+        },
+        {
+          "from": "6",
+          "role": "RX",
+          "to": "5",
+          "expected": "TX",
+          "why": "收发交叉",
+          "options": [
+            "5"
+          ]
+        },
+        {
+          "from": "7",
+          "role": "RESET",
+          "to": "8",
+          "expected": "RESET",
+          "why": "功能对应",
+          "options": [
+            "8"
+          ]
+        },
+        {
+          "from": "8",
+          "role": "INT",
+          "to": "7",
+          "expected": "INT",
+          "why": "功能对应",
+          "options": [
+            "7"
+          ]
+        }
+      ],
+      "unmatched": [],
+      "score": 100,
+      "ai": "双方均为 8 针接口，信号类型完整对应。按 A 板脚号→B 板脚号，GND 为 1→1，3V3 为 2→2，I²C 的 SDA 为 3→4、SCL 为 4→3，UART 收发交叉为 TXD 5→RXD 6、RXD 6→TXD 5，RESET 为 7→8，INT 为 8→7。供电标注一致，但引脚顺序不同，仍需核实供电方向及信号驱动关系。"
+    },
+    {
+      "left": "P2",
+      "right": "J9",
+      "matched": 6,
+      "count": 6,
+      "signal": 4,
+      "status": "CANDIDATE",
+      "issues": [],
+      "rows": [
+        {
+          "from": "1",
+          "role": "GND",
+          "to": "2",
+          "expected": "GND",
+          "why": "功能对应",
+          "options": [
+            "2"
+          ]
+        },
+        {
+          "from": "2",
+          "role": "POWER",
+          "to": "1",
+          "expected": "POWER",
+          "why": "功能对应",
+          "options": [
+            "1"
+          ]
+        },
+        {
+          "from": "3",
+          "role": "MOSI",
+          "to": "4",
+          "expected": "MOSI",
+          "why": "功能对应",
+          "options": [
+            "4"
+          ]
+        },
+        {
+          "from": "4",
+          "role": "MISO",
+          "to": "3",
+          "expected": "MISO",
+          "why": "功能对应",
+          "options": [
+            "3"
+          ]
+        },
+        {
+          "from": "5",
+          "role": "SCK",
+          "to": "6",
+          "expected": "SCK",
+          "why": "功能对应",
+          "options": [
+            "6"
+          ]
+        },
+        {
+          "from": "6",
+          "role": "CS",
+          "to": "5",
+          "expected": "CS",
+          "why": "功能对应",
+          "options": [
+            "5"
+          ]
+        }
+      ],
+      "unmatched": [],
+      "score": 100,
+      "ai": "双方均为 6 针 SPI 接口，信号集合和供电标注一致。按 A 板脚号→B 板脚号，GND 为 1→2，3V3 为 2→1，MOSI 为 3→4，MISO 为 4→3，SCK 为 5→6，CS 为 6→5。电源与地的脚位相反，不能按相同脚号直连，仍需核实 SPI 主从关系及供电方向。"
+    },
+    {
+      "left": "J1",
+      "right": "J9",
+      "matched": 2,
+      "count": 8,
+      "signal": 0,
+      "status": "REVIEW",
+      "issues": [
+        "缺少可区分接口的信号",
+        "针数不同",
+        "存在未匹配或未核实的引脚"
+      ],
+      "rows": [
+        {
+          "from": "1",
+          "role": "GND",
+          "to": "2",
+          "expected": "GND",
+          "why": "功能对应",
+          "options": [
+            "2"
+          ]
+        },
+        {
+          "from": "2",
+          "role": "POWER",
+          "to": "1",
+          "expected": "POWER",
+          "why": "功能对应",
+          "options": [
+            "1"
+          ]
+        },
+        {
+          "from": "3",
+          "role": "SDA",
+          "to": null,
+          "expected": "SDA",
+          "why": "缺少 SDA",
+          "options": []
+        },
+        {
+          "from": "4",
+          "role": "SCL",
+          "to": null,
+          "expected": "SCL",
+          "why": "缺少 SCL",
+          "options": []
+        },
+        {
+          "from": "5",
+          "role": "TX",
+          "to": null,
+          "expected": "RX",
+          "why": "缺少 RX",
+          "options": []
+        },
+        {
+          "from": "6",
+          "role": "RX",
+          "to": null,
+          "expected": "TX",
+          "why": "缺少 TX",
+          "options": []
+        },
+        {
+          "from": "7",
+          "role": "RESET",
+          "to": null,
+          "expected": "RESET",
+          "why": "缺少 RESET",
+          "options": []
+        },
+        {
+          "from": "8",
+          "role": "INT",
+          "to": null,
+          "expected": "INT",
+          "why": "缺少 INT",
+          "options": []
+        }
+      ],
+      "unmatched": [
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "score": 0
+    },
+    {
+      "left": "J1",
+      "right": "P10",
+      "matched": 2,
+      "count": 8,
+      "signal": 0,
+      "status": "REVIEW",
+      "issues": [
+        "缺少可区分接口的信号",
+        "针数不同",
+        "存在未匹配或未核实的引脚"
+      ],
+      "rows": [
+        {
+          "from": "1",
+          "role": "GND",
+          "to": "1",
+          "expected": "GND",
+          "why": "功能对应",
+          "options": [
+            "1"
+          ]
+        },
+        {
+          "from": "2",
+          "role": "POWER",
+          "to": "2",
+          "expected": "POWER",
+          "why": "功能对应",
+          "options": [
+            "2"
+          ]
+        },
+        {
+          "from": "3",
+          "role": "SDA",
+          "to": null,
+          "expected": "SDA",
+          "why": "缺少 SDA",
+          "options": []
+        },
+        {
+          "from": "4",
+          "role": "SCL",
+          "to": null,
+          "expected": "SCL",
+          "why": "缺少 SCL",
+          "options": []
+        },
+        {
+          "from": "5",
+          "role": "TX",
+          "to": null,
+          "expected": "RX",
+          "why": "缺少 RX",
+          "options": []
+        },
+        {
+          "from": "6",
+          "role": "RX",
+          "to": null,
+          "expected": "TX",
+          "why": "缺少 TX",
+          "options": []
+        },
+        {
+          "from": "7",
+          "role": "RESET",
+          "to": null,
+          "expected": "RESET",
+          "why": "缺少 RESET",
+          "options": []
+        },
+        {
+          "from": "8",
+          "role": "INT",
+          "to": null,
+          "expected": "INT",
+          "why": "缺少 INT",
+          "options": []
+        }
+      ],
+      "unmatched": [],
+      "score": 0
+    },
+    {
+      "left": "P2",
+      "right": "CN8",
+      "matched": 2,
+      "count": 8,
+      "signal": 0,
+      "status": "REVIEW",
+      "issues": [
+        "缺少可区分接口的信号",
+        "针数不同",
+        "存在未匹配或未核实的引脚"
+      ],
+      "rows": [
+        {
+          "from": "1",
+          "role": "GND",
+          "to": "1",
+          "expected": "GND",
+          "why": "功能对应",
+          "options": [
+            "1"
+          ]
+        },
+        {
+          "from": "2",
+          "role": "POWER",
+          "to": "2",
+          "expected": "POWER",
+          "why": "功能对应",
+          "options": [
+            "2"
+          ]
+        },
+        {
+          "from": "3",
+          "role": "MOSI",
+          "to": null,
+          "expected": "MOSI",
+          "why": "缺少 MOSI",
+          "options": []
+        },
+        {
+          "from": "4",
+          "role": "MISO",
+          "to": null,
+          "expected": "MISO",
+          "why": "缺少 MISO",
+          "options": []
+        },
+        {
+          "from": "5",
+          "role": "SCK",
+          "to": null,
+          "expected": "SCK",
+          "why": "缺少 SCK",
+          "options": []
+        },
+        {
+          "from": "6",
+          "role": "CS",
+          "to": null,
+          "expected": "CS",
+          "why": "缺少 CS",
+          "options": []
+        }
+      ],
+      "unmatched": [
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "score": 0
+    },
+    {
+      "left": "P2",
+      "right": "P10",
+      "matched": 2,
+      "count": 6,
+      "signal": 0,
+      "status": "REVIEW",
+      "issues": [
+        "缺少可区分接口的信号",
+        "针数不同",
+        "存在未匹配或未核实的引脚"
+      ],
+      "rows": [
+        {
+          "from": "1",
+          "role": "GND",
+          "to": "1",
+          "expected": "GND",
+          "why": "功能对应",
+          "options": [
+            "1"
+          ]
+        },
+        {
+          "from": "2",
+          "role": "POWER",
+          "to": "2",
+          "expected": "POWER",
+          "why": "功能对应",
+          "options": [
+            "2"
+          ]
+        },
+        {
+          "from": "3",
+          "role": "MOSI",
+          "to": null,
+          "expected": "MOSI",
+          "why": "缺少 MOSI",
+          "options": []
+        },
+        {
+          "from": "4",
+          "role": "MISO",
+          "to": null,
+          "expected": "MISO",
+          "why": "缺少 MISO",
+          "options": []
+        },
+        {
+          "from": "5",
+          "role": "SCK",
+          "to": null,
+          "expected": "SCK",
+          "why": "缺少 SCK",
+          "options": []
+        },
+        {
+          "from": "6",
+          "role": "CS",
+          "to": null,
+          "expected": "CS",
+          "why": "缺少 CS",
+          "options": []
+        }
+      ],
+      "unmatched": [],
+      "score": 0
+    },
+    {
+      "left": "CN3",
+      "right": "CN8",
+      "matched": 1,
+      "count": 8,
+      "signal": 0,
+      "status": "BLOCK",
+      "issues": [
+        "CN3.2 5 V 与 CN8.2 3.3 V 标注不同",
+        "缺少可区分接口的信号",
+        "针数不同",
+        "存在未匹配或未核实的引脚"
+      ],
+      "rows": [
+        {
+          "from": "1",
+          "role": "GND",
+          "to": "1",
+          "expected": "GND",
+          "why": "功能对应",
+          "options": [
+            "1"
+          ]
+        },
+        {
+          "from": "2",
+          "role": "POWER",
+          "to": null,
+          "expected": "POWER",
+          "why": "标称电压不同",
+          "options": [
+            "2"
+          ]
+        }
+      ],
+      "unmatched": [
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "score": -1
+    },
+    {
+      "left": "CN3",
+      "right": "J9",
+      "matched": 1,
+      "count": 6,
+      "signal": 0,
+      "status": "BLOCK",
+      "issues": [
+        "CN3.2 5 V 与 J9.1 3.3 V 标注不同",
+        "缺少可区分接口的信号",
+        "针数不同",
+        "存在未匹配或未核实的引脚"
+      ],
+      "rows": [
+        {
+          "from": "1",
+          "role": "GND",
+          "to": "2",
+          "expected": "GND",
+          "why": "功能对应",
+          "options": [
+            "2"
+          ]
+        },
+        {
+          "from": "2",
+          "role": "POWER",
+          "to": null,
+          "expected": "POWER",
+          "why": "标称电压不同",
+          "options": [
+            "1"
+          ]
+        }
+      ],
+      "unmatched": [
+        "1",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "score": -1
+    },
+    {
+      "left": "CN3",
+      "right": "P10",
+      "matched": 1,
+      "count": 2,
+      "signal": 0,
+      "status": "BLOCK",
+      "issues": [
+        "CN3.2 5 V 与 P10.2 3.3 V 标注不同",
+        "缺少可区分接口的信号",
+        "存在未匹配或未核实的引脚"
+      ],
+      "rows": [
+        {
+          "from": "1",
+          "role": "GND",
+          "to": "1",
+          "expected": "GND",
+          "why": "功能对应",
+          "options": [
+            "1"
+          ]
+        },
+        {
+          "from": "2",
+          "role": "POWER",
+          "to": null,
+          "expected": "POWER",
+          "why": "标称电压不同",
+          "options": [
+            "2"
+          ]
+        }
+      ],
+      "unmatched": [
+        "2"
+      ],
+      "score": -1
+    }
+  ],
+  "engine": "codex",
+  "model": {
+    "provider": "OpenAI / Codex CLI",
+    "model": "gpt-6.3-astra",
+    "cli": "OpenAI Codex v0.180.0-alpha.5.1",
+    "plan": {
+      "connectors": [
+        {
+          "board": "A",
+          "ref": "J1",
+          "reason": "名称为 HEADER_8，采用 2.54 mm 间距的 HDR-8 排针封装，8 个引脚引出 3V3、GND、I²C、UART、RESET 和 INT 信号。"
+        },
+        {
+          "board": "A",
+          "ref": "P2",
+          "reason": "名称为 HEADER_6，采用 2.54 mm 间距的 HDR-6 排针封装，包含完整的 SPI 信号及 3V3、GND。"
+        },
+        {
+          "board": "A",
+          "ref": "CN3",
+          "reason": "名称为 HEADER_2，采用 2.54 mm 间距的 HDR-2 排针封装，两个引脚分别接 GND 和 5V，属于电源接口候选。"
+        },
+        {
+          "board": "B",
+          "ref": "CN8",
+          "reason": "名称为 HEADER_8，采用 2.54 mm 间距的 HDR-8 排针封装，8 个引脚引出 3V3、GND、I²C、UART、INT 和 RESET 信号。"
+        },
+        {
+          "board": "B",
+          "ref": "J9",
+          "reason": "名称为 HEADER_6，采用 2.54 mm 间距的 HDR-6 排针封装，包含完整的 SPI 信号及 3V3、GND。"
+        },
+        {
+          "board": "B",
+          "ref": "P10",
+          "reason": "名称为 HEADER_2，采用 2.54 mm 间距的 HDR-2 排针封装，两个引脚分别接 GND 和 3V3，属于电源接口候选。与 A 板 CN3 的 5V 标注不匹配。"
+        }
+      ],
+      "pins": [
+        {
+          "board": "A",
+          "ref": "J1",
+          "pin": "3",
+          "role": "SDA",
+          "reason": "网络 IO_A 连接 A 板 U1 的 3 脚，该脚明确命名为 SDA，支持推断为 I²C 数据线。"
+        },
+        {
+          "board": "A",
+          "ref": "J1",
+          "pin": "4",
+          "role": "SCL",
+          "reason": "网络 IO_B 连接 A 板 U1 的 4 脚，该脚明确命名为 SCL，支持推断为 I²C 时钟线。"
+        },
+        {
+          "board": "B",
+          "ref": "CN8",
+          "pin": "3",
+          "role": "SCL",
+          "reason": "网络 IO_B 连接 B 板 U1 的 3 脚，该脚明确命名为 SCL，支持推断为 I²C 时钟线。"
+        },
+        {
+          "board": "B",
+          "ref": "CN8",
+          "pin": "4",
+          "role": "SDA",
+          "reason": "网络 IO_A 连接 B 板 U1 的 4 脚，该脚明确命名为 SDA，支持推断为 I²C 数据线。"
+        }
+      ],
+      "pairs": [
+        {
+          "left": "J1",
+          "right": "CN8",
+          "reason": "双方均为 8 针接口，信号类型完整对应。按 A 板脚号→B 板脚号，GND 为 1→1，3V3 为 2→2，I²C 的 SDA 为 3→4、SCL 为 4→3，UART 收发交叉为 TXD 5→RXD 6、RXD 6→TXD 5，RESET 为 7→8，INT 为 8→7。供电标注一致，但引脚顺序不同，仍需核实供电方向及信号驱动关系。"
+        },
+        {
+          "left": "P2",
+          "right": "J9",
+          "reason": "双方均为 6 针 SPI 接口，信号集合和供电标注一致。按 A 板脚号→B 板脚号，GND 为 1→2，3V3 为 2→1，MOSI 为 3→4，MISO 为 4→3，SCK 为 5→6，CS 为 6→5。电源与地的脚位相反，不能按相同脚号直连，仍需核实 SPI 主从关系及供电方向。"
+        }
+      ]
+    }
+  }
+}
