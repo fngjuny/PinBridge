@@ -17,9 +17,9 @@
 
 PinBridge 自有代码采用 [MIT 许可](LICENSE)，署名 fngjuny。原理图模板的许可见 [NOTICE](examples/NOTICE.txt)。Node.js 和 WebView2 组件附带各自的许可文件。
 
-[Code signing policy](docs/signing.md) · [Windows 构建记录](https://github.com/fngjuny/PinBridge/actions/workflows/windows.yml)
+[Code signing policy](docs/signing.md) · [构建与校验](tools/build-release.ps1)
 
-GitHub Releases 的稳定版与自动构建候选包分开管理。当前公开 EXE 未附加正式代码签名。候选文件仅供测试和人工审核，不会自动替换发行页的下载。
+当前稳定版 0.5.0 保持原样，公开 EXE 未附加正式代码签名。仓库中的 0.5.1 可以在本地构建和核验，尚未发布。
 
 ## Windows 桌面版
 
@@ -172,7 +172,7 @@ node src/cli.js --job examples/job.json --engine codex --live --negative
 ./tools/build-release.ps1 -NodeArchive ..\node-v26.15.0-win-x64.zip -WebViewSDK ..\microsoft.web.webview2.1.0.3405.78.nupkg
 ```
 
-从构建记录下载候选包后，在与该提交一致的源码目录内运行 `./tools/verify-candidate.ps1 -Folder <解压目录> -Revision (git rev-parse HEAD)`。核对提交号、产品版本及文件摘要。校验清单本身无法证明发布者身份。工作流仅保存候选包 14 天，不自动签名或创建 Release。
+复查本地候选包时，在与构建提交一致的源码目录内运行 `./tools/verify-candidate.ps1 -Folder <解压目录> -Revision (git rev-parse HEAD)`。核对提交号、产品版本及文件摘要。校验清单本身无法证明发布者身份。脚本不上传文件、不调用签名服务，也不会创建 GitHub Release。
 
 ### 单独构建
 
