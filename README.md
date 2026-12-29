@@ -20,12 +20,12 @@
 
 **无需安装的用法**　网页版可直接体验两块示例板、回看 AI 实测，或选择「导入整图网表」一次选取一份或两份 JLCEDA 格式 .enet。规则在浏览器本地执行。自行打开网页时无法读取电脑里的原始 .eprj3 或调用桌面 AI。已有网表也可以导入 Windows 版再选择 AI 识别。
 
-1. 每个输入支持一个原理图、多个图页。程序打开副本，等待所有图页同步，做原理图 DRC 并导出网表。以导出的器件清单为准，不处理 PDF、截图、PCB 或缺失图页的工程。单图比较不同连接器，双图比较板间的每一对。
+1. 每个输入支持一个原理图、多个图页。程序在独立的完全离线 EDA 会话中打开副本，等待所有图页同步，做原理图 DRC 并导出网表。以导出的器件清单为准，不处理 PDF、截图、PCB 或缺失图页的工程。单图比较不同连接器，双图比较板间的每一对。
 2. 根据位号、器件名称、封装、网络名与同网器件引脚追踪功能。AI 模式将**全图器件和网络摘要**发送给所选模型，包括位号、器件名称、封装、引脚名称、脚号、网名。只在获准发送时使用。网表中的文本按数据处理。模型仅可对现有元件、针脚给出推断和接口建议，不能添加不存在的针脚。
 3. 逐针对照表按功能比较 I²C、UART、SPI、SWD、供电与常见信号。UART 收发按 TX 与 RX 对应。重复 GND、未知针脚、标注矛盾或同分候选保留人工确认。数字表示已对应针数与两端较大的有效针数，NC 不计。功能对应不保证电气或机械兼容，务必核实电源方向、允许电平、主从关系和接口朝向。
 4. 选择候选查看对照表，展开下方接口查看引脚和同网器件，点击「下载报告」保存 JSON。未收录的非常规命名可能漏检，元件复用功能与多单元同位号需人工确认。支持不同针数，不限制为 4 针。整图模式输出候选和对照表，多针模式不会生成转接原理图或修改源工程。
 
-**复现实测**　根目录下执行以下命令。在解压的 Windows 免安装包内，将 node 替换为 `.\\runtime\\node.exe`。
+**复现实测**　根目录下执行以下命令。在解压的 Windows 免安装包内，将 node 替换为 `.\runtime\node.exe`。
 
 ```sh
 node src/scan.js --engine codex examples/mainboard/mainboard.eprj3 examples/expansion/expansion.eprj3
@@ -73,7 +73,7 @@ node src/server.js
 
 本次实测为 Windows、Node.js 26.15.0、嘉立创 EDA 专业版 4.1.140、OpenAI Codex CLI v0.180.0-alpha.5.1。七条模型记录均由本机 CLI 回报为 `gpt-6.3-astra`。这是运行时标识，其他账号或版本可能提供不同模型。复测可使用当前账号可用的模型，保留报告中的实际名称。
 
-- 按[嘉立创 EDA CLI 文档](https://prodocs.lceda.cn/cn/api/guide/cli.html)配置本地客户端，启用 CLI，确认能打开半离线文件夹工程。运行 `lceda-pro.exe doctor`。找不到程序时，在 PowerShell 设置 `$env:EDA_CLI='D:\EDA\lceda-pro\lceda-pro.exe'`，按实际位置修改。
+- 按[嘉立创 EDA CLI 文档](https://prodocs.lceda.cn/cn/api/guide/cli.html)配置本地客户端，启用 CLI，确认能打开本地文件夹工程。运行 `lceda-pro.exe doctor`。找不到程序时，在 PowerShell 设置 `$env:EDA_CLI='D:\EDA\lceda-pro\lceda-pro.exe'`，按实际位置修改。
 - 安装支持结构化输出的 Codex CLI，完成登录，用 `codex login status` 确认。可用 `PB_CODEX` 指定可执行文件完整路径，用 `PB_MODEL` 指定模型。较早 CLI 可能缺少本项目所用选项，参见 [src/model.js](src/model.js)。
 - 另有 `--engine api` 可连兼容 Chat Completions 和 JSON 输出的服务。设置环境变量 `PB_BASE_URL`（例如服务的 /v1 地址）、`PB_MODEL` 及服务需要的 `PB_API_KEY`。此适配器未计入本次厂商实测。切勿把密钥写入仓库。
 - 模型模式会发送文字描述及接口摘要，含位号、网名、器件和引脚证据等。使用前确认可向对应服务提供这些信息。离线规则不调用模型，也不理解自然语言，按勾选项和参数执行。调用失败时不会静默切换模式。
