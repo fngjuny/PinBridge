@@ -81,3 +81,25 @@ test('browser API serves archived evidence and isolated editable projects', {tim
  assert.equal(d.decision.action,'BLOCK')
  assert.equal((await fetch(url+'/results/'+d.id+'/project.zip')).status,404)
 })
+
+test('desktop limits the local service to its own window and shuts down on EOF', {timeout:15000},async t=>{
+ const secret='2f'.repeat(32)
+ const child=spawn(process.execPath,[path.join(__dirname,'../src/server.js'),'--desktop','--rules'],{
+  env:{...process.env,PORT:'0',PB_DESKTOP_SESSION:secret},windowsHide:true
+ })
+ t.after(()=>{if(child.exitCode===null)child.kill()})
+ const [msg]=await once(child.stdout,'data',{signal:AbortSignal.timeout(7000)})
+ const url=new URL(String(msg).match(/http:\/\/127\.0\.0\.1:\d+\/\?mode=rules/)[0])
+ const cookie='pb'+url.port+'='+secret
+ assert.equal((await fetch(url)).status,403)
+ assert.equal((await fetch(url,{headers:{cookie:cookie+'0'}})).status,403)
+ const html=await fetch(url,{headers:{cookie}}).then(r=>r.text())
+ assert.match(html,/<body data-desktop>/)
+ assert.ok(!html.includes(secret))
+ const headers={'x-pinbridge':html.match(/name="pb" content="(\w+)"/)[1]}
+ assert.equal((await fetch(url.origin+'/cases',{headers})).status,403)
+ assert.equal((await fetch(url.origin+'/cases',{headers:{...headers,cookie}})).status,200)
+ const exit=once(child,'exit')
+ child.stdin.end()
+ assert.equal((await exit)[0],0)
+})

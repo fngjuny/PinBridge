@@ -58,19 +58,32 @@ if(__CLI__.args.preview){
  }
 }
 return {net:JSON.parse(await net.text()),passed,violations,png,pages:pages.length}`
+// The Windows copy API can fail across a redirected user profile and TEMP.
+// Copy only regular file contents to the new staging directory, never links.
+function copyProjectEntry(src,dest){
+ const stat=fs.lstatSync(src)
+ if(stat.isSymbolicLink())throw Error('不读取符号链接')
+ if(stat.isDirectory()){
+  fs.mkdirSync(dest)
+  for(const name of fs.readdirSync(src))copyProjectEntry(path.join(src,name),path.join(dest,name))
+ }else if(stat.isFile()){
+  try{fs.copyFileSync(src,dest,fs.constants.COPYFILE_EXCL)}
+  catch(e){
+   if(e.code!=='UNKNOWN')throw e
+   fs.writeFileSync(dest,fs.readFileSync(src),{flag:'wx'})
+  }
+ }else throw Error('工程目录含非常规文件')
+}
 function stage(input,dir) {
   if(!input.endsWith('.eprj3') || !fs.lstatSync(input).isFile()) throw Error('请选择 .eprj3 文件')
   const project=JSON.parse(fs.readFileSync(input,'utf8').replace(/^\uFEFF/,''))
   if(Object.keys(project.profile?.schematics||{}).length!==1) throw Error('仅支持单原理图文件夹工程')
   const root=path.dirname(input)
   if(path.relative(root,dir).split(path.sep)[0]!=='..' && !path.isAbsolute(path.relative(root,dir))) throw Error('临时目录不能放在输入工程内')
-  fs.copyFileSync(input,path.join(dir,path.basename(input)))
+  copyProjectEntry(input,path.join(dir,path.basename(input)))
   for(const name of ['sch','pcb','library','lib','resources','config']){
     const src=path.join(root,name)
-    if(fs.existsSync(src))fs.cpSync(src,path.join(dir,name),{recursive:true,filter:f=>{
-      if(fs.lstatSync(f).isSymbolicLink()) throw Error('不读取符号链接')
-      return true
-    }})
+    if(fs.existsSync(src))copyProjectEntry(src,path.join(dir,name))
   }
   // An archive may omit the empty PCB folder of a schematic-only project.
   fs.mkdirSync(path.join(dir,'pcb'),{recursive:true})

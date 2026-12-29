@@ -6,6 +6,15 @@ const {sample,samples,root}=require('./sample')
 const arg=process.argv.indexOf('--job')
 const custom=arg>=0?path.resolve(process.argv[arg+1]):null
 const job=custom?JSON.parse(fs.readFileSync(custom,'utf8').replace(/^\uFEFF/,'')):null
+const desktop=process.argv.includes('--desktop')
+const session=desktop?process.env.PB_DESKTOP_SESSION:null
+delete process.env.PB_DESKTOP_SESSION
+if(desktop){
+ if(!/^[a-f0-9]{64}$/.test(session||''))throw Error('请通过 PinBridge.exe 启动桌面版')
+ // The native window owns this process. EOF also covers an unexpected host exit.
+ process.stdin.on('end',()=>process.exit(0))
+ process.stdin.resume()
+}
 const host='127.0.0.1'
 let port=Number(process.env.PORT||4177),url
 const token=crypto.randomBytes(24).toString('hex')
@@ -24,10 +33,13 @@ async function handle(req,res){
  res.setHeader('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
  res.setHeader('X-Content-Type-Options','nosniff')
  if(req.headers.host!==host+':'+port || req.headers.origin && req.headers.origin!==url)return send(res,{},403)
+ if(desktop&&!(req.headers.cookie||'').split(/;\s*/).includes('pb'+port+'='+session))return send(res,{},403)
  if(Object.hasOwn(files,req.url)){
   const f=files[req.url]
   res.writeHead(200,{'Content-Type':types[path.extname(f)]})
-  return res.end(fs.readFileSync(path.join(here,f),'utf8').replace('__TOKEN__',token))
+  let content=fs.readFileSync(path.join(here,f),'utf8').replace('__TOKEN__',token)
+  if(desktop&&f==='index.html')content=content.replace('<body>','<body data-desktop>')
+  return res.end(content)
  }
  const match=req.url.match(/^\/results\/(sample-C|[0-9a-f-]+)\/(result\.json|preview\.png|adapter\.enet|broken\.enet|project\.zip)$/)
  if(match&&results.has(match[1])){
@@ -108,7 +120,7 @@ server.listen(port,host,()=>{
  url='http://'+host+':'+port
  const address=url+(process.argv.includes('--rules')?'/?mode=rules':'')
  console.log('PinBridge · '+address)
- if(process.platform==='win32'&&process.argv.includes('--open')){
+ if(!desktop&&process.platform==='win32'&&process.argv.includes('--open')){
    require('node:child_process').execFile('rundll32.exe',['url.dll,FileProtocolHandler',address],{windowsHide:true},e=>{
      if(e)console.log('请在浏览器打开 '+address)
    })

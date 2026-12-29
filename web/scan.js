@@ -24,7 +24,7 @@
  '<label id="scanLabel">分析方式<select id="scanEngine"><option value="rules">离线规则</option>'+
  (browser?'':'<option value="codex">Codex · AI 识别</option><option value="api">兼容 API · AI 识别</option>')+'</select></label>'+
  '<p class="sub" id="scanPrivacy"></p><button id="scanRun">开始识别</button>'+
- (browser?'<a class="desktopLink" href="https://github.com/fngjuny/PinBridge/releases/latest/download/PinBridge-Windows-x64.zip">下载 Windows 版，直接读取工程 ↗</a>':'')+
+ (browser?'<a class="desktopLink" href="https://github.com/fngjuny/PinBridge/releases/latest/download/PinBridge.exe">下载 Windows EXE，直接读取工程 ↗</a>':'')+
  '<hr><small>结果只表示功能对应关系。请核实电源方向、总线电平、器件复用、连接器方向和实际线序。两端各 2–40 针、针数相同且功能唯一时可生成转接图，保留原工程。</small></aside>'+
  '<section id="scanResults" aria-live="polite"></section></div>'
  const source=$('scanSource'),files=$('scanFiles'),engine=$('scanEngine'),start=$('scanRun'),out=$('scanResults')

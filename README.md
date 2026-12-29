@@ -2,17 +2,31 @@
 
 #嘉立创EDA AI生态热身赛
 
-**[直接打开网页版](https://fngjuny.github.io/PinBridge/)**　·　[下载 Windows 免安装包](https://github.com/fngjuny/PinBridge/releases/latest/download/PinBridge-Windows-x64.zip)　·　[下载离线 HTML](https://github.com/fngjuny/PinBridge/releases/latest/download/PinBridge.html)
+**[下载 PinBridge.exe 桌面版](https://github.com/fngjuny/PinBridge/releases/latest/download/PinBridge.exe)**　·　**[直接打开网页版](https://fngjuny.github.io/PinBridge/)**　·　[下载命令行与浏览器工作台 ZIP](https://github.com/fngjuny/PinBridge/releases/latest/download/PinBridge-Windows-x64.zip)　·　[下载离线 HTML](https://github.com/fngjuny/PinBridge/releases/latest/download/PinBridge.html)
 
 |使用方式|怎么开始|可以做什么|
 |---|---|---|
 |手机或电脑浏览器|点开网页，选 B 体验换线，选 M 自定义自己的四针接口|在浏览器中进行规则判断和模板复核，下载报告及转接原理图。输入不上传。|
 |离线 HTML|下载 PinBridge.html，用浏览器打开|断网可用，功能与网页版相同。|
-|Windows 10/11 x64|完整解压 ZIP，双击 Start-PinBridge.cmd，保留启动窗口|默认使用离线规则。可选用自己的模型账号和本机 EDA 客户端读取工程、执行 DRC。无需单独安装 Node.js。|
+|Windows 10/11 x64 桌面版|双击 PinBridge.exe|独立窗口，默认离线规则。可选 AI 和本机 EDA，内置 Node.js。|
+|Windows ZIP|完整解压 ZIP，双击 Start-PinBridge.cmd，保留启动窗口|默认使用离线规则。可选用自己的模型账号和本机 EDA 客户端读取工程、执行 DRC。无需单独安装 Node.js。|
 
 网页版和离线 HTML 不调用 AI。蓝色提示标明已保存的实测记录。Windows 用户可直接打开压缩包内的 PinBridge.html 手填针号。使用 AI 或真实 EDA 工程时，再按下方说明配置完整工作台。
 
-## 0.4.0 · 多针转接原理图
+## 0.5.0 · Windows 桌面版
+
+1. 下载单个 `PinBridge.exe`，双击即可。首次启动会在 `%LOCALAPPDATA%\PinBridge` 准备组件，后续启动会复用并校验它们。无需管理员权限。运行环境为 Windows x64、.NET Framework 4.8 和 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。
+2. 默认进入「整图匹配」。用双板示例开始识别，选择 J1 → CN8，点击「生成转接原理图」。可切换到「四针检查」。打开自己的 .eprj3 和调用 DRC 需另行配置嘉立创 EDA，实时 AI 需自己的模型账号。
+3. 顶部「工程目录」打开 `%LOCALAPPDATA%\PinBridge\runs`，按运行编号找到 `adapter/PinBridge.eprj3`。「下载目录」打开 `%LOCALAPPDATA%\PinBridge\exports`，保存导出的 ZIP 和报告。关闭窗口会停止本地服务，请等生成完成再退出。升级替换 EXE 时工程独立保留。
+4. 桌面版未附加代码签名。下载后可运行 `Get-FileHash .\PinBridge.exe` 与同一版本的 SHA256SUMS.txt 核对。如需命令行操作，请用 ZIP 版。
+
+构建桌面版使用 [WebView2 SDK 1.0.3405.78](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3405.78)、官方 Node.js v26.15.0 Windows x64 压缩包中的 node.exe 与 LICENSE。在 Windows 的源码仓库根目录执行以下命令。脚本校验依赖，打包运行组件及许可，输出 `dist/PinBridge.exe`。
+
+```powershell
+.\tools\build-desktop.ps1 -Runtime .\node.exe -License .\LICENSE -WebViewSDK .\microsoft.web.webview2.1.0.3405.78.nupkg
+```
+
+## 多针转接原理图
 
 1. [打开整图匹配](https://fngjuny.github.io/PinBridge/?v=040#scan)，保留「双板示例」，点击「开始识别与匹配」。也可以导入自己的 .enet 网表，Windows 工作台还可直接读取 .eprj3。
 2. 选择 J1 → CN8（8 针）或者 P2 → J9（6 针）。检查功能、针号与方向，点击「生成转接原理图」。Windows 版可选嘉立创 EDA 网表回读与 DRC。浏览器仅检查模板端点。

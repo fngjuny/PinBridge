@@ -172,3 +172,27 @@ api('/cases').then(c=>{
  $('live').checked=!!c.X&&!browser
  choose(c.X?'X':'B')
 }).catch(e=>$('result').textContent=e.message)
+
+// Only the EXE host accepts these two fixed folder commands.
+if(document.body.hasAttribute('data-desktop')&&window.chrome?.webview){
+ const nav=document.querySelector('header .nav')
+ nav.querySelector('.live').textContent='桌面版'
+ for(const [key,title] of [['runs','工程目录'],['exports','下载目录']]){
+  const button=document.createElement('button')
+  button.id='open-'+key
+  button.textContent=title
+  button.onclick=()=>window.chrome.webview.postMessage(key)
+  nav.append(button)
+ }
+ const modal=document.createElement('dialog')
+ modal.className='previewDialog'
+ modal.innerHTML='<form method="dialog"><button>关闭预览　×</button></form><img alt="嘉立创 EDA 原理图预览">'
+ document.body.append(modal)
+ document.addEventListener('click',e=>{
+  const a=e.target.closest('a[target="_blank"]')
+  if(!a||a.origin!==location.origin||!a.pathname.endsWith('/preview.png'))return
+  e.preventDefault()
+  modal.querySelector('img').src=a.href
+  modal.showModal()
+ })
+}

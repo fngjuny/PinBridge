@@ -63,3 +63,10 @@ td .bad{border-radius:4px;padding:2px 5px}
 #multiResult td:last-child{font-family:Consolas,monospace}
 .gate{color:#755022;background:#fff9ee;border-color:#e7dabe}
 @media(max-width:620px){.generator,.gate{padding:12px}.generator .row{gap:10px}}
+[data-desktop] .nav button{color:#e6f6f6;background:#ffffff0b;border:1px solid #577186;padding:5px 13px;font-size:13px}
+[data-desktop] .nav button:hover{background:#284c63;border-color:#54d7bd}
+.previewDialog{padding:0;border:0;border-radius:12px;max-width:93vw;max-height:92vh}
+.previewDialog::backdrop{background:#081927b8}
+.previewDialog img{display:block;max-width:90vw;max-height:80vh;cursor:zoom-in}
+.previewDialog img:active{max-width:none;max-height:none}
+.previewDialog form{text-align:right;position:sticky;top:0;padding:8px 12px;background:#f4f6f8}

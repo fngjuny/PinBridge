@@ -2,7 +2,7 @@
 // Standalone entry. The build wraps this module with the two shared calculation modules.
 function createWorkbench(core,schematic,discovery,multi,data){
  const el=id=>document.getElementById(id)
- const win='https://github.com/fngjuny/PinBridge/releases/latest/download/PinBridge-Windows-x64.zip'
+ const win='https://github.com/fngjuny/PinBridge/releases/latest/download/PinBridge.exe'
  const read64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
  const text=s=>new TextEncoder().encode(s)
  const id=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>n.toString(16).padStart(2,'0')).join('')
@@ -16,7 +16,7 @@ function createWorkbench(core,schematic,discovery,multi,data){
  function init(){
   document.querySelector('.live').textContent='浏览器版'
   document.querySelector('main').insertAdjacentHTML('afterbegin',
-   '<div class="webnotice"><div><b>浏览器内计算</b>　无需登录，输入不上传。选择「自定义」可填写自己的针脚。<br><small>网页使用离线规则。实时 AI 和嘉立创 EDA 检查请使用 Windows 版。</small></div><a href="'+win+'">下载 Windows 免安装版 ↓</a></div>')
+   '<div class="webnotice"><div><b>浏览器内计算</b>　无需登录，输入不上传。选择「自定义」可填写自己的针脚。<br><small>网页使用离线规则。实时 AI 和嘉立创 EDA 检查请使用 Windows 版。</small></div><a href="'+win+'">下载 Windows EXE 免安装版 ↓</a></div>')
   el('engine').closest('label').hidden=true
   el('live').closest('label').hidden=true
   el('prompt').readOnly=true
