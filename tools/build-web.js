@@ -1,0 +1,45 @@
+'use strict'
+const fs=require('node:fs'),path=require('node:path')
+const {sample,samples}=require('../src/sample')
+const {projectZip}=require('../src/archive')
+const root=path.resolve(__dirname,'..')
+const read=f=>fs.readFileSync(path.resolve(root,f),'utf8').replace(/\r\n/g,'\n')
+const b64=f=>fs.readFileSync(path.resolve(root,f)).toString('base64')
+function build(){
+ const jobs=Object.fromEntries(Object.keys(samples).map(k=>[k,sample(k)]))
+ const nets={}
+ for(const j of Object.values(jobs))for(const p of [j.a,j.b]){
+  nets[p.project]=JSON.parse(read('examples/'+p.project.replace('.eprj3','.enet')))
+ }
+ const t='examples/bridge/',page='sch/Schematic1/'
+ const template={marker:read(t+'PinBridge.eprj3'),page:read(t+page+'P1.esch2'),
+  others:['Schematic1.ecfg','Schematic1.evar'].map(f=>['adapter/'+page+f,b64(t+page+f)])}
+ const evidence='evidence/C/'
+ const archive={'preview.png':b64(evidence+'preview.png'),'adapter.enet':b64(evidence+'adapter.enet'),
+   'project.zip':projectZip(path.join(root,evidence)).toString('base64')}
+ const data={jobs,nets,template,saved:JSON.parse(read(evidence+'result.json')),archive}
+ const pack=JSON.stringify(data).replaceAll('<','\\u003c')
+ const moduleCode=f=>'(()=>{const module={exports:{}};\n'+read(f)+'\nreturn module.exports})()'
+ const script=[
+  "(()=>{ 'use strict'",
+  "const require=name=>{if(name==='node:assert/strict')return (ok,msg)=>{if(!ok)throw Error(msg)};if(name==='./core')return core;throw Error(name)}",
+  'const core='+moduleCode('src/core.js'),
+  'const schematic='+moduleCode('src/schematic.js'),
+  read('web/standalone.js'),
+  'globalThis.PinBridgeWeb=createWorkbench(core,schematic,'+pack+')',
+  '})()',
+  read('web/app.js')
+ ].join(';\n')
+ return read('web/index.html')
+  .replace('<meta name="pb" content="__TOKEN__">',`<meta name="pb" content=""><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">`)
+  .replace('<link rel="stylesheet" href="/styles.css">',()=>'<style>'+read('web/styles.css')+'\n'+read('web/standalone.css')+'</style>')
+  .replace('<script src="/app.js"></script>',()=>'<script>'+script+'</script>')
+  .replace('</body>',()=>'<details class="wrap license"><summary>示例模板许可</summary><pre>'+read('examples/NOTICE.txt').replaceAll('&','&amp;').replaceAll('<','&lt;')+'</pre></details></body>')
+}
+if(require.main===module){
+ const out=path.resolve(process.argv[2]||'dist/index.html')
+ fs.mkdirSync(path.dirname(out),{recursive:true})
+ fs.writeFileSync(out,build())
+ console.log(out)
+}
+module.exports={build}

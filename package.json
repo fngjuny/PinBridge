@@ -1,11 +1,12 @@
 {
   "name": "pinbridge-eda",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "engines": {
     "node": ">=22"
   },
   "scripts": {
+    "build:web": "node tools/build-web.js",
     "test": "node --test",
     "start": "node src/server.js",
     "capture": "node tools/capture.js",

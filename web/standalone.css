@@ -1,0 +1,14 @@
+.webnotice{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:18px;padding:14px 18px;background:#e5f5f0;border:1px solid #bcded5;color:#11594c;border-radius:10px}
+.webnotice small{color:#3b655e}
+.webnotice a{padding:9px 16px;background:#067668;color:#fff;text-decoration:none;font-weight:600;white-space:nowrap;border-radius:7px}
+.webnotice a:hover{background:#04574f}
+#manual{margin-top:12px}
+.pins,.volts{display:grid;align-items:center;gap:5px 8px}
+.pins{grid-template-columns:24px 1fr 1fr;margin:10px 0 14px;font-size:13px}
+.volts{grid-template-columns:1fr 1fr}
+.pins select,.volts input{margin:0;padding:5px 7px;min-width:0}
+.volts label{margin:3px 0}
+.license{font-size:12px;color:#506578;margin:0 auto 30px}
+.license pre{white-space:pre-wrap}
+[data-k=M]:not(.on){color:#006d60;border-color:#62b6a6}
+@media(max-width:740px){.webnotice{flex-direction:column;align-items:flex-start;padding:12px;gap:8px;font-size:13px}.webnotice a{padding:6px 10px}}

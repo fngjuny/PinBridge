@@ -41,6 +41,7 @@ test('browser API serves archived evidence and isolated editable projects', {tim
  const [msg]=await once(child.stdout,'data',{signal:AbortSignal.timeout(8000)})
  const url=String(msg).match(/http:\/\/127\.0\.0\.1:\d+/)[0]
  const html=await (await fetch(url)).text()
+ assert.equal(await (await fetch(url+'/?mode=rules')).text(),html)
  const headers={'x-pinbridge':html.match(/name="pb" content="(\w+)"/)[1]}
  assert.equal((await fetch(url+'/cases')).status,403)
  assert.equal((await fetch(url+'/run',{method:'POST',headers:{...headers,origin:'https://example.invalid'}})).status,403)

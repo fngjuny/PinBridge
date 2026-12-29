@@ -54,7 +54,9 @@ function trace(net,port) {
   return {ref:port.ref,links}
 }
 function inspect(job,nets){
-  const ends=[trace(nets[0],job.a),trace(nets[1],job.b)]
+  return inspectEnds(job,[trace(nets[0],job.a),trace(nets[1],job.b)])
+}
+function inspectEnds(job,ends){
   const cable=job.cable??seq
   assert(validMap(cable),'线缆映射应为 1–4 且无重复')
   const [a,b]=ends
@@ -128,4 +130,4 @@ function decide(f,limits,action=options(f,limits)[0]){
   }))
   return result
 }
-module.exports={seq,roles,validMap,parse,inspect,options,decide,candidates}
+module.exports={seq,roles,validMap,parse,inspect,inspectEnds,options,decide,candidates}

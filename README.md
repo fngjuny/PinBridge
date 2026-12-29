@@ -2,13 +2,23 @@
 
 #嘉立创EDA AI生态热身赛
 
+**[直接打开网页版](https://fngjuny.github.io/PinBridge/)**　·　[下载 Windows 免安装包](https://github.com/fngjuny/PinBridge/releases/latest/download/PinBridge-Windows-x64.zip)　·　[下载离线 HTML](https://github.com/fngjuny/PinBridge/releases/latest/download/PinBridge.html)
+
+|使用方式|怎么开始|可以做什么|
+|---|---|---|
+|手机或电脑浏览器|点开网页，选 B 体验换线，选 M 自定义自己的四针接口|在浏览器中进行规则判断和模板复核，下载报告及转接原理图。输入不上传。|
+|离线 HTML|下载 PinBridge.html，用浏览器打开|断网可用，功能与网页版相同。|
+|Windows 10/11 x64|完整解压 ZIP，双击 Start-PinBridge.cmd，保留启动窗口|默认使用离线规则。可选用自己的模型账号和本机 EDA 客户端读取工程、执行 DRC。无需单独安装 Node.js。|
+
+网页版和离线 HTML 不调用 AI。蓝色提示标明已保存的实测记录。Windows 用户可直接打开压缩包内的 PinBridge.html 手填针号。使用 AI 或真实 EDA 工程时，再按下方说明配置完整工作台。
+
 **主控和传感器都打样了，手里的直通线能用吗？** 在示例 B 中，主控的 IO_A 和 IO_B 分别连到 PB7、PB6。按直通线插接，SDA 会接到 SCL。对针沿网表找到器件脚号，给出 **3→4、4→3** 的换线表。如果两端已灌胶，Agent 可单独生成转接原理图，调用嘉立创 EDA 回读连接，并用故意断开的副本检查能否发现故障。
 
 [演示视频 · 约 88 秒](docs/demo.mp4) · [目标验收表](docs/验收.md) · [七组实测记录](evidence/suite.json) · [转接原理图](evidence/C/preview.png)
 
 ![案例 C 的真实运行界面，转接方案四条路径通过并拦截副本断线](docs/workbench.png)
 
-## 三分钟试跑
+## 从源码试跑
 
 安装 [Node.js](https://nodejs.org/) 22 或以上版本。下载源码后解压，在含有 package.json 的目录运行下列命令。项目仅使用 Node.js 自带模块，无需安装 npm 包。
 
@@ -84,3 +94,8 @@ node src/cli.js --job examples/job.json --engine codex --live --negative
 示例是便于复现的接口摘录。主控按 [ST STM32F103x8 LQFP48 引脚表](https://www.st.com/resource/en/datasheet/stm32f103c8.pdf#page=26)使用 23、24、42、43 脚，并假定 I²C1 未重映射。传感器按 [Sensirion SHTC3 表 7](https://sensirion.com/media/documents/643F9C8E/63A5A436/Datasheet_SHTC3.pdf#page=6)配置。示例模块 3.0–3.6 V 输入限制、上拉及逻辑容许范围由测试场景指定，不代表芯片完整规格或实测值。5 V 端是独立的模拟主板接口。示例工程构建所用模板的许可见 [NOTICE](examples/NOTICE.txt)。
 
 仅覆盖两块板、单个四针 I²C 接口、已知一对一线序和直接相连的器件证据。资料由使用者核定，程序不自动查整本手册，不推断插接面左右方向，不跨串联器件追踪。只生成无源转接原理图。机械配合、上拉阻值、信号完整性、实板通信和 PCB 投产均需另外验证。
+
+## 重新构建发布文件
+
+- `node tools/build-web.js` 生成 dist/index.html。发布的 HTML 只含前端、共享规则、模板和公开示例，不读取 runs 或任何账号配置。
+- Windows x64 发行包使用 [Node.js v26.15.0 Windows x64 官方压缩包](https://nodejs.org/dist/v26.15.0/node-v26.15.0-win-x64.zip) 内的 node.exe 和 LICENSE。先生成网页，再从 Git 工作目录运行 `./tools/build-windows.ps1 -Runtime 路径/node.exe -License 路径/LICENSE`。脚本检查散列值及签名，输出到 dist 目录。输出文件需为新文件。

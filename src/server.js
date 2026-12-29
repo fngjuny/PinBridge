@@ -12,7 +12,7 @@ const token=crypto.randomBytes(24).toString('hex')
 const here=path.join(__dirname,'..','web')
 const results=new Map(),tasks=new Map()
 results.set('sample-C',path.resolve(__dirname,'../evidence/C'))
-const files={'/':'index.html','/app.js':'app.js','/styles.css':'styles.css'}
+const files={'/':'index.html','/?mode=rules':'index.html','/app.js':'app.js','/styles.css':'styles.css'}
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.json':'application/json; charset=utf-8','.png':'image/png'}
 function publicCase(j){return {title:j.title,prompt:j.prompt,limits:j.limits,volts:j.electrical,ref:[j.a.ref,j.b.ref],cable:j.cable??[1,2,3,4],boards:[j.a,j.b].map(x=>path.basename(x.project))}}
 const cases=Object.fromEntries(Object.keys(samples).map(k=>[k,publicCase(sample(k))]))
@@ -80,10 +80,11 @@ server.on('error',e=>{
 server.listen(port,host,()=>{
  port=server.address().port
  url='http://'+host+':'+port
- console.log('PinBridge · '+url)
+ const address=url+(process.argv.includes('--rules')?'/?mode=rules':'')
+ console.log('PinBridge · '+address)
  if(process.platform==='win32'&&process.argv.includes('--open')){
-   require('node:child_process').execFile('rundll32.exe',['url.dll,FileProtocolHandler',url],{windowsHide:true},e=>{
-     if(e)console.log('请在浏览器打开 '+url)
+   require('node:child_process').execFile('rundll32.exe',['url.dll,FileProtocolHandler',address],{windowsHide:true},e=>{
+     if(e)console.log('请在浏览器打开 '+address)
    })
  }
 })
