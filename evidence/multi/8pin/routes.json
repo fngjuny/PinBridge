@@ -1,0 +1,101 @@
+{
+  "type": "pinbridge-passive-v1",
+  "size": 8,
+  "left": "J1",
+  "right": "CN8",
+  "boards": [
+    "mainboard.eprj3",
+    "expansion.eprj3"
+  ],
+  "note": "通用 2.54 mm 单排针，按脚号自然顺序映射，假设两端均使用一一对应的线缆。请核实机械配合、电源方向、信号电平与复用。",
+  "paths": [
+    {
+      "from": "1",
+      "input": 1,
+      "output": 1,
+      "to": "1",
+      "role": "GND",
+      "targetRole": "GND",
+      "sourceNet": "GND",
+      "targetNet": "GND",
+      "net": "PB_01_GND"
+    },
+    {
+      "from": "2",
+      "input": 2,
+      "output": 2,
+      "to": "2",
+      "role": "POWER",
+      "targetRole": "POWER",
+      "sourceNet": "3V3",
+      "targetNet": "3V3",
+      "net": "PB_02_V3_3"
+    },
+    {
+      "from": "3",
+      "input": 3,
+      "output": 4,
+      "to": "4",
+      "role": "SDA",
+      "targetRole": "SDA",
+      "sourceNet": "IO_A",
+      "targetNet": "IO_A",
+      "net": "PB_03_SDA"
+    },
+    {
+      "from": "4",
+      "input": 4,
+      "output": 3,
+      "to": "3",
+      "role": "SCL",
+      "targetRole": "SCL",
+      "sourceNet": "IO_B",
+      "targetNet": "IO_B",
+      "net": "PB_04_SCL"
+    },
+    {
+      "from": "5",
+      "input": 5,
+      "output": 6,
+      "to": "6",
+      "role": "TX",
+      "targetRole": "RX",
+      "sourceNet": "TXD",
+      "targetNet": "RXD",
+      "net": "PB_05_TX_TO_RX"
+    },
+    {
+      "from": "6",
+      "input": 6,
+      "output": 5,
+      "to": "5",
+      "role": "RX",
+      "targetRole": "TX",
+      "sourceNet": "RXD",
+      "targetNet": "TXD",
+      "net": "PB_06_RX_TO_TX"
+    },
+    {
+      "from": "7",
+      "input": 7,
+      "output": 8,
+      "to": "8",
+      "role": "RESET",
+      "targetRole": "RESET",
+      "sourceNet": "RESET",
+      "targetNet": "RESET",
+      "net": "PB_07_RESET"
+    },
+    {
+      "from": "8",
+      "input": 8,
+      "output": 7,
+      "to": "7",
+      "role": "INT",
+      "targetRole": "INT",
+      "sourceNet": "INT",
+      "targetNet": "INT",
+      "net": "PB_08_INT"
+    }
+  ]
+}

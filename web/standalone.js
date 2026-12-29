@@ -1,6 +1,6 @@
 'use strict'
 // Standalone entry. The build wraps this module with the two shared calculation modules.
-function createWorkbench(core,schematic,discovery,data){
+function createWorkbench(core,schematic,discovery,multi,data){
  const el=id=>document.getElementById(id)
  const win='https://github.com/fngjuny/PinBridge/releases/latest/download/PinBridge-Windows-x64.zip'
  const read64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
@@ -102,15 +102,26 @@ function createWorkbench(core,schematic,discovery,data){
   }
  }
  function scan(request){
-  if(request.mode==='record')return data.savedScan
+  if(request.mode==='record')return multi.describe(data.savedScan)
   const inputs=request.mode==='net'?request.inputs:data.demo
   const boards=inputs.map(x=>({name:x.name,...discovery.project(discovery.inventory(x.net))}))
-  return {boards,pairs:discovery.match(boards),engine:'rules'}
+  return multi.describe({boards,pairs:discovery.match(boards),engine:'rules'})
  }
- return {api,init,configure,links,scan}
+ async function generate(report,index){
+  const plan=multi.planFor(report,index)
+  if(typeof DecompressionStream==='undefined')throw Error('请使用支持 gzip 解压的新版浏览器或 Windows 免安装版')
+  const packed=read64(data.headers[plan.size])
+  const stream=new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))
+  const template=await new Response(stream).json()
+  const {graph,check}=multi.compose(plan,template,id)
+  const entries=Object.entries(multi.files(plan,graph)).map(([k,v])=>[k,text(v)])
+  const blob=zipStore(Object.fromEntries(entries))
+  return {plan,check:{...check,source:'template'},blob}
+ }
+ return {api,init,configure,links,scan,generate}
 }
 
-// Four known template files. ZIP store mode works offline without external libraries.
+// Fixed project files and optional routing manifest. ZIP store mode works offline without external libraries.
 function zipStore(entries){
  const parts=[],index=[]
  const u16=n=>[n&255,n>>>8&255]

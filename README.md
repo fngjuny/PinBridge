@@ -1,4 +1,4 @@
-# PinBridge 对针 · 整图连接器匹配与四针 I²C 接线 Agent
+# PinBridge 对针 · 整图连接器匹配与多针转接原理图 Agent
 
 #嘉立创EDA AI生态热身赛
 
@@ -12,7 +12,27 @@
 
 网页版和离线 HTML 不调用 AI。蓝色提示标明已保存的实测记录。Windows 用户可直接打开压缩包内的 PinBridge.html 手填针号。使用 AI 或真实 EDA 工程时，再按下方说明配置完整工作台。
 
-## 0.3.0 · 整图匹配
+## 0.4.0 · 多针转接原理图
+
+1. [打开整图匹配](https://fngjuny.github.io/PinBridge/?v=040#scan)，保留「双板示例」，点击「开始识别与匹配」。也可以导入自己的 .enet 网表，Windows 工作台还可直接读取 .eprj3。
+2. 选择 J1 → CN8（8 针）或者 P2 → J9（6 针）。检查功能、针号与方向，点击「生成转接原理图」。Windows 版可选嘉立创 EDA 网表回读与 DRC。浏览器仅检查模板端点。
+3. 下载并完整解压 ZIP，用嘉立创 EDA 专业版打开 `adapter/PinBridge.eprj3`，保留同目录下的 sch 文件夹。原工程不会改动。`routes.json` 记录原接口位号、针脚、网络、转接板针号和目标针脚。
+
+两端各 **2–40 针**、针数相同、至少有一条可区分的信号且每条路径都唯一时才生成。支持 UART 收发交叉和 DATA0、GPIO1 等编号信号。同分候选、重复地线、NC、无法确认的功能、仅由 AI 推断的引脚、供电电压未知或冲突等情形会列出原因，保留人工复核。
+
+转接图采用两个通用 2.54 mm 单排针。按两侧原脚号自然排序，分别映射到 J1、J2 的 1 至 N 脚。例如 8 针样例把 J1.3 的 SDA 接到 J2.4，J1.5 的 TX 接到 J2.6 的 RX。两侧假定按对应顺序接入，不复刻原连接器封装。请按实物核对插接方向、供电方向、信号电平和复用。原理图检查无法验证这些条件。
+
+[8 针原理图预览](evidence/multi/8pin/preview.png) · [6 针原理图预览](evidence/multi/6pin/preview.png) · [复核记录](evidence/multi) · [断线测试](evidence/multi/8pin/fault.json)
+
+```sh
+node src/generate.js evidence/scan.json J1 CN8 --live
+node src/generate.js evidence/scan.json P2 J9
+node src/verify.js evidence/multi/8pin/routes.json evidence/multi/8pin/adapter.enet
+```
+
+加 `--live` 调用嘉立创 EDA。复查改动时，可将最后一个实参换成修改后的 .eprj3 文件，保留原始 routes.json 作为基准。预置模板已随项目提供，重建时执行 `node tools/build-headers.js <easyeda-eprj3-skill 的 scripts/build.js 路径>`。
+
+## 整图匹配
 
 [打开整图匹配](https://fngjuny.github.io/PinBridge/#scan) · [查看实际 AI 报告](evidence/scan.json)
 
@@ -23,7 +43,7 @@
 1. 每个输入支持一个原理图、多个图页。程序在独立的完全离线 EDA 会话中打开副本，等待所有图页同步，做原理图 DRC 并导出网表。以导出的器件清单为准，不处理 PDF、截图、PCB 或缺失图页的工程。单图比较不同连接器，双图比较板间的每一对。
 2. 根据位号、器件名称、封装、网络名与同网器件引脚追踪功能。AI 模式将**全图器件和网络摘要**发送给所选模型，包括位号、器件名称、封装、引脚名称、脚号、网名。只在获准发送时使用。网表中的文本按数据处理。模型仅可对现有元件、针脚给出推断和接口建议，不能添加不存在的针脚。
 3. 逐针对照表按功能比较 I²C、UART、SPI、SWD、供电与常见信号。UART 收发按 TX 与 RX 对应。重复 GND、未知针脚、标注矛盾或同分候选保留人工确认。数字表示已对应针数与两端较大的有效针数，NC 不计。功能对应不保证电气或机械兼容，务必核实电源方向、允许电平、主从关系和接口朝向。
-4. 选择候选查看对照表，展开下方接口查看引脚和同网器件，点击「下载报告」保存 JSON。未收录的非常规命名可能漏检，元件复用功能与多单元同位号需人工确认。支持不同针数，不限制为 4 针。整图模式输出候选和对照表，多针模式不会生成转接原理图或修改源工程。
+4. 选择候选查看对照表，展开下方接口查看引脚和同网器件，点击「下载报告」保存 JSON。未收录的非常规命名可能漏检，元件复用功能与多单元同位号需人工确认。支持不同针数，不限制为 4 针。针数不同的候选仅展示逐针对照。
 
 **复现实测**　根目录下执行以下命令。在解压的 Windows 免安装包内，将 node 替换为 `.\runtime\node.exe`。
 

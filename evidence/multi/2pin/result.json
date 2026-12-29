@@ -1,0 +1,61 @@
+{
+  "id": "1798513630534-d6eaa6f6b7",
+  "plan": {
+    "type": "pinbridge-passive-v1",
+    "size": 2,
+    "left": "J1",
+    "right": "J2",
+    "boards": [
+      "A2.enet",
+      "B2.enet"
+    ],
+    "note": "通用 2.54 mm 单排针，按脚号自然顺序映射，假设两端均使用一一对应的线缆。请核实机械配合、电源方向、信号电平与复用。",
+    "paths": [
+      {
+        "from": "1",
+        "input": 1,
+        "output": 2,
+        "to": "2",
+        "role": "DATA0",
+        "targetRole": "DATA0",
+        "sourceNet": "DATA0",
+        "targetNet": "DATA0",
+        "net": "PB_01_DATA0"
+      },
+      {
+        "from": "2",
+        "input": 2,
+        "output": 1,
+        "to": "1",
+        "role": "DATA1",
+        "targetRole": "DATA1",
+        "sourceNet": "DATA1",
+        "targetNet": "DATA1",
+        "net": "PB_02_DATA1"
+      }
+    ]
+  },
+  "check": {
+    "ok": true,
+    "paths": [
+      {
+        "input": 1,
+        "output": 2,
+        "net": "PB_01_DATA0",
+        "ok": true
+      },
+      {
+        "input": 2,
+        "output": 1,
+        "net": "PB_02_DATA1",
+        "ok": true
+      }
+    ],
+    "issues": [],
+    "source": "eda",
+    "drc": true,
+    "violations": []
+  },
+  "project": "adapter/PinBridge.eprj3",
+  "preview": true
+}

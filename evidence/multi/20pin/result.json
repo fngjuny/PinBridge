@@ -1,0 +1,367 @@
+{
+  "id": "1798513657318-f150f788a2",
+  "plan": {
+    "type": "pinbridge-passive-v1",
+    "size": 20,
+    "left": "J1",
+    "right": "J2",
+    "boards": [
+      "A20.enet",
+      "B20.enet"
+    ],
+    "note": "通用 2.54 mm 单排针，按脚号自然顺序映射，假设两端均使用一一对应的线缆。请核实机械配合、电源方向、信号电平与复用。",
+    "paths": [
+      {
+        "from": "1",
+        "input": 1,
+        "output": 20,
+        "to": "20",
+        "role": "DATA0",
+        "targetRole": "DATA0",
+        "sourceNet": "DATA0",
+        "targetNet": "DATA0",
+        "net": "PB_01_DATA0"
+      },
+      {
+        "from": "2",
+        "input": 2,
+        "output": 19,
+        "to": "19",
+        "role": "DATA1",
+        "targetRole": "DATA1",
+        "sourceNet": "DATA1",
+        "targetNet": "DATA1",
+        "net": "PB_02_DATA1"
+      },
+      {
+        "from": "3",
+        "input": 3,
+        "output": 18,
+        "to": "18",
+        "role": "DATA2",
+        "targetRole": "DATA2",
+        "sourceNet": "DATA2",
+        "targetNet": "DATA2",
+        "net": "PB_03_DATA2"
+      },
+      {
+        "from": "4",
+        "input": 4,
+        "output": 17,
+        "to": "17",
+        "role": "DATA3",
+        "targetRole": "DATA3",
+        "sourceNet": "DATA3",
+        "targetNet": "DATA3",
+        "net": "PB_04_DATA3"
+      },
+      {
+        "from": "5",
+        "input": 5,
+        "output": 16,
+        "to": "16",
+        "role": "DATA4",
+        "targetRole": "DATA4",
+        "sourceNet": "DATA4",
+        "targetNet": "DATA4",
+        "net": "PB_05_DATA4"
+      },
+      {
+        "from": "6",
+        "input": 6,
+        "output": 15,
+        "to": "15",
+        "role": "DATA5",
+        "targetRole": "DATA5",
+        "sourceNet": "DATA5",
+        "targetNet": "DATA5",
+        "net": "PB_06_DATA5"
+      },
+      {
+        "from": "7",
+        "input": 7,
+        "output": 14,
+        "to": "14",
+        "role": "DATA6",
+        "targetRole": "DATA6",
+        "sourceNet": "DATA6",
+        "targetNet": "DATA6",
+        "net": "PB_07_DATA6"
+      },
+      {
+        "from": "8",
+        "input": 8,
+        "output": 13,
+        "to": "13",
+        "role": "DATA7",
+        "targetRole": "DATA7",
+        "sourceNet": "DATA7",
+        "targetNet": "DATA7",
+        "net": "PB_08_DATA7"
+      },
+      {
+        "from": "9",
+        "input": 9,
+        "output": 12,
+        "to": "12",
+        "role": "DATA8",
+        "targetRole": "DATA8",
+        "sourceNet": "DATA8",
+        "targetNet": "DATA8",
+        "net": "PB_09_DATA8"
+      },
+      {
+        "from": "10",
+        "input": 10,
+        "output": 11,
+        "to": "11",
+        "role": "DATA9",
+        "targetRole": "DATA9",
+        "sourceNet": "DATA9",
+        "targetNet": "DATA9",
+        "net": "PB_10_DATA9"
+      },
+      {
+        "from": "11",
+        "input": 11,
+        "output": 10,
+        "to": "10",
+        "role": "DATA10",
+        "targetRole": "DATA10",
+        "sourceNet": "DATA10",
+        "targetNet": "DATA10",
+        "net": "PB_11_DATA10"
+      },
+      {
+        "from": "12",
+        "input": 12,
+        "output": 9,
+        "to": "9",
+        "role": "DATA11",
+        "targetRole": "DATA11",
+        "sourceNet": "DATA11",
+        "targetNet": "DATA11",
+        "net": "PB_12_DATA11"
+      },
+      {
+        "from": "13",
+        "input": 13,
+        "output": 8,
+        "to": "8",
+        "role": "DATA12",
+        "targetRole": "DATA12",
+        "sourceNet": "DATA12",
+        "targetNet": "DATA12",
+        "net": "PB_13_DATA12"
+      },
+      {
+        "from": "14",
+        "input": 14,
+        "output": 7,
+        "to": "7",
+        "role": "DATA13",
+        "targetRole": "DATA13",
+        "sourceNet": "DATA13",
+        "targetNet": "DATA13",
+        "net": "PB_14_DATA13"
+      },
+      {
+        "from": "15",
+        "input": 15,
+        "output": 6,
+        "to": "6",
+        "role": "DATA14",
+        "targetRole": "DATA14",
+        "sourceNet": "DATA14",
+        "targetNet": "DATA14",
+        "net": "PB_15_DATA14"
+      },
+      {
+        "from": "16",
+        "input": 16,
+        "output": 5,
+        "to": "5",
+        "role": "DATA15",
+        "targetRole": "DATA15",
+        "sourceNet": "DATA15",
+        "targetNet": "DATA15",
+        "net": "PB_16_DATA15"
+      },
+      {
+        "from": "17",
+        "input": 17,
+        "output": 4,
+        "to": "4",
+        "role": "DATA16",
+        "targetRole": "DATA16",
+        "sourceNet": "DATA16",
+        "targetNet": "DATA16",
+        "net": "PB_17_DATA16"
+      },
+      {
+        "from": "18",
+        "input": 18,
+        "output": 3,
+        "to": "3",
+        "role": "DATA17",
+        "targetRole": "DATA17",
+        "sourceNet": "DATA17",
+        "targetNet": "DATA17",
+        "net": "PB_18_DATA17"
+      },
+      {
+        "from": "19",
+        "input": 19,
+        "output": 2,
+        "to": "2",
+        "role": "DATA18",
+        "targetRole": "DATA18",
+        "sourceNet": "DATA18",
+        "targetNet": "DATA18",
+        "net": "PB_19_DATA18"
+      },
+      {
+        "from": "20",
+        "input": 20,
+        "output": 1,
+        "to": "1",
+        "role": "DATA19",
+        "targetRole": "DATA19",
+        "sourceNet": "DATA19",
+        "targetNet": "DATA19",
+        "net": "PB_20_DATA19"
+      }
+    ]
+  },
+  "check": {
+    "ok": true,
+    "paths": [
+      {
+        "input": 1,
+        "output": 20,
+        "net": "PB_01_DATA0",
+        "ok": true
+      },
+      {
+        "input": 2,
+        "output": 19,
+        "net": "PB_02_DATA1",
+        "ok": true
+      },
+      {
+        "input": 3,
+        "output": 18,
+        "net": "PB_03_DATA2",
+        "ok": true
+      },
+      {
+        "input": 4,
+        "output": 17,
+        "net": "PB_04_DATA3",
+        "ok": true
+      },
+      {
+        "input": 5,
+        "output": 16,
+        "net": "PB_05_DATA4",
+        "ok": true
+      },
+      {
+        "input": 6,
+        "output": 15,
+        "net": "PB_06_DATA5",
+        "ok": true
+      },
+      {
+        "input": 7,
+        "output": 14,
+        "net": "PB_07_DATA6",
+        "ok": true
+      },
+      {
+        "input": 8,
+        "output": 13,
+        "net": "PB_08_DATA7",
+        "ok": true
+      },
+      {
+        "input": 9,
+        "output": 12,
+        "net": "PB_09_DATA8",
+        "ok": true
+      },
+      {
+        "input": 10,
+        "output": 11,
+        "net": "PB_10_DATA9",
+        "ok": true
+      },
+      {
+        "input": 11,
+        "output": 10,
+        "net": "PB_11_DATA10",
+        "ok": true
+      },
+      {
+        "input": 12,
+        "output": 9,
+        "net": "PB_12_DATA11",
+        "ok": true
+      },
+      {
+        "input": 13,
+        "output": 8,
+        "net": "PB_13_DATA12",
+        "ok": true
+      },
+      {
+        "input": 14,
+        "output": 7,
+        "net": "PB_14_DATA13",
+        "ok": true
+      },
+      {
+        "input": 15,
+        "output": 6,
+        "net": "PB_15_DATA14",
+        "ok": true
+      },
+      {
+        "input": 16,
+        "output": 5,
+        "net": "PB_16_DATA15",
+        "ok": true
+      },
+      {
+        "input": 17,
+        "output": 4,
+        "net": "PB_17_DATA16",
+        "ok": true
+      },
+      {
+        "input": 18,
+        "output": 3,
+        "net": "PB_18_DATA17",
+        "ok": true
+      },
+      {
+        "input": 19,
+        "output": 2,
+        "net": "PB_19_DATA18",
+        "ok": true
+      },
+      {
+        "input": 20,
+        "output": 1,
+        "net": "PB_20_DATA19",
+        "ok": true
+      }
+    ],
+    "issues": [],
+    "source": "eda",
+    "drc": true,
+    "violations": []
+  },
+  "project": "adapter/PinBridge.eprj3",
+  "preview": true
+}

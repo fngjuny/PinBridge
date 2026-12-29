@@ -1,0 +1,87 @@
+{
+  "ok": false,
+  "paths": [
+    {
+      "input": 1,
+      "output": 1,
+      "net": "PB_01_GND",
+      "ok": true
+    },
+    {
+      "input": 2,
+      "output": 2,
+      "net": "PB_02_V3_3",
+      "ok": true
+    },
+    {
+      "input": 3,
+      "output": 4,
+      "net": "PB_03_SDA",
+      "ok": false
+    },
+    {
+      "input": 4,
+      "output": 3,
+      "net": "PB_04_SCL",
+      "ok": true
+    },
+    {
+      "input": 5,
+      "output": 6,
+      "net": "PB_05_TX_TO_RX",
+      "ok": true
+    },
+    {
+      "input": 6,
+      "output": 5,
+      "net": "PB_06_RX_TO_TX",
+      "ok": true
+    },
+    {
+      "input": 7,
+      "output": 8,
+      "net": "PB_07_RESET",
+      "ok": true
+    },
+    {
+      "input": 8,
+      "output": 7,
+      "net": "PB_08_INT",
+      "ok": true
+    }
+  ],
+  "issues": [
+    "SDA J1.3 → J2.4 错接、断开、改名或并网"
+  ],
+  "drc": false,
+  "violations": [
+    {
+      "type": "warn",
+      "rule": "SHOWDANDLING",
+      "primitives": [
+        {
+          "primitiveId": "e8fdfee3dbb04579",
+          "sheet": "0b94d1fb4d16aac8",
+          "name": "$1N5"
+        },
+        {
+          "primitiveId": "25a94db58d4d2dfa",
+          "sheet": "0b94d1fb4d16aac8",
+          "name": "$1N8"
+        }
+      ]
+    },
+    {
+      "type": "warn",
+      "rule": "CHECKFLOATPIN",
+      "primitives": [
+        {
+          "primitiveId": "77e375af3e540815-e4",
+          "sheet": "0b94d1fb4d16aac8",
+          "designator": "J2",
+          "name": "4"
+        }
+      ]
+    }
+  ]
+}

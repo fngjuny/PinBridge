@@ -53,3 +53,13 @@ td .bad{border-radius:4px;padding:2px 5px}
 #scanResults article small{margin-top:3px}
 #scanResults tr:hover{background:#f0f8f6}
 @media(max-width:640px){#scanPanel .intro{gap:3px}#scanResults td,#scanResults th{font-size:12px;padding:7px 3px}#scanPanel .row{gap:5px}.modes button{flex:1}.scanSteps{gap:6px}}
+
+.generator,.gate{padding:14px 16px;border:1px solid #cbdce2;border-radius:9px;background:#f8fbfc;margin:12px 0}
+.generator h3{color:#123e4b}
+.generator #makeAdapter,.generator #multiZip{background:#067668;color:#fff;display:inline-block;padding:8px 13px;border:0;border-radius:7px;text-decoration:none;font-weight:600}
+.generator #makeAdapter:hover,.generator #multiZip:hover{background:#015c51}
+.generator #multiResult:not(:empty){margin-top:14px;border-top:1px solid #d1e0e5;padding-top:12px}
+#multiResult .row b{color:#00695f}
+#multiResult td:last-child{font-family:Consolas,monospace}
+.gate{color:#755022;background:#fff9ee;border-color:#e7dabe}
+@media(max-width:620px){.generator,.gate{padding:12px}.generator .row{gap:10px}}

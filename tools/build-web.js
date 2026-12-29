@@ -20,16 +20,18 @@ function build(){
  const data={jobs,nets,template,saved:JSON.parse(read(evidence+'result.json')),archive}
  const demo=['mainboard','expansion'].map(k=>({name:k+'.enet',net:JSON.parse(read('examples/'+k+'/'+k+'.enet'))}))
  const savedScan=JSON.parse(read('evidence/scan.json'))
- const pack=JSON.stringify({...data,demo,savedScan}).replaceAll('<','\\u003c')
+ const headers=JSON.parse(read('examples/headers.json'))
+ const pack=JSON.stringify({...data,demo,savedScan,headers}).replaceAll('<','\\u003c')
  const moduleCode=f=>'(()=>{const module={exports:{}};\n'+read(f)+'\nreturn module.exports})()'
  const script=[
   "(()=>{ 'use strict'",
-  "const require=name=>{if(name==='node:assert/strict')return (ok,msg)=>{if(!ok)throw Error(msg)};if(name==='./core')return core;throw Error(name)}",
+  "const require=name=>{if(name==='node:assert/strict')return (ok,msg)=>{if(!ok)throw Error(msg)};if(name==='./core')return core;if(name==='./schematic')return schematic;if(name==='./discovery')return discovery;throw Error(name)}",
   'const core='+moduleCode('src/core.js'),
   'const schematic='+moduleCode('src/schematic.js'),
   'const discovery='+moduleCode('src/discovery.js'),
+  'const multi='+moduleCode('src/multipin.js'),
   read('web/standalone.js'),
-  'globalThis.PinBridgeWeb=createWorkbench(core,schematic,discovery,'+pack+')',
+  'globalThis.PinBridgeWeb=createWorkbench(core,schematic,discovery,multi,'+pack+')',
   '})()',
   read('web/app.js'),read('web/scan.js')
  ].join(';\n')

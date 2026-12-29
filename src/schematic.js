@@ -70,4 +70,4 @@ function detach(source,pin=4){
  hit.line.endX-=60
  return stringify(records)
 }
-module.exports={compose,templateNet,verify,detach}
+module.exports={rows,stringify,compose,templateNet,verify,detach}

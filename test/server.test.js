@@ -61,6 +61,17 @@ test('browser API serves archived evidence and isolated editable projects', {tim
   }
   assert.fail('task timeout')
  }
+ const post=(route,body)=>fetch(url+route,{method:'POST',headers,body:JSON.stringify(body)})
+ const {scanId,pairs}=await post('/discover',{mode:'example',engine:'rules'}).then(r=>r.json())
+ assert.equal(pairs[0].build.size,8)
+ assert.equal((await post('/generate',{scanId,index:8})).status,400)
+ assert.equal((await post('/generate',{scanId:'expired',index:0})).status,400)
+ const multi=await post('/generate',{scanId,index:0}).then(r=>r.json())
+ assert.equal(multi.check.ok,true)
+ const project=Buffer.from(await fetch(url+'/results/'+multi.id+'/project.zip').then(r=>r.arrayBuffer()))
+ assert.equal(project.readUInt16LE(project.length-12),5)
+ assert.ok(project.includes('routes.json'))
+ assert.equal(multi.plan.paths[2].output,4)
  const c=await run('C')
  assert(c.check.ok&&!c.negative.ok)
  const zip=await fetch(url+'/results/'+c.id+'/project.zip')

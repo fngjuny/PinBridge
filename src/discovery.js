@@ -13,6 +13,7 @@ function classify(label){
  if(/^(?:USB_?)?D-$/.test(s))return 'USB_DM'
  if(/^(?:VCC_|VDD_)?\d{1,2}(?:V\d{1,2}|(?:\.\d+)?V)$/.test(s))return 'POWER'
  if(/^(CAN_?[HL])$/.test(s))return s.replace('_','')
+ if(/^(?:D|DATA|ADDR|GPIO|IO|ADC|PWM|CH)_?[0-9]{1,3}$/.test(s))return s
  if(signals.includes(s))return s
  s=s.split('_').pop().replace(/^(UART|USART|SPI|I2C)\d*/,'').replace(/^(TXD?|RXD?|SCL|SDA|CS|MISO|MOSI|SCK)\d+$/,'$1')
  if(Object.hasOwn(aliases,s))return aliases[s]

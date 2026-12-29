@@ -1,0 +1,62 @@
+{
+  "name": "PinBridge",
+  "owner_uuid": "5e26595f63633e23b4dcaf442863581b",
+  "creator_uuid": "5e26595f63633e23b4dcaf442863581b",
+  "created_at": "2026-12-29 12:01:39",
+  "updated_at": "2026-12-29 12:01:39",
+  "modifier_uuid": "5e26595f63633e23b4dcaf442863581b",
+  "content": "",
+  "archive": false,
+  "cbb_project": 0,
+  "thumb": "",
+  "ticket": 1,
+  "g_ticket": 1,
+  "boards": [],
+  "block_symbol_attrs_groups": {},
+  "default_sheet": "",
+  "branch_uuid": "",
+  "pcb_count": 0,
+  "format": "folder",
+  "profile": {
+    "boards": {
+      "a2ef78b81b2a1129": {
+        "uuid": "a2ef78b81b2a1129",
+        "title": "Board1",
+        "zIndex": 1
+      }
+    },
+    "schematics": {
+      "4e27e7867de47744": {
+        "uuid": "4e27e7867de47744",
+        "name": "Schematic1",
+        "board": "a2ef78b81b2a1129",
+        "source": "",
+        "version": "1798513299781",
+        "updateTime": 1798513299781
+      }
+    },
+    "sheets": {
+      "0b94d1fb4d16aac8": {
+        "uuid": "0b94d1fb4d16aac8",
+        "title": "P1",
+        "schematic_uuid": "4e27e7867de47744",
+        "zIndex": 1,
+        "source": "",
+        "version": "1798513299782",
+        "updateTime": 1798513299782
+      }
+    },
+    "pcbs": {},
+    "panels": {},
+    "blockSymbols": {},
+    "owner": {
+      "uuid": "5e26595f63633e23b4dcaf442863581b"
+    },
+    "simSchematics": {},
+    "simulations": {}
+  },
+  "config": {
+    "defaultSheet": "",
+    "settings": {}
+  }
+}

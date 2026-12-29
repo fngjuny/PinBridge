@@ -5,9 +5,10 @@ const {deflateRawSync,crc32}=require('node:zlib')
 
 // Fixed, small, single-disk ZIP. Never enumerate the user's working directory.
 // Keep the editable project together with its schematic pages, excluding the fault copy.
-const entries=['adapter/PinBridge.eprj3','adapter/sch/Schematic1/P1.esch2',
+const projectFiles=['adapter/PinBridge.eprj3','adapter/sch/Schematic1/P1.esch2',
  'adapter/sch/Schematic1/Schematic1.ecfg','adapter/sch/Schematic1/Schematic1.evar']
 function projectZip(root){
+ const entries=fs.existsSync(path.join(root,'routes.json'))?[...projectFiles,'routes.json']:projectFiles
  const files=[],directory=[]
  let offset=0
  for(const entry of entries){
