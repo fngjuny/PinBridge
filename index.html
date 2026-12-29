@@ -63,6 +63,13 @@ td .bad{border-radius:4px;padding:2px 5px}
 #multiResult td:last-child{font-family:Consolas,monospace}
 .gate{color:#755022;background:#fff9ee;border-color:#e7dabe}
 @media(max-width:620px){.generator,.gate{padding:12px}.generator .row{gap:10px}}
+[data-desktop] .nav button{color:#e6f6f6;background:#ffffff0b;border:1px solid #577186;padding:5px 13px;font-size:13px}
+[data-desktop] .nav button:hover{background:#284c63;border-color:#54d7bd}
+.previewDialog{padding:0;border:0;border-radius:12px;max-width:93vw;max-height:92vh}
+.previewDialog::backdrop{background:#081927b8}
+.previewDialog img{display:block;max-width:90vw;max-height:80vh;cursor:zoom-in}
+.previewDialog img:active{max-width:none;max-height:none}
+.previewDialog form{text-align:right;position:sticky;top:0;padding:8px 12px;background:#f4f6f8}
 
 .webnotice{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:18px;padding:14px 18px;background:#e5f5f0;border:1px solid #bcded5;color:#11594c;border-radius:10px}
 .webnotice small{color:#3b655e}
@@ -612,7 +619,7 @@ return module.exports})();
 // Standalone entry. The build wraps this module with the two shared calculation modules.
 function createWorkbench(core,schematic,discovery,multi,data){
  const el=id=>document.getElementById(id)
- const win='https://github.com/fngjuny/PinBridge/releases/latest/download/PinBridge-Windows-x64.zip'
+ const win='https://github.com/fngjuny/PinBridge/releases/latest/download/PinBridge.exe'
  const read64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
  const text=s=>new TextEncoder().encode(s)
  const id=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>n.toString(16).padStart(2,'0')).join('')
@@ -626,7 +633,7 @@ function createWorkbench(core,schematic,discovery,multi,data){
  function init(){
   document.querySelector('.live').textContent='浏览器版'
   document.querySelector('main').insertAdjacentHTML('afterbegin',
-   '<div class="webnotice"><div><b>浏览器内计算</b>　无需登录，输入不上传。选择「自定义」可填写自己的针脚。<br><small>网页使用离线规则。实时 AI 和嘉立创 EDA 检查请使用 Windows 版。</small></div><a href="'+win+'">下载 Windows 免安装版 ↓</a></div>')
+   '<div class="webnotice"><div><b>浏览器内计算</b>　无需登录，输入不上传。选择「自定义」可填写自己的针脚。<br><small>网页使用离线规则。实时 AI 和嘉立创 EDA 检查请使用 Windows 版。</small></div><a href="'+win+'">下载 Windows EXE 免安装版 ↓</a></div>')
   el('engine').closest('label').hidden=true
   el('live').closest('label').hidden=true
   el('prompt').readOnly=true
@@ -932,6 +939,30 @@ api('/cases').then(c=>{
  $('live').checked=!!c.X&&!browser
  choose(c.X?'X':'B')
 }).catch(e=>$('result').textContent=e.message)
+
+// Only the EXE host accepts these two fixed folder commands.
+if(document.body.hasAttribute('data-desktop')&&window.chrome?.webview){
+ const nav=document.querySelector('header .nav')
+ nav.querySelector('.live').textContent='桌面版'
+ for(const [key,title] of [['runs','工程目录'],['exports','下载目录']]){
+  const button=document.createElement('button')
+  button.id='open-'+key
+  button.textContent=title
+  button.onclick=()=>window.chrome.webview.postMessage(key)
+  nav.append(button)
+ }
+ const modal=document.createElement('dialog')
+ modal.className='previewDialog'
+ modal.innerHTML='<form method="dialog"><button>关闭预览　×</button></form><img alt="嘉立创 EDA 原理图预览">'
+ document.body.append(modal)
+ document.addEventListener('click',e=>{
+  const a=e.target.closest('a[target="_blank"]')
+  if(!a||a.origin!==location.origin||!a.pathname.endsWith('/preview.png'))return
+  e.preventDefault()
+  modal.querySelector('img').src=a.href
+  modal.showModal()
+ })
+}
 ;
 'use strict'
 ;(()=>{
@@ -959,7 +990,7 @@ api('/cases').then(c=>{
  '<label id="scanLabel">分析方式<select id="scanEngine"><option value="rules">离线规则</option>'+
  (browser?'':'<option value="codex">Codex · AI 识别</option><option value="api">兼容 API · AI 识别</option>')+'</select></label>'+
  '<p class="sub" id="scanPrivacy"></p><button id="scanRun">开始识别</button>'+
- (browser?'<a class="desktopLink" href="https://github.com/fngjuny/PinBridge/releases/latest/download/PinBridge-Windows-x64.zip">下载 Windows 版，直接读取工程 ↗</a>':'')+
+ (browser?'<a class="desktopLink" href="https://github.com/fngjuny/PinBridge/releases/latest/download/PinBridge.exe">下载 Windows EXE，直接读取工程 ↗</a>':'')+
  '<hr><small>结果只表示功能对应关系。请核实电源方向、总线电平、器件复用、连接器方向和实际线序。两端各 2–40 针、针数相同且功能唯一时可生成转接图，保留原工程。</small></aside>'+
  '<section id="scanResults" aria-live="polite"></section></div>'
  const source=$('scanSource'),files=$('scanFiles'),engine=$('scanEngine'),start=$('scanRun'),out=$('scanResults')
