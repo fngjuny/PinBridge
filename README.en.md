@@ -2,13 +2,15 @@
 
 [中文](README.md) · [Demo with Chinese captions](https://fngjuny.github.io/PinBridge/demo/?v=agent) · [Release history](CHANGELOG.md)
 
-PinBridge compares connectors across two boards. An optional model selects candidates from a natural-language request. Local rules cross-check pin roles, power labels and ambiguous connections. After review, PinBridge can generate a separate adapter schematic and verify its netlist using the editor.
+PinBridge compares connectors across two boards. An optional model selects candidates from a natural-language request. Local rules cross-check pin roles, power labels and ambiguous connections. After review, PinBridge can generate an independent adapter schematic and a two-layer board for 2.54 mm headers. The paired Agent checks schematic connectivity, PCB copper and both DRC results.
 
 ## Try the six-pin example
 
-1. Download the [0.7.0 extension and Windows Agent](https://github.com/fngjuny/PinBridge/releases/download/v0.7.0-eda/PinBridge-Agent-Windows-x64.zip). Extract it, import the .eext file into JLCEDA Pro, and open PinBridge from a schematic. The separate [desktop EXE](https://github.com/fngjuny/PinBridge/releases/tag/v0.5.0) is still at 0.5.0 and unsigned.
+1. Download the [0.8.0 extension and Windows Agent](https://github.com/fngjuny/PinBridge/releases/download/v0.8.0-eda/PinBridge-Agent-Windows-x64.zip). Extract it, import the .eext file into JLCEDA Pro, and open PinBridge from a schematic. The separate [desktop EXE](https://github.com/fngjuny/PinBridge/releases/tag/v0.5.0) is still at 0.5.0 and unsigned.
 2. Select the built-in sample and run local rules. AI is optional. To enable it, allow external interactions, run Start-Agent.cmd and pair the extension. Choose a signed-in Codex CLI or configure an OpenAI-compatible endpoint. Review [what leaves the machine](SECURITY.md) before enabling AI.
 3. Ask for the six-pin SPI pair. Confirm that P2 pins 1 to 6 map to J9 pins 2, 1, 4, 3, 6, 5. CN3 and P10 have conflicting supply labels and must be blocked.
+
+4. Generate and unzip the [sample project](https://github.com/fngjuny/PinBridge/releases/download/v0.8.0-eda/PinBridge-6pin-PCB.zip). Open adapter/PinBridge.eprj3 in JLCEDA Pro or board-check.html in a browser. The offline worksheet covers all 66 pad pairs. Simulations never count as physical measurements.
 
 ## Reproduce offline
 

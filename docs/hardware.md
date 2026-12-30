@@ -1,6 +1,6 @@
 # 从转接图到实板验证
 
-**当前未打样，未验证实板通信。** 现有 6/6 结果是原理图网表回读。以下步骤用于记录后续硬件验证。
+**当前未打样，未验证实板通信。** 现有 6/6 结果是原理图网表回读。六针和八针板已有 [PCB 回读、DRC 与通断演练](pcb.md)。以下步骤用于记录后续硬件验证。
 
 ## 在源码中核对插接方向
 
@@ -10,7 +10,7 @@ node tools/check-fit.js evidence/multi/6pin/routes.json examples/fit-spi.json
 
 应得到 `ok: true`。复制 [fit-spi.json](../examples/fit-spi.json)，将 right.order 整体反转再运行，应报告 J2 疑似反插并返回非零状态。自己的工程请换用实际导出的 routes.json。
 
-left、right 分别对应转接图的 J1、J2。header 指转接侧公针 male 或母座 female，mate 指与它配合的接头。pitchMm 为间距，rows 为排数。先按厂商图纸和实物找到转接侧 1 脚，从 1 到 N 依次填写实际接到的原接口脚号字符串。order 记录同一侧的物理对位，跨板换序已经体现在 routes.json 里，不要再反转一次。工具只核对声明值，未生成 PCB 或更换实体封装。
+left、right 分别对应转接图的 J1、J2。header 指转接侧公针 male 或母座 female，mate 指与它配合的接头。pitchMm 为间距，rows 为排数。先按厂商图纸和实物找到转接侧 1 脚，从 1 到 N 依次填写实际接到的原接口脚号字符串。order 记录同一侧的物理对位，跨板换序已经体现在 routes.json 里，不要再反转一次。插接检查只核对声明值，不会改变 PCB 封装。
 
 ## 实测记录模板
 

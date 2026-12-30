@@ -78,9 +78,9 @@ aside {max-height:clamp(520px,54vw,670px);overflow:auto;scrollbar-width:thin}
 </div>
 <section>
 <h2>自己跑一遍</h2>
-<p><a href="https://github.com/fngjuny/PinBridge/releases/download/v0.7.0-eda/PinBridge-Agent-Windows-x64.zip">下载 0.7.0 多模型版 Windows 完整包</a>，按<a href="https://github.com/fngjuny/PinBridge/blob/main/docs/extension.md">安装指南</a>导入 .eext，同时更新本机 Agent。配对后，选择「AI Agent · Codex」并确保已登录，或在「模型设置」中填写自己的服务地址、密钥和模型 ID。片中的本机端口和 demo-chat 仅供演示。选择内置示例，输入「只找六针 SPI，核对片选和时钟」，确认发送摘要后，预期选出 P2 → J9。</p>
+<p><a href="https://github.com/fngjuny/PinBridge/releases/download/v0.8.0-eda/PinBridge-Agent-Windows-x64.zip">下载 0.8.0 Windows 完整包</a>，按<a href="https://github.com/fngjuny/PinBridge/blob/main/docs/extension.md">安装指南</a>导入 .eext，同时更新本机 Agent。配对后，选择「AI Agent · Codex」并确保已登录，或在「模型设置」中填写自己的服务地址、密钥和模型 ID。片中的本机端口和 demo-chat 仅供演示。选择内置示例，输入「只找六针 SPI，核对片选和时钟」，确认发送摘要后，预期选出 P2 → J9。</p>
 <p>安装 Node.js 22.2 或更高版本，解压<a href="https://github.com/fngjuny/PinBridge/archive/refs/heads/main.zip">源码 ZIP</a>，在含 package.json 的目录执行 <code>node tools/review.js</code>，预期显示 <strong>8/8 通过</strong>。离线检查使用示例快照和已导出的网表。重新运行 AI 和原理图 DRC 需要自行配置模型与嘉立创 EDA 专业版。</p>
-<p>工具可生成独立的转接原理图。请另行核实电气和机械兼容性，本项目未做实板通信测试。</p>
+<p>多模型短片录制于 0.7.0。0.8.0 新增双层 PCB 和通断验收页。请另行核实电气和机械兼容性，本项目未做实板通信测试。</p>
 <div class="links"><a href="https://github.com/fngjuny/PinBridge/blob/main/docs/验收.md">目标验收表</a><a href="https://github.com/fngjuny/PinBridge#可运行案例与预期结果">分案例命令和预期</a><a href="https://github.com/fngjuny/PinBridge/tree/main/evidence">实测记录</a></div>
 </section>
 </main>
