@@ -65,7 +65,7 @@ code {padding:3px 7px;background:#e3eced;overflow-wrap:anywhere}
 </div>
 <section>
 <h2>自己跑一遍</h2>
-<p><a href="https://github.com/fngjuny/PinBridge/releases/download/v0.6.1-eda/PinBridge-Agent-Windows-x64.zip">下载含扩展的 Windows 完整包</a>，按<a href="https://github.com/fngjuny/PinBridge/blob/main/docs/extension.md">安装指南</a>导入 .eext。启用本机 Agent 后，在示例中输入「只找六针 SPI」，预期选出 P2 → J9。</p>
+<p><a href="https://github.com/fngjuny/PinBridge/releases/download/v0.7.0-eda/PinBridge-Agent-Windows-x64.zip">下载 0.7.0 多模型版 Windows 完整包</a>，按<a href="https://github.com/fngjuny/PinBridge/blob/main/docs/extension.md">安装指南</a>导入 .eext，同时更新本机 Agent。可从右上角「模型设置」切换兼容服务。配对后，在示例中输入「只找六针 SPI」，预期选出 P2 → J9。</p>
 <p>安装 Node.js 22.2 或更高版本，解压<a href="https://github.com/fngjuny/PinBridge/archive/refs/heads/main.zip">源码 ZIP</a>，在含 package.json 的目录执行 <code>node tools/review.js</code>，预期显示 <strong>8/8 通过</strong>。离线检查使用示例快照和已导出的网表。重新运行 AI 和原理图 DRC 需要自行配置模型与嘉立创 EDA 专业版。</p>
 <p>工具可生成独立的转接原理图。请另行核实电气和机械兼容性，本项目未做实板通信测试。</p>
 <div class="links"><a href="https://github.com/fngjuny/PinBridge/blob/main/docs/验收.md">目标验收表</a><a href="https://github.com/fngjuny/PinBridge#可运行案例与预期结果">分案例命令和预期</a><a href="https://github.com/fngjuny/PinBridge/tree/main/evidence">实测记录</a></div>
