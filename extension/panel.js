@@ -1,12 +1,12 @@
 const el=id=>document.getElementById(id)
 const value=id=>el(id).value
 const isCurrent=()=>['active','cross'].includes(value('source'))
-const isAI=()=>['codex','api'].includes(value('engine'))
+const isAI=()=>['codex','api','env'].includes(value('engine'))
 const host=()=>{
  if(typeof eda==='undefined')throw Error('请在嘉立创 EDA 扩展内打开此面板')
  return eda
 }
-let report,ticket,inputs,artifact,busy=false
+let report,ticket,inputs,artifact,busy=false,selectedProfile
 function note(text,bad=false){
  el('status').textContent=text
  el('status').toggleAttribute('data-bad',bad)
@@ -18,6 +18,7 @@ function reset(){
  el('upload').hidden=!['files','cross'].includes(value('source'))
  el('bridge').hidden=value('engine')==='offline'
  el('ai').hidden=!isAI()
+ el('apiControls').hidden=value('engine')!=='api'
  el('scan').textContent=isAI()?'发送摘要并分析':'读取并分析'
  note('等待分析 · '+el('source').selectedOptions[0].text)
 }
@@ -117,6 +118,7 @@ el('settings').onsubmit=event=>{
  event.preventDefault()
  run(async()=>{
   reset()
+  if(value('engine')==='api'&&!selectedProfile)throw Error('请先在模型设置中选择或保存模型')
   if(isAI()&&(!el('agree').checked||!value('goal').trim()))throw Error('请填写接口需求，并确认允许发送摘要')
   note('读取网表和图页，请勿切换图纸…')
   inputs=await collect()
@@ -126,7 +128,8 @@ el('settings').onsubmit=event=>{
    show(0)
   }else{
    note(isAI()?'Agent 正在追踪同网引脚、选择目标。随后由本地规则复核。':'正在本机核对接口…')
-   const reply=await bridge({action:'scan',inputs:inputs.map(({net,drc})=>({net,drc})),engine:value('engine'),goal:value('goal'),consent:el('agree').checked})
+   const configured=value('engine')==='api'
+   const reply=await bridge({action:configured?'scan-profile':'scan',profileId:configured?selectedProfile:undefined,inputs:inputs.map(({net,drc})=>({net,drc})),engine:value('engine')==='env'?'api':value('engine'),goal:value('goal'),consent:el('agree').checked})
    ticket=reply.ticket
    report=reply.report
    show(reply.index)

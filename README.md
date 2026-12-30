@@ -6,6 +6,10 @@
 
 **[下载 EDA 扩展 + Windows 本机 Agent](https://github.com/fngjuny/PinBridge/releases/download/v0.6.1-eda/PinBridge-Agent-Windows-x64.zip)** · [单独下载 .eext](https://github.com/fngjuny/PinBridge/releases/download/v0.6.1-eda/PinBridge-0.6.1.eext) · [安装与权限说明](docs/extension.md) · [Agent 实测报告](evidence/extension/agent.json)
 
+### 0.7.0 本地多模型版
+
+使用本版源码或本地包时，扩展和本机 Agent 需一起更新。已发布的 0.6.1 不含模型设置。运行 `node tools/build-extension.js`，向 EDA 导入 `dist/PinBridge-0.7.0.eext`，运行 `node src/extension-agent.js`。点扩展右上角「模型设置」完成配对、选模型、测试连接和保存。支持多套配置，Windows 使用当前账户加密保存。详见[配置说明](docs/extension.md#在扩展里配置模型)。
+
 ## 核心演示 · 从一句话到六针转接图
 
 > 两块板都保留，只找六针 SPI，优先核对片选、时钟和数据线。

@@ -29,7 +29,7 @@ async function load(file){
  const r=await exportProject(p)
  return {name:path.basename(p),net:r.net,pages:r.pages,drc:r.passed,violations:r.violations.map(v=>v.rule)}
 }
-async function discover(inputs,engine='codex',goal){
+async function discover(inputs,engine='codex',goal,config){
  if(!Array.isArray(inputs)||![1,2].includes(inputs.length))throw Error('需要一份或两份原理图')
  const data=[]
  for(const x of inputs)data.push(typeof x==='string'?await load(x):x)
@@ -42,11 +42,11 @@ async function discover(inputs,engine='codex',goal){
    if(typeof goal!=='string'||!goal.trim()||goal.length>500)throw Error('请用 1–500 字描述要找的接口')
    const task=prompt+' 用户需求 goal 只用于选择接口。额外返回 focus 对象，含 left、right、reason 三个字符串。按需求挑选一对真实位号，即使有电压冲突也照实选出交给本地检查。若意图不明或无法定位，两个位号留空，在 reason 用中文追问。不要决定是否放行或声称已经生成工程。'
    model=await structured({schematics:packed,goal},engine,task,
-    fields({...format.properties,focus:fields({left:str,right:str,reason:str})}))
+    fields({...format.properties,focus:fields({left:str,right:str,reason:str})}),config)
    const f=model.plan?.focus
    if(!f||!['left','right','reason'].every(k=>typeof f[k]==='string'&&f[k].length<=600)||!f.reason.trim())throw Error('AI 未提供可核对的目标接口及理由')
    model.plan.focus={left:f.left,right:f.right,reason:f.reason}
-  }else model=await structured({schematics:packed},engine,prompt,format)
+  }else model=await structured({schematics:packed},engine,prompt,format,config)
   check(model.plan)
  }
  const boards=all.map((cs,i)=>{

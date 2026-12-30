@@ -14,7 +14,7 @@ function panel(){
   ...modules,read('web/standalone.js'),read('extension/read.js'),
   'const data='+JSON.stringify(data).replaceAll('<','\\u003c'),
   'const offline=createWorkbench(core,schematic,discovery,multi,data)',
-  read('extension/panel.js'), '})()'].join(';\n')
+  read('extension/panel.js'),read('extension/models.js'), '})()'].join(';\n')
  if(/<\/script/i.test(script))throw Error('Unexpected script terminator')
  return read('extension/panel.html').replace('/* BUNDLE */',()=>script)
 }

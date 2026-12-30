@@ -40,15 +40,11 @@ async function codex(input,prompt=instruction,format=schema){
   return {...meta,plan:JSON.parse(fs.readFileSync(reply,'utf8'))}
  } finally {fs.rmSync(wd,{recursive:true,force:true})}
 }
-async function api(input,prompt=instruction){
+async function api(input,prompt=instruction,config){
  const {PB_BASE_URL,PB_API_KEY,PB_MODEL}=process.env
- if(!PB_BASE_URL||!PB_MODEL)throw Error('请设置 PB_BASE_URL 和 PB_MODEL')
- const url=new URL(PB_BASE_URL.replace(/\/$/,'')+'/chat/completions')
- if(url.protocol!=='https:'&&!['localhost','127.0.0.1','[::1]'].includes(url.hostname))throw Error('远端模型必须使用 HTTPS')
- const r=await fetch(url,{method:'POST',redirect:'error',headers:{'Content-Type':'application/json',...(PB_API_KEY?{Authorization:'Bearer '+PB_API_KEY}:{})},body:JSON.stringify({model:PB_MODEL,messages:[{role:'system',content:prompt},{role:'user',content:JSON.stringify(input)}],response_format:{type:'json_object'}}),signal:AbortSignal.timeout(100000)})
- if(!r.ok)throw Error('模型 API 返回 HTTP '+r.status)
- const data=await r.json()
- return {provider:url.host,model:data.model||PB_MODEL,plan:JSON.parse(data.choices[0].message.content)}
+ if(!config&&(!PB_BASE_URL||!PB_MODEL))throw Error('请在模型设置中保存配置，或设置 PB_BASE_URL 和 PB_MODEL')
+ const options=config||{base:PB_BASE_URL,key:PB_API_KEY,model:PB_MODEL}
+ return require('./llm-api').complete(options,input,prompt)
 }
 function constrain(f,job,plan){
  for(const [k,v] of Object.entries(schema.properties)){
@@ -65,9 +61,9 @@ async function plan(f,job,engine){
  const r=await (engine==='api'?api:codex)(input)
  return {...r,input,action:r.plan.action,limits:constrain(f,job,r.plan)}
 }
-async function structured(input,engine,prompt,format){
+async function structured(input,engine,prompt,format,config){
  if(engine==='codex')return codex(input,prompt,format)
- if(engine==='api')return api(input,prompt)
+ if(engine==='api')return api(input,prompt,config)
  throw Error('未知模型引擎')
 }
 module.exports={plan,constrain,structured}

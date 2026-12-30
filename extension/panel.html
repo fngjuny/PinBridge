@@ -18,8 +18,45 @@ table{border-collapse:collapse;font-size:13px;width:100%;text-align:left}td,th{b
 th{background:#f2f7f8}td:nth-child(3){font-weight:bold;color:#007667}
 .row{display:flex;gap:10px;margin:12px 0}.row button{flex:1}details{margin-top:10px}#agree{vertical-align:middle}details div{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px;background:#f2f7f8}#check:empty{display:none}
 @media(max-width:750px){main{grid-template-columns:1fr}header span{display:none}}
+[hidden]{display:none!important}
+#preferences{width:auto;color:#fff;background:#193d50;border-color:#48717c;padding:6px 15px}
+#apiSettings{margin-top:9px;color:#006957}
+#currentModel{display:block;color:#036354;font-size:13px;overflow-wrap:anywhere;margin:6px 0}
+dialog{width:min(846px,96vw);max-width:96vw;max-height:95vh;color:inherit;padding:0;border:none;border-radius:14px;box-shadow:0 20px 70px #0821314a;overflow:auto}
+dialog::backdrop{background:#0b233a75}
+.titlebar,.inline{display:flex;align-items:center;gap:9px}
+.inline>*{min-width:0}
+.inline button,.titlebar button{width:auto;flex:none;padding:8px 15px}
+.titlebar{justify-content:space-between;border-bottom:1px solid #deeaed;padding:12px 22px}
+.titlebar h2{margin:0;font-size:18px}
+#closeModels{font-size:21px;line-height:1;padding:4px 9px;color:#44636d;border-color:transparent}
+#connectBox{padding:18px 24px}
+#preferencesBody{display:grid;grid-template-columns:225px minmax(0,1fr)}
+#savedSide{padding:17px 14px;background:#f3f7f8;border-right:1px solid #e1e9eb;min-width:0}
+#savedSide>strong{display:block;margin:0 6px 8px}
+#savedList{max-height:318px;overflow:auto}
+#savedList button{display:block;border:1px solid transparent;background:transparent;text-align:left;margin-bottom:4px;overflow-wrap:anywhere}
+#savedList button:hover{background:#e6eff0}
+#savedList button[aria-pressed=true]{border-color:#8ed3c8;background:#dcf5ee;color:#005b50}
+#savedList small{display:block;font-weight:normal;overflow-wrap:anywhere}
+#newModel{border-style:dashed;color:#006658;margin:6px 0 10px}
+#modelForm{padding:8px 22px 14px;min-width:0}
+#modelForm label{font-size:13px;margin:8px 0 4px}
+#modelForm input,#modelForm select{padding:8px}
+#modelForm input:read-only{background:#f2f6f7;color:#435b66}
+#modelForm .option{font-weight:normal}
+#providerList,#modelChoices{min-width:0}
+#modelForm input[type=checkbox]{vertical-align:middle}
+#modelMessage{padding:10px 20px;color:#245666;background:#edf5f6;font-size:13px;overflow-wrap:anywhere}
+#modelMessage[data-tone=ok]{background:#dcf7ed;color:#006956}
+#modelMessage[data-tone=bad]{background:#fff0e8;color:#9a321b}
+.actions{border-top:1px solid #e2ebee;margin-top:14px;padding-top:12px;justify-content:flex-end;flex-wrap:wrap}
+#removeModel{margin-right:auto;color:#a03d23}
+#modelChoices{margin-top:6px}
+#storeNote{display:block;margin-top:10px}
+@media(max-width:640px){#preferencesBody{grid-template-columns:1fr}#savedList{max-height:135px}.inline{flex-wrap:wrap}.inline input{flex:1 0 130px}#modelForm{padding:9px 13px}.actions{gap:5px}.actions button{padding:7px 10px}}
 </style></head><body>
-<header><strong>PinBridge 对针</strong> 原理图助手 <span>AI AGENT　 /　只读原图 · 独立生成</span></header>
+<header><strong>PinBridge 对针</strong> 原理图助手 <span>AI AGENT　 /　只读原图 · 独立生成</span><button id="preferences">模型设置</button></header>
 <main>
 <aside>
 <h2>01　选择输入</h2>
@@ -28,10 +65,11 @@ th{background:#f2f7f8}td:nth-child(3){font-weight:bold;color:#007667}
 <select id="source"><option value="active">当前原理图 · 图内匹配</option><option value="cross">当前图 + 另一板网表</option><option value="files">导入 1 或 2 份网表</option><option value="sample">内置示例 · 8 / 6 / 2 针</option></select>
 <div id="upload" hidden><label for="files">JLCEDA 格式 .enet</label><input type="file" id="files" multiple accept=".enet"></div>
 <label for="engine">判断方式</label>
-<select id="engine"><option value="offline">本地规则 · 无需配对</option><option value="codex">AI Agent · Codex</option><option value="api">AI Agent · 兼容 API</option><option value="rules">本机 Agent · 仅规则与 DRC</option></select>
+<select id="engine"><option value="offline">本地规则 · 无需配对</option><option value="codex">AI Agent · Codex</option><option value="api">AI Agent · 自选模型</option><option value="env">兼容 API · 环境变量</option><option value="rules">本机 Agent · 仅规则与 DRC</option></select>
 <div id="bridge" hidden>
 <label for="code">本机配对码</label><input type="password" autocomplete="off" id="code" placeholder="粘贴启动窗口中的配对码">
 <small>运行 Start-Agent.cmd，允许本扩展外部交互。网表仅传给 127.0.0.1 上的配对服务。</small>
+<div id="apiControls" hidden><button type="button" id="apiSettings">选择或配置模型</button><strong id="currentModel">请先选择模型</strong></div>
 <div id="ai" hidden><label for="goal">要找哪个接口？</label><textarea rows="2" id="goal" maxlength="500" placeholder="如：只查六针 SPI，核对片选和时钟"></textarea>
 <label><input type="checkbox" id="agree"> 同意向所选模型发送需求、器件及引脚网络摘要</label></div></div>
 <button type="submit" id="scan" class="primary">读取并分析</button></form>
@@ -52,4 +90,40 @@ th{background:#f2f7f8}td:nth-child(3){font-weight:bold;color:#007667}
 <small>转接图使用通用 2.54 mm 单排针。须另核机械、电气与通信条件，请勿直接据此上电。</small>
 <details><summary>查看接口清单、同网引脚及判断过程</summary><div id="trace"></div></details>
 </div></section></main>
+<dialog id="modelsDialog" aria-labelledby="modelTitle">
+<div class="titlebar"><h2 id="modelTitle">模型设置</h2><button id="closeModels" aria-label="关闭模型设置">×</button></div>
+<div id="connectBox">
+<label for="pairInput">本机 Agent 配对码</label>
+<div class="inline"><input id="pairInput" type="password" autocomplete="off" placeholder="粘贴启动窗口中的配对码"><button class="primary" id="pairNow">连接并读取配置</button></div>
+<p>先启动新版 Start-Agent.cmd，并在扩展管理器中允许 PinBridge 外部交互。配对码每次启动更换。</p>
+<small>这里配置兼容 OpenAI Chat Completions 的服务。Codex CLI 使用自己的登录状态，离线规则不需要密钥。</small>
+</div>
+<div id="preferencesBody" hidden>
+<div id="savedSide">
+<strong>我的模型</strong><div id="savedList"></div>
+<button id="newModel">＋ 添加模型</button>
+<small id="storeNote"></small>
+</div>
+<div id="modelForm">
+<label for="providerList">模型服务</label>
+<select id="providerList"></select>
+<label for="baseUrl">API 基础地址</label>
+<input id="baseUrl" type="url" autocomplete="off" spellcheck="false" placeholder="https://example.com/v1">
+<label for="secretKey">API 密钥</label>
+<input type="password" id="secretKey" maxlength="4096" autocomplete="new-password" spellcheck="false" placeholder="输入所选服务的 API Key">
+<label class="option" id="reuseRow" hidden><input id="reuseKey" type="checkbox"> 使用已有密钥，取消勾选可清除或更换</label>
+<label for="modelId">模型 ID</label>
+<div class="inline"><input id="modelId" maxlength="220" autocomplete="off" spellcheck="false" placeholder="输入模型 ID，或从列表选择"><button id="loadModels">获取模型列表</button></div>
+<select id="modelChoices" aria-label="选择可用模型" hidden></select>
+<label class="option"><input id="jsonMode" type="checkbox" checked> 请求 JSON 模式（服务不支持时取消，模型仍需输出 JSON）</label>
+<small>获取列表和测试只访问上方服务。测试发送固定短消息，可能产生少量费用，不读取图纸。</small>
+<div class="inline actions">
+<button id="removeModel" hidden>删除配置</button>
+<button id="testModel">测试连接</button>
+<button class="primary" id="saveModel">保存并使用</button>
+</div>
+</div>
+</div>
+<div id="modelMessage" role="status" aria-live="polite">配对后即可管理本机模型。</div>
+</dialog>
 <script>/* BUNDLE */</script></body></html>

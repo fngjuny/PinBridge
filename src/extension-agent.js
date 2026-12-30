@@ -6,6 +6,7 @@ const path=require('node:path')
 const {discover}=require('./scan')
 const {planFor}=require('./multipin')
 const {generate}=require('./generate')
+const {profiles}=require('./model-profiles')
 const {projectZip}=require('./archive')
 
 function selectPair(report){
@@ -16,11 +17,12 @@ function selectPair(report){
   report.boards.length===1&&p.left===focus.right&&p.right===focus.left)
 }
 
-function companion({scan=discover,build=generate}={}){
+function companion({scan=discover,build=generate,settings=profiles()}={}){
  const secret=crypto.randomBytes(16).toString('hex')
  let busy=false,last
  async function action(data){
-  if(data?.action==='scan'){
+  if(typeof data?.action==='string'&&data.action.startsWith('profile-'))return settings.handle(data)
+  if(data?.action==='scan'||data?.action==='scan-profile'){
    last=undefined
    const {engine,inputs,goal,consent}=data
    if(!['rules','codex','api'].includes(engine))throw Error('不支持的引擎')
@@ -29,7 +31,10 @@ function companion({scan=discover,build=generate}={}){
     (x.drc!==undefined&&typeof x.drc!=='boolean')))throw Error('只能提交一至两份 JLCEDA 网表')
    if(engine!=='rules'&&(consent!==true||typeof goal!=='string'||!goal.trim()||goal.length>500))throw Error('请填写目标并确认发送摘要')
    const snapshots=inputs.map((x,i)=>({name:'AB'[i],net:x.net,drc:x.drc}))
-   const report=await scan(snapshots,engine,engine==='rules'?undefined:goal)
+   const saved=data.action==='scan-profile'
+   if(saved&&engine!=='api')throw Error('保存的配置仅用于 API 模式')
+   const config=saved?settings.resolve(data.profileId):undefined
+   const report=await scan(snapshots,engine,engine==='rules'?undefined:goal,config)
    const ticket=crypto.randomUUID()
    last={ticket,report,until:Date.now()+15*60*1000}
    return {report,index:selectPair(report),ticket}
@@ -75,7 +80,7 @@ module.exports={companion,selectPair}
 if(require.main===module){
  const {server,secret}=companion()
  server.listen(0,'127.0.0.1',()=>{
-  console.log('PinBridge 对针  /  EDA 本机 Agent')
+  console.log('PinBridge 对针  /  EDA 本机 Agent 0.7.0 · 多模型配置')
   console.log('将下方配对码粘贴到 EDA 扩展中，仅本次启动有效。请勿分享。')
   console.log('\n'+server.address().port+'-'+secret+'\n')
   console.log('只监听本机。AI 分析会将需求和器件引脚摘要发送给所选模型。按 Ctrl+C 退出。')
