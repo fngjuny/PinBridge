@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PinBridge 对针｜从接线检查到多针转接原理图</title>
+<title>PinBridge 对针｜EDA 扩展与 AI Agent</title>
 <meta name="description" content="#嘉立创EDA AI生态热身赛 看 PinBridge 如何核对两块板的接口，定位 SDA 断线，生成多针转接图。">
 <style>
 * {box-sizing:border-box}
@@ -39,29 +39,33 @@ code {padding:3px 7px;background:#e3eced;overflow-wrap:anywhere}
 <body>
 <header><nav><strong><span>PinBridge</span>　对针</strong><a href="https://fngjuny.github.io/PinBridge/#scan">在线体验</a><a href="https://github.com/fngjuny/PinBridge">GitHub 源码</a></nav></header>
 <main>
-<h1>两块板已经打样，直通线能直接插吗？</h1>
+<h1>PinBridge 对针 · 让 AI 在 EDA 里找出六针 SPI</h1>
 <p class="tag">#嘉立创EDA AI生态热身赛</p>
 <div class="grid">
 <div>
 <video controls playsinline preload="metadata" src="demo.mp4" poster="poster.jpg" aria-label="PinBridge 对针项目演示，中文字幕，无配音"></video>
 <div id="notice" role="status"></div>
-<div class="links"><span>02:16 · 中文字幕 · 无配音</span><a href="demo.mp4" download="PinBridge-Demo.mp4">下载 MP4</a><a href="https://raw.githubusercontent.com/fngjuny/PinBridge/main/docs/demo.mp4">备用视频</a></div>
+<div class="links"><span>03:01 · 中文字幕 · 无配音</span><a href="demo.mp4" download="PinBridge-Demo.mp4">下载 MP4</a><a href="https://raw.githubusercontent.com/fngjuny/PinBridge/main/docs/demo.mp4">备用视频</a></div>
 </div>
 <aside>
 <h2>跳转到演示片段</h2>
-<button data-t="0"><time>00:00</time>场景与四针直连</button>
-<button data-t="14"><time>00:14</time>换线后再核对 SDA 和 SCL</button>
-<button data-t="41.4"><time>00:41</time>固定线缆，转接与断线复查</button>
-<button data-t="65.4"><time>01:05</time>供电冲突与缺参追问</button>
-<button data-t="85.6"><time>01:26</time>整图匹配，生成 8 针和 6 针图</button>
-<button data-t="110.2"><time>01:50</time>拦截电压标注冲突</button>
-<button data-t="115.7"><time>01:56</time>离线复现与验收结果</button>
-<button data-t="124.7"><time>02:05</time>完成情况与使用限制</button>
-<p>四针 B、C 案例使用 Codex，C 调用嘉立创 EDA 回读网表。多针片段使用浏览器离线规则。视频由实际操作截屏剪辑，已缩短等待时间。</p>
+<button data-t="0"><time>00:00</time>EDA 扩展，按中文目标寻找 SPI</button>
+<button data-t="12"><time>00:12</time>AI 选出 P2 → J9，核查换序</button>
+<button data-t="23"><time>00:23</time>EDA 回读 6/6，拦截电压冲突</button>
+<button data-t="39"><time>00:39</time>安装与配对方法</button>
+<button data-t="45"><time>00:45</time>直通线与四针直连</button>
+<button data-t="59"><time>00:59</time>重新压线后复核 SDA 和 SCL</button>
+<button data-t="86.4"><time>01:26</time>固定线缆，转接与断线定位</button>
+<button data-t="110.4"><time>01:50</time>供电冲突与缺参追问</button>
+<button data-t="130.6"><time>02:11</time>离线生成 8 针和 6 针转接图</button>
+<button data-t="160.7"><time>02:41</time>复现命令与离线验收</button>
+<button data-t="169.7"><time>02:50</time>完成情况与限制</button>
+<p>开头的扩展面板在浏览器测试环境中录制，使用公开示例、真实 Codex 和嘉立创 EDA 回读。编辑器内的安装、接口调用和面板打开另行验证。 已缩短操作等待。</p>
 </aside>
 </div>
 <section>
 <h2>自己跑一遍</h2>
+<p><a href="https://github.com/fngjuny/PinBridge/releases/download/v0.6.1-eda/PinBridge-Agent-Windows-x64.zip">下载含扩展的 Windows 完整包</a>，按<a href="https://github.com/fngjuny/PinBridge/blob/main/docs/extension.md">安装指南</a>导入 .eext。启用本机 Agent 后，在示例中输入「只找六针 SPI」，预期选出 P2 → J9。</p>
 <p>安装 Node.js 22.2 或更高版本，解压<a href="https://github.com/fngjuny/PinBridge/archive/refs/heads/main.zip">源码 ZIP</a>，在含 package.json 的目录执行 <code>node tools/review.js</code>，预期显示 <strong>8/8 通过</strong>。离线检查使用示例快照和已导出的网表。重新运行 AI 和原理图 DRC 需要自行配置模型与嘉立创 EDA 专业版。</p>
 <p>工具可生成独立的转接原理图。请另行核实电气和机械兼容性，本项目未做实板通信测试。</p>
 <div class="links"><a href="https://github.com/fngjuny/PinBridge/blob/main/docs/验收.md">目标验收表</a><a href="https://github.com/fngjuny/PinBridge#可运行案例与预期结果">分案例命令和预期</a><a href="https://github.com/fngjuny/PinBridge/tree/main/evidence">实测记录</a></div>
