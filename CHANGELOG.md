@@ -2,6 +2,9 @@
 
 ## 未发布
 
+- 增加仅选同针数候选的 API 模式，附两款本地模型的成功和失败记录。
+- 修复复数 Connectors 封装库名漏识别，加入 OLIMEX 网表回归、插接线序检查和 UART、SPI、SWD 模板测试。
+
 - 主分支将 npm 包、扩展和桌面构建元数据对齐到 0.7.0。已发布标签和二进制保持原样。
 - 新增 Windows 与 Linux 回归检查、LCOV 报告和 Windows DPAPI 实测。演示视频另存于 Release 及 Pages。
 

@@ -18,3 +18,11 @@
 - 主动选择 AI 时，程序会把接线需求、器件和引脚网络摘要发送至用户选择的 Codex CLI 或兼容 API 服务。具体保留和处理规则由所选服务及账户配置决定。使用前请确认有权提供这些数据。[OpenAI 隐私政策](https://openai.com/policies/privacy-policy/)
 - 主动读取 .eprj3 或执行 DRC 时，程序通过本机嘉立创 EDA CLI 在离线会话中检查工程副本。客户端和 WebView2 的独立联网行为由各自设置和服务政策管理。[嘉立创 EDA](https://lceda.cn/) · [Microsoft 隐私声明](https://privacy.microsoft.com/privacystatement)
 - 公开仓库中的示例演示和存档验证记录随程序提供。自动构建仅从 Git 检出内容和已锁定的官方依赖生成文件，不读取开发者的本地测试证书、个人工程或运行目录。
+
+## 正式签名前的核对
+
+1. 对照 [SignPath Foundation 条款](https://signpath.org/terms)确认团队职责、多因素认证、开源依赖和可复核的构建来源。当前回归工作流只生成测试报告，不产出可签名 EXE。正式接入仍需独立的受控构建和人工批准。
+2. 如改用 Microsoft Artifact Signing，请先按[公开信任的资格说明](https://learn.microsoft.com/en-us/azure/artifact-signing/quickstart)确认申请主体和所在地。当前没有已验证的签名账户，未订购服务。
+3. 正式签署后核实发布者、时间戳和文件版本。对最终分发的文件重新生成 SHA-256，保留审批与构建记录。签名不保证 SmartScreen 一定放行。
+
+漏洞请通过[私密通道](https://github.com/fngjuny/PinBridge/security/advisories/new)报告。

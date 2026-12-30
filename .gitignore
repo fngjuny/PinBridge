@@ -7,3 +7,4 @@ private/
 .DS_Store
 dist/
 /coverage.info
+/docs/*.mp4

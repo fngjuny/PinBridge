@@ -1,0 +1,28 @@
+# PinBridge · Connector checks for JLCEDA Pro
+
+[中文](README.md) · [Demo with Chinese captions](https://fngjuny.github.io/PinBridge/demo/?v=agent) · [Release history](CHANGELOG.md)
+
+PinBridge compares connectors across two boards. An optional model selects candidates from a natural-language request. Local rules cross-check pin roles, power labels and ambiguous connections. After review, PinBridge can generate a separate adapter schematic and verify its netlist using the editor.
+
+## Try the six-pin example
+
+1. Download the [0.7.0 extension and Windows Agent](https://github.com/fngjuny/PinBridge/releases/download/v0.7.0-eda/PinBridge-Agent-Windows-x64.zip). Extract it, import the .eext file into JLCEDA Pro, and open PinBridge from a schematic. The separate [desktop EXE](https://github.com/fngjuny/PinBridge/releases/tag/v0.5.0) is still at 0.5.0 and unsigned.
+2. Select the built-in sample and run local rules. AI is optional. To enable it, allow external interactions, run Start-Agent.cmd and pair the extension. Choose a signed-in Codex CLI or configure an OpenAI-compatible endpoint. Review [what leaves the machine](SECURITY.md) before enabling AI.
+3. Ask for the six-pin SPI pair. Confirm that P2 pins 1 to 6 map to J9 pins 2, 1, 4, 3, 6, 5. CN3 and P10 have conflicting supply labels and must be blocked.
+
+## Reproduce offline
+
+Use Node.js 22.2 or newer from the repository root. No third-party npm dependencies are required.
+
+```sh
+node --test
+node tools/review.js
+node src/cli.js --case B --engine rules
+node src/cli.js --case C --engine rules --negative
+```
+
+Expect eight offline acceptance checks to pass, a rewire recommendation for B and an SDA break detected at J2.4 in the fault copy for C. The DPAPI test runs on Windows when PB_TEST_DPAPI is set to 1.
+
+The template requires 2–40 pins per side, equal counts and a unique mapping. The four-wire planner targets I²C. Hardware testing is pending. A passing schematic check does not establish safe power, mechanical compatibility or communication.
+
+[Model results](docs/models.md) · [API](docs/api.md) · [Contributing](CONTRIBUTING.md) · [Private reporting](https://github.com/fngjuny/PinBridge/security/advisories/new) · [MIT](LICENSE)

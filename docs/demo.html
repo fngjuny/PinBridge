@@ -52,7 +52,7 @@ aside {max-height:clamp(520px,54vw,670px);overflow:auto;scrollbar-width:thin}
 <div>
 <video controls playsinline preload="metadata" src="demo.mp4" poster="poster.jpg" aria-label="PinBridge 对针项目演示，中文字幕，无配音"></video>
 <div id="notice" role="status"></div>
-<div class="links"><span id="duration">04:02 · 中文字幕 · 无配音</span><a id="download" href="demo.mp4" download="PinBridge-Demo.mp4">下载 MP4</a><a id="backup" href="https://raw.githubusercontent.com/fngjuny/PinBridge/main/docs/demo.mp4">备用视频</a></div>
+<div class="links"><span id="duration">04:02 · 中文字幕 · 无配音</span><a id="download" href="demo.mp4" download="PinBridge-Demo.mp4">下载 MP4</a><a id="backup" href="https://github.com/fngjuny/PinBridge/releases/download/v0.7.0-eda/demo.mp4">备用视频</a></div>
 <p>扩展面板录制于浏览器测试环境，等待时间已缩短。配置环节使用本机模拟服务和虚拟密钥。引脚分析实际调用 Codex，转接图由嘉立创 EDA 专业版回读并执行 DRC。</p>
 </div>
 <aside>
@@ -93,7 +93,7 @@ if(new URLSearchParams(location.search).get('v')==='agent'){
  const link=document.getElementById('download')
  link.href=shortFile
  link.download='PinBridge-Agent-0.7.0.mp4'
- document.getElementById('backup').href='https://raw.githubusercontent.com/fngjuny/PinBridge/main/docs/'+shortFile
+ document.getElementById('backup').href='https://github.com/fngjuny/PinBridge/releases/download/v0.7.0-eda/'+shortFile
  document.getElementById('full').removeAttribute('aria-current')
  document.getElementById('short').setAttribute('aria-current','page')
  for(const b of document.querySelectorAll('button[data-t]'))if(Number(b.dataset.t)>=106)b.remove()
