@@ -1,0 +1,56 @@
+{
+  "pages": 1,
+  "drc": true,
+  "components": 6,
+  "connectors": [
+    {
+      "ref": "J1",
+      "pins": 8
+    },
+    {
+      "ref": "P2",
+      "pins": 6
+    },
+    {
+      "ref": "CN3",
+      "pins": 2
+    }
+  ],
+  "pairs": [
+    {
+      "left": "J1",
+      "right": "P2",
+      "matched": 2,
+      "status": "REVIEW",
+      "issues": [
+        "缺少可区分接口的信号",
+        "针数不同",
+        "存在未匹配或未核实的引脚"
+      ]
+    },
+    {
+      "left": "J1",
+      "right": "CN3",
+      "matched": 1,
+      "status": "BLOCK",
+      "issues": [
+        "J1.2 3.3 V 与 CN3.2 5 V 标注不同",
+        "缺少可区分接口的信号",
+        "针数不同",
+        "存在未匹配或未核实的引脚"
+      ]
+    },
+    {
+      "left": "P2",
+      "right": "CN3",
+      "matched": 1,
+      "status": "BLOCK",
+      "issues": [
+        "P2.2 3.3 V 与 CN3.2 5 V 标注不同",
+        "缺少可区分接口的信号",
+        "针数不同",
+        "存在未匹配或未核实的引脚"
+      ]
+    }
+  ]
+}

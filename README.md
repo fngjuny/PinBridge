@@ -1,8 +1,22 @@
-# PinBridge 对针 · 整图连接器匹配与多针转接原理图 Agent
+# PinBridge 对针 · 嘉立创 EDA 扩展与跨板接线 AI Agent
 
 #嘉立创EDA AI生态热身赛
 
-**[▶ 观看演示视频 · 2 分 16 秒](https://fngjuny.github.io/PinBridge/demo/)** · [视频简介与章节](docs/视频简介.md) · [目标验收表](docs/验收.md) · [从源码试跑](#从源码试跑) · [分案例命令和预期](#可运行案例与预期结果) · [开发记录](https://github.com/fngjuny/PinBridge/commits/main/)
+**[▶ 观看演示视频 · 约 3 分钟](https://fngjuny.github.io/PinBridge/demo/)** · [视频简介与章节](docs/视频简介.md) · [目标验收表](docs/验收.md) · [从源码试跑](#从源码试跑) · [分案例命令和预期](#可运行案例与预期结果) · [开发记录](https://github.com/fngjuny/PinBridge/commits/main/)
+
+**[下载 EDA 扩展 + Windows 本机 Agent](https://github.com/fngjuny/PinBridge/releases/download/v0.6.1-eda/PinBridge-Agent-Windows-x64.zip)** · [单独下载 .eext](https://github.com/fngjuny/PinBridge/releases/download/v0.6.1-eda/PinBridge-0.6.1.eext) · [安装与权限说明](docs/extension.md) · [Agent 实测报告](evidence/extension/agent.json)
+
+## 核心演示 · 从一句话到六针转接图
+
+> 两块板都保留，只找六针 SPI，优先核对片选、时钟和数据线。
+
+在嘉立创 EDA 原理图菜单打开「PinBridge 对针」。从当前主板和第二块板网表找到 6 个接口、9 组候选。Codex 依据同网器件脚选出 **P2 → J9**，本地程序核对左右针号。片选和时钟要换序，**电源和地也对调了**。确认后生成独立工程，实测 EDA 网表回读 **6/6** 且原理图 DRC 通过。切换到有 5 V 与 3.3 V 冲突的 CN3 → P10 时禁止生成。
+
+- 直接在 EDA 中使用，导入扩展后可选「内置示例」离线试用。AI 和实时回读需运行包内 `Start-Agent.cmd` 并配对，模型使用自己的账号。
+- 其他 Agent 可调用 `external.pinbridge.inspect()` 读取当前图的连接器与冲突，或用 `external.pinbridge.open()` 打开面板。查看 [EDA 会话返回值](evidence/extension/inspect.json) 和 [六针转接原理图](evidence/extension/preview.png)。
+- 开头的扩展面板在浏览器测试环境中录制，使用公开示例、真实 Codex 和嘉立创 EDA 回读。编辑器内的安装、接口调用和面板打开另行验证。 支持 2–40 针等针数唯一映射。不能依据通过 DRC 直接判定可以上电。
+
+## 其他使用入口
 
 两块板都已打样，手上的线能直接用吗？PinBridge 沿网表核对针脚，结合用户能否改线的要求，给出直连、换线或转接原理图。供电冲突时拦截，缺少关键参数时先追问。
 
