@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PinBridge 对针｜从接线检查到多针转接原理图</title>
+<meta name="description" content="#嘉立创EDA AI生态热身赛 看 PinBridge 如何核对两块板的接口，定位 SDA 断线，生成多针转接图。">
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#f4f8f8;color:#102b3b;font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif}
+main,nav {width:min(1180px,92%);margin:auto}
+header {background:#0c2131;color:#fff}
+nav,.links {display:flex;align-items:center;flex-wrap:wrap;gap:10px 22px}
+nav {padding:15px 0}
+nav strong {margin-right:auto;font-size:19px}
+nav strong span {color:#64e7cd}
+a {color:#006959;text-decoration-thickness:1px;text-underline-offset:4px}
+nav a {color:#e8ffff;font-size:15px;text-decoration:none}
+a:hover {text-decoration:underline}
+h1 {font-size:clamp(22px,3vw,34px);margin:24px 0 4px;line-height:1.4}
+p {margin:6px 0 16px}
+.tag {color:#01695b;font-weight:600}
+.grid {display:grid;grid-template-columns:minmax(0,2.2fr) minmax(310px,1fr);gap:22px;align-items:start}
+video {aspect-ratio:4/3;display:block;width:100%;background:#0c2131;border-radius:10px}
+aside {background:white;border:1px solid #dae6e6;border-radius:10px;padding:18px}
+h2 {margin:0 0 10px;font-size:19px}
+button {font:inherit;text-align:left;display:block;width:100%;border:0;background:white;padding:10px;border-radius:6px;cursor:pointer;color:inherit}
+button[aria-current],button:hover {background:#e1f7f0}
+time {display:inline-block;color:#006452;font:600 15px monospace;margin-right:15px}
+aside p,.links {font-size:14px;color:#47606d}
+.links {margin-top:10px}
+aside p {margin:12px 6px 0}
+section {padding:24px 0 40px}
+code {padding:3px 7px;background:#e3eced;overflow-wrap:anywhere}
+#notice {color:#952d0b}
+@media(max-width:900px){.grid{grid-template-columns:1fr}nav{gap:8px 12px}nav strong{font-size:16px}nav a{font-size:14px}aside{padding:12px}button{font-size:15px}}
+</style>
+</head>
+<body>
+<header><nav><strong><span>PinBridge</span>　对针</strong><a href="https://fngjuny.github.io/PinBridge/#scan">在线体验</a><a href="https://github.com/fngjuny/PinBridge">GitHub 源码</a></nav></header>
+<main>
+<h1>两块板已经打样，直通线能直接插吗？</h1>
+<p class="tag">#嘉立创EDA AI生态热身赛</p>
+<div class="grid">
+<div>
+<video controls playsinline preload="metadata" src="demo.mp4" poster="poster.jpg" aria-label="PinBridge 对针项目演示，中文字幕，无配音"></video>
+<div id="notice" role="status"></div>
+<div class="links"><span>02:16 · 中文字幕 · 无配音</span><a href="demo.mp4" download="PinBridge-Demo.mp4">下载 MP4</a><a href="https://raw.githubusercontent.com/fngjuny/PinBridge/main/docs/demo.mp4">备用视频</a></div>
+</div>
+<aside>
+<h2>跳转到演示片段</h2>
+<button data-t="0"><time>00:00</time>场景与四针直连</button>
+<button data-t="14"><time>00:14</time>换线后再核对 SDA 和 SCL</button>
+<button data-t="41.4"><time>00:41</time>固定线缆，转接与断线复查</button>
+<button data-t="65.4"><time>01:05</time>供电冲突与缺参追问</button>
+<button data-t="85.6"><time>01:26</time>整图匹配，生成 8 针和 6 针图</button>
+<button data-t="110.2"><time>01:50</time>拦截电压标注冲突</button>
+<button data-t="115.7"><time>01:56</time>离线复现与验收结果</button>
+<button data-t="124.7"><time>02:05</time>完成情况与使用限制</button>
+<p>四针 B、C 案例使用 Codex，C 调用嘉立创 EDA 回读网表。多针片段使用浏览器离线规则。视频由实际操作截屏剪辑，已缩短等待时间。</p>
+</aside>
+</div>
+<section>
+<h2>自己跑一遍</h2>
+<p>安装 Node.js 22.2 或更高版本，解压<a href="https://github.com/fngjuny/PinBridge/archive/refs/heads/main.zip">源码 ZIP</a>，在含 package.json 的目录执行 <code>node tools/review.js</code>，预期显示 <strong>8/8 通过</strong>。离线检查使用示例快照和已导出的网表。重新运行 AI 和原理图 DRC 需要自行配置模型与嘉立创 EDA 专业版。</p>
+<p>工具可生成独立的转接原理图。请另行核实电气和机械兼容性，本项目未做实板通信测试。</p>
+<div class="links"><a href="https://github.com/fngjuny/PinBridge/blob/main/docs/验收.md">目标验收表</a><a href="https://github.com/fngjuny/PinBridge#可运行案例与预期结果">分案例命令和预期</a><a href="https://github.com/fngjuny/PinBridge/tree/main/evidence">实测记录</a></div>
+</section>
+</main>
+<script>
+const video=document.querySelector('video')
+const chapters=Array.from(document.querySelectorAll('button[data-t]'))
+const notice=document.getElementById('notice')
+function update(){
+ const active=chapters.filter(b=>Number(b.dataset.t)<=video.currentTime).pop()
+ for(const b of chapters) {
+   if (b===active) b.setAttribute('aria-current','true')
+   else b.removeAttribute('aria-current')
+ }
+}
+for(const button of chapters) button.onclick=()=>{
+ video.currentTime=Number(button.dataset.t)
+ video.play().catch(()=>{if(video.paused) notice.textContent='请点击播放器继续，或使用下方备用视频。'})
+ if(innerWidth<=900) video.scrollIntoView({block:'center'})
+}
+video.ontimeupdate=update
+video.onplaying=()=>notice.textContent=''
+video.onerror=()=>notice.textContent='当前视频无法载入，请使用下方备用视频或下载 MP4。'
+if(video.error) video.onerror()
+update()
+</script>
+</body>
+</html>
