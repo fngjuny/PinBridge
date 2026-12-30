@@ -145,3 +145,5 @@ function zipStore(entries){
  const end=new Uint8Array([...u32(0x06054b50),...u32(0),...u16(count),...u16(count),...u32(len),...u32(off),...u16(0)])
  return new Blob([...parts,...index,end],{type:'application/zip'})
 }
+
+if(typeof module!=='undefined')module.exports={zipStore}

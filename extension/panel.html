@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PinBridge 对针</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.55 "Microsoft YaHei",sans-serif;color:#142f3b;background:#f2f6f7}
+header{background:#102638;color:white;display:flex;align-items:center;gap:15px;padding:14px 23px}header strong{font-size:18px}
+header span{font-size:12px;color:#82e5d0;margin-left:auto}main{display:grid;grid-template-columns:275px minmax(0,1fr);gap:16px;padding:16px}
+aside,section{background:white;border-radius:10px;border:1px solid #dae5e8;padding:17px;min-width:0;align-self:start}
+h2{margin:0 0 12px;font-size:16px}label{font-weight:bold;margin:11px 0 6px;display:block}
+input:not([type=checkbox]),select,textarea,button{color:inherit;width:100%;border:1px solid #cbdade;padding:9px;border-radius:6px;background:white;font:inherit}
+button{cursor:pointer;font-weight:bold}button:hover{border-color:#008478}button:disabled{opacity:.5;cursor:wait}
+button.primary{background:#007b6b;border-color:#007b6b;color:white}#scan{margin:16px 0 10px}
+small,summary,#meta{font-size:12px;color:#506875;overflow-wrap:anywhere}summary{cursor:pointer}
+#status,#reason,#check{padding:10px 12px;border-radius:7px;background:#e6f7f1;color:#006553;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#status[data-bad],#reason[data-bad]{background:#fff0e9;color:#992e16}
+#empty{min-height:320px;padding:40px 18px;line-height:2}#empty b{font-size:21px}p{margin:10px 0}
+table{border-collapse:collapse;font-size:13px;width:100%;text-align:left}td,th{border-bottom:1px solid #e4ecee;padding:7px;overflow-wrap:anywhere;max-width:160px}
+th{background:#f2f7f8}td:nth-child(3){font-weight:bold;color:#007667}
+.row{display:flex;gap:10px;margin:12px 0}.row button{flex:1}details{margin-top:10px}#agree{vertical-align:middle}details div{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px;background:#f2f7f8}#check:empty{display:none}
+@media(max-width:750px){main{grid-template-columns:1fr}header span{display:none}}
+</style></head><body>
+<header><strong>PinBridge 对针</strong> 原理图助手 <span>AI AGENT　 /　只读原图 · 独立生成</span></header>
+<main>
+<aside>
+<h2>01　选择输入</h2>
+<form id="settings">
+<label for="source">原理图来源</label>
+<select id="source"><option value="active">当前原理图 · 图内匹配</option><option value="cross">当前图 + 另一板网表</option><option value="files">导入 1 或 2 份网表</option><option value="sample">内置示例 · 8 / 6 / 2 针</option></select>
+<div id="upload" hidden><label for="files">JLCEDA 格式 .enet</label><input type="file" id="files" multiple accept=".enet"></div>
+<label for="engine">判断方式</label>
+<select id="engine"><option value="offline">本地规则 · 无需配对</option><option value="codex">AI Agent · Codex</option><option value="api">AI Agent · 兼容 API</option><option value="rules">本机 Agent · 仅规则与 DRC</option></select>
+<div id="bridge" hidden>
+<label for="code">本机配对码</label><input type="password" autocomplete="off" id="code" placeholder="粘贴启动窗口中的配对码">
+<small>运行 Start-Agent.cmd，允许本扩展外部交互。网表仅传给 127.0.0.1 上的配对服务。</small>
+<div id="ai" hidden><label for="goal">要找哪个接口？</label><textarea rows="2" id="goal" maxlength="500" placeholder="如：只查六针 SPI，核对片选和时钟"></textarea>
+<label><input type="checkbox" id="agree"> 同意向所选模型发送需求、器件及引脚网络摘要</label></div></div>
+<button type="submit" id="scan" class="primary">读取并分析</button></form>
+<small>读取将打开当前原理图的图页并执行 DRC。请等分析结束再切换图纸。导入网表与示例不执行源图 DRC。</small>
+</aside>
+<section>
+<h2>02　候选接口与引脚证据</h2>
+<div id="status" role="status">等待读取原理图</div>
+<div id="empty"><b>先确定接哪两端，再核对每根线。</b><p>检查已打开的原理图，或为另一块板导入 .enet。<br>想先试用，可选择「内置示例」查看换序、收发交叉和电压冲突。</p><small>适用于 2–40 针等针数、唯一映射的无源转接。请另行确认机械配合、电源方向及信号电平。</small></div>
+<div id="result" hidden>
+<div id="meta"></div>
+<div id="choice"><label for="pairs">接口组合</label><select id="pairs"></select>
+<div id="reason"></div>
+<table><thead><tr><th>左脚</th><th>网络</th><th>功能</th><th>右脚</th><th>网络</th><th>判据</th></tr></thead><tbody id="pins"></tbody></table>
+<div id="check"></div>
+</div>
+<div class="row"><button id="build" class="primary" hidden>生成转接图</button><button id="save" hidden>保存工程 ZIP</button><button id="report">保存分析报告</button></div>
+<small>转接图使用通用 2.54 mm 单排针。须另核机械、电气与通信条件，请勿直接据此上电。</small>
+<details><summary>查看接口清单、同网引脚及判断过程</summary><div id="trace"></div></details>
+</div></section></main>
+<script>/* BUNDLE */</script></body></html>

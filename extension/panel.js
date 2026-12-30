@@ -1,0 +1,162 @@
+const el=id=>document.getElementById(id)
+const value=id=>el(id).value
+const isCurrent=()=>['active','cross'].includes(value('source'))
+const isAI=()=>['codex','api'].includes(value('engine'))
+const host=()=>{
+ if(typeof eda==='undefined')throw Error('请在嘉立创 EDA 扩展内打开此面板')
+ return eda
+}
+let report,ticket,inputs,artifact,busy=false
+function note(text,bad=false){
+ el('status').textContent=text
+ el('status').toggleAttribute('data-bad',bad)
+}
+function reset(){
+ report=ticket=artifact=inputs=undefined
+ el('result').hidden=true
+ el('empty').hidden=false
+ el('upload').hidden=!['files','cross'].includes(value('source'))
+ el('bridge').hidden=value('engine')==='offline'
+ el('ai').hidden=!isAI()
+ el('scan').textContent=isAI()?'发送摘要并分析':'读取并分析'
+ note('等待分析 · '+el('source').selectedOptions[0].text)
+}
+el('settings').addEventListener('input',event=>{
+ if(event.target!==el('agree'))el('agree').checked=false
+ reset()
+})
+async function run(action){
+ if(busy)return
+ busy=true
+ const controls=document.querySelectorAll('button,select,input,textarea')
+ controls.forEach(c=>c.disabled=true)
+ try{await action()}catch(e){if(!artifact)el('check').textContent='';note(e.message||String(e),true)}
+ finally{controls.forEach(c=>c.disabled=false);busy=false}
+}
+async function bridge(payload){
+ const match=/^(\d{1,5})-([0-9a-f]{32})$/.exec(value('code').trim())
+ if(!match||Number(match[1])>65535)throw Error('请从本机 Agent 启动窗口复制完整配对码')
+ let response
+ try{
+  response=await host().sys_ClientUrl.request('http://127.0.0.1:'+match[1]+'/v1/agent','POST',JSON.stringify(payload),
+   {headers:{'Content-Type':'application/json',Authorization:'Bearer '+match[2]}})
+ }catch{throw Error('无法连接本机服务。请检查 Agent 是否运行、配对码和扩展外部交互权限。')}
+ const body=await response.json()
+ if(!response.ok||body.error)throw Error(body.error||'本机服务失败')
+ return body
+}
+async function collect(){
+ if(value('source')==='sample')return data.demo
+ const snapshots=[]
+ if(!el('upload').hidden){
+  const files=Array.from(el('files').files)
+  if(!files.length||files.length>(isCurrent()?1:2)||files.some(f=>!f.name.toLowerCase().endsWith('.enet')))throw Error('请按所选模式导入 .enet 网表')
+  if(files.reduce((s,f)=>s+f.size,0)>20*1024*1024)throw Error('导入文件合计超过 20 MB')
+  for(const file of files){
+   try{snapshots.push({name:file.name,net:JSON.parse((await file.text()).replace(/^\uFEFF/,''))})}
+   catch{throw Error('无法解析 '+file.name+'，请导出 JLCEDA 格式网表')}
+  }
+ }
+ if(isCurrent())snapshots.unshift(await readCurrent(host()))
+ for(const x of snapshots)discovery.inventory(x.net)
+ return snapshots
+}
+function showPair(){
+ artifact=undefined
+ el('save').hidden=el('build').hidden=true
+ el('check').textContent=''
+ el('pins').replaceChildren()
+ const index=Number(value('pairs'))
+ const pair=report.pairs[index]
+ if(!pair){el('reason').textContent='没有自动选定接口。请补充目标，或手动选择下拉列表中的一组。';return}
+ const [a,b=a]=report.boards
+ const left=a.connectors.find(c=>c.ref===pair.left),right=b.connectors.find(c=>c.ref===pair.right)
+ const net=(c,n)=>c.pins.find(p=>p.num===n)?.net||'—'
+ for(const row of pair.rows){
+  const tr=el('pins').insertRow()
+  for(const text of [row.from,net(left,row.from),row.role||'未知',row.to||'—',net(right,row.to),row.why])tr.insertCell().textContent=text
+ }
+ let message
+ try{
+  const plan=multi.planFor(report,index)
+  message=plan.size+' 条路径唯一对应 · 待人工确认'
+  el('build').hidden=false
+  el('build').textContent=ticket?'生成并执行 EDA 回读与 DRC':'生成并复核模板'
+ }catch(e){message=(pair.status==='BLOCK'?'已拦截 · ':'待核实 · ')+e.message}
+ el('reason').textContent=message+(pair.ai?'\nAI 依据 · '+pair.ai:'')
+ el('reason').toggleAttribute('data-bad',el('build').hidden)
+}
+function show(index){
+ const focus=report.model?.plan?.focus
+ const labels={CANDIDATE:'可复核',REVIEW:'待确认',BLOCK:'冲突',PARTIAL:'不完整'}
+ const list=el('pairs')
+ list.replaceChildren()
+ if(index<0)list.add(new Option('手动选择一对接口','-1'))
+ for(const [i,p] of report.pairs.entries())list.add(new Option(p.left+' → '+p.right+'　'+p.matched+'/'+p.count+'　'+labels[p.status],String(i)))
+ list.value=String(index)
+ el('choice').hidden=!report.pairs.length
+ const trace=[]
+ for(const [i,b] of report.boards.entries()){
+  trace.push('AB'[i]+' · '+b.components+' 个器件 · '+(b.drc===undefined?'未执行源图 DRC':b.drc?'源图 DRC 通过':'源图 DRC 未通过'),...b.warnings)
+  for(const c of b.connectors){
+   trace.push(c.ref+'  '+c.label+'  '+c.reason)
+   for(const p of c.pins)trace.push('  '+p.num+'  '+p.net+'  '+(p.role||'?')+'  '+p.source+'  '+p.peers.map(x=>x.ref+'.'+x.num+' '+x.name).join(' / '))
+  }
+ }
+ el('trace').textContent=trace.join('\n')
+ el('empty').hidden=true
+ el('result').hidden=false
+ const count=report.boards.reduce((n,b)=>n+b.connectors.length,0)
+ el('meta').textContent=inputs.map(x=>x.name+(x.pages?' · '+x.pages+' 页':'')).join(' × ')+'　 /　'+count+' 个连接器　'+report.pairs.length+' 组候选'
+ const sourceBad=report.boards.some(b=>b.drc===false)
+ const msg=focus?'AI 目标 · '+(report.model.model||report.engine)+'　'+focus.left+' → '+focus.right+'\n'+focus.reason:'本地规则 · 未调用模型'
+ note(msg+(sourceBad?'\n源图 DRC 未通过，停止生成。':'')+(!report.pairs.length?'\n没有可比较的组合，请检查下方清单或导入另一块板。':''),index<0||sourceBad||!report.pairs.length)
+ showPair()
+}
+el('settings').onsubmit=event=>{
+ event.preventDefault()
+ run(async()=>{
+  reset()
+  if(isAI()&&(!el('agree').checked||!value('goal').trim()))throw Error('请填写接口需求，并确认允许发送摘要')
+  note('读取网表和图页，请勿切换图纸…')
+  inputs=await collect()
+  if(value('engine')==='offline'){
+   const boards=inputs.map(({net,name,drc})=>({name,drc,...discovery.project(discovery.inventory(net))}))
+   report={boards,pairs:discovery.match(boards),engine:'rules'}
+   show(0)
+  }else{
+   note(isAI()?'Agent 正在追踪同网引脚、选择目标。随后由本地规则复核。':'正在本机核对接口…')
+   const reply=await bridge({action:'scan',inputs:inputs.map(({net,drc})=>({net,drc})),engine:value('engine'),goal:value('goal'),consent:el('agree').checked})
+   ticket=reply.ticket
+   report=reply.report
+   show(reply.index)
+  }
+ })
+}
+el('pairs').onchange=showPair
+el('build').onclick=()=>run(async()=>{
+ const index=Number(value('pairs')),plan=multi.planFor(report,index)
+ showPair()
+ if(isCurrent()){
+  el('check').textContent='重新核对当前图纸…'
+  const fresh=await readCurrent(host())
+  if(!fresh.drc||JSON.stringify(fresh.net.components)!==JSON.stringify(inputs[0].net.components)){
+   reset()
+   throw Error('源图已变化或未通过 DRC，请重新分析')
+  }
+ }
+ el('check').textContent=ticket?'正在独立工程执行 EDA 回读与 DRC…':'正在复核模板…'
+ if(ticket){
+  const reply=await bridge({action:'build',ticket,index,left:plan.left,right:plan.right})
+  if(!reply.result.check.ok||!reply.result.check.drc)throw Error('回读或 DRC 未通过')
+  artifact={...reply.result,blob:new Blob([Uint8Array.from(atob(reply.zip),s=>s.charCodeAt(0))],{type:'application/zip'})}
+ }else artifact=await offline.generate(report,index)
+ el('check').textContent=artifact.check.paths.length+'/'+plan.size+' 通过 · '+(ticket?'EDA 网表回读和 DRC 通过':'仅模板复核，未执行转接图 DRC')+'。解压 ZIP 后打开 adapter/PinBridge.eprj3。'
+ el('save').hidden=false
+})
+el('save').onclick=()=>run(()=>host().sys_FileSystem.saveFile(artifact.blob,'PinBridge-'+artifact.plan.size+'pin.zip'))
+el('report').onclick=()=>run(()=>{
+ const log={...report,selection:Number(value('pairs')),goal:isAI()?value('goal'):undefined,plan:artifact?.plan,check:artifact?.check}
+ return host().sys_FileSystem.saveFile(new Blob([JSON.stringify(log,null,2)],{type:'application/json'}),'PinBridge-report.json')
+})
+reset()

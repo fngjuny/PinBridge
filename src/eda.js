@@ -35,7 +35,7 @@ for(let i=0;i<60;i++){
   await pause(500)
 }
 if(!pages?.length)throw Error("未能读取图页，请检查 .eprj3 和 sch 目录是否完整，以及客户端能否打开该工程")
-const owners=new Set(pages.map(p=>p.schematicUuid||p.schematicId))
+const owners=new Set(pages.map(p=>p.parentSchematicUuid||p.schematicUuid||p.schematicId))
 if(owners.size>1)throw Error('请提供单原理图工程')
 for(const page of pages){
  const tab=await eda.dmt_EditorControl.openDocument(page.uuid)
