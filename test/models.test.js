@@ -114,3 +114,33 @@ test('Windows DPAPI survives an Agent restart and never stores a plaintext API k
  await restored.handle({action:'profile-delete',id:saved.active})
  assert.equal((await profiles(vault(dir)).handle({action:'profile-list'})).profiles.length,0)
 })
+test('explicit connector-only API mode sends only local roles, rejects invented ports and ignores model wiring',async t=>{
+ const before=process.env.PB_FOCUS_ONLY
+ t.after(()=>{if(before===undefined)delete process.env.PB_FOCUS_ONLY;else process.env.PB_FOCUS_ONLY=before})
+ process.env.PB_FOCUS_ONLY='1'
+ let query,answer={id:'C2',reason:'SPI',pins:[{role:'GND'}]}
+ const base=await listen(t,http.createServer(async(req,res)=>{
+  let raw=''
+  for await(const c of req)raw+=c
+  query=JSON.parse(JSON.parse(raw).messages[1].content)
+  res.end(JSON.stringify({choices:[{message:{content:JSON.stringify(answer)}}]}))
+ }))
+ const {discover}=require('../src/scan')
+ const files=['mainboard','expansion'].map(k=>path.join(__dirname,'..','examples',k,k+'.enet'))
+ const scan=()=>discover(files,'api','SPI',{base,model:'local'})
+ const report=await scan()
+ assert.deepEqual(Object.keys(query).sort(),['candidates','goal'])
+ assert.deepEqual(Object.keys(query.candidates[0]).sort(),['count','hints','id','signals'])
+ assert.deepEqual(query.candidates.find(c=>c.id==='C2').hints,['SPI'])
+ assert.equal(query.candidates.length,3)
+ assert.equal(report.model.scope,'connectors')
+ assert.deepEqual(report.model.plan.pins,[])
+ assert.equal(report.pairs.find(p=>p.left==='CN3'&&p.right==='P10').status,'BLOCK')
+ assert.deepEqual(report.model.plan.focus,{left:'P2',right:'J9',reason:'SPI'})
+ answer={left:'P2',right:'CN8',reason:'混选'}
+ await assert.rejects(scan(),/清单/)
+ answer.id='C1'
+ await assert.rejects(scan(),/完整信号/)
+ answer.id='C99'
+ await assert.rejects(scan(),/清单/)
+})
