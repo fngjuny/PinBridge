@@ -140,7 +140,7 @@ el('build').onclick=()=>run(async()=>{
  if(isCurrent()){
   el('check').textContent='重新核对当前图纸…'
   const fresh=await readCurrent(host())
-  if(!fresh.drc||JSON.stringify(fresh.net.components)!==JSON.stringify(inputs[0].net.components)){
+  if(fresh.scope!==inputs[0].scope||!fresh.drc||JSON.stringify(fresh.net.components)!==JSON.stringify(inputs[0].net.components)){
    reset()
    throw Error('源图已变化或未通过 DRC，请重新分析')
   }

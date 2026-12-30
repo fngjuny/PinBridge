@@ -49,10 +49,25 @@ test('multi-page capture restores active tab and checks source DRC',async()=>{
  host.sch_Document.waitForAllDocsConsistent=()=>({ok:false})
  await assert.rejects(readCurrent(host),/同步/)
 })
-test('mixed schematics, changed source and unavailable DRC stop capture',async()=>{
+test('separate revisions with identical page names only read the active schematic',async()=>{
  const host=editor()
- host.dmt_Schematic.getAllSchematicPagesInfo=()=>['one','two'].map(uuid=>({uuid,parentSchematicUuid:uuid}))
- await assert.rejects(readCurrent(host),/单原理图/)
+ host.dmt_Schematic.getAllSchematicPagesInfo=()=>['one','two','three'].map(uuid=>({uuid,parentSchematicUuid:uuid==='two'?'other':'main',name:'P1'}))
+ const opened=[],open=host.dmt_EditorControl.openDocument
+ host.dmt_EditorControl.openDocument=uuid=>{opened.push(uuid);return open(uuid)}
+ const result=await readCurrent(host)
+ assert.equal(result.scope,'main')
+ assert.equal(result.pages,2)
+ assert.deepEqual(opened,['three','one'])
+})
+test('magnetic socket identified from footprint even with an IC-like ref',()=>{
+ const {inventory,project}=require('../src/discovery')
+ const net={components:{a:{props:{Designator:'U7',FootprintName:'磁吸母座_4P'},pinInfoMap:{1:{net:'GND'}}}}}
+ assert.equal(project(inventory(net)).connectors[0].ref,'U7')
+})
+test('unknown sheet owner, changed source and unavailable DRC stop capture',async()=>{
+ const host=editor()
+ host.dmt_Schematic.getAllSchematicPagesInfo=()=>['one','two'].map(uuid=>({uuid,parentSchematicUuid:uuid==='two'?undefined:'main'}))
+ await assert.rejects(readCurrent(host),/无法分辨/)
  const changed=editor()
  changed.sch_Drc.check=()=>{changed.dmt_EditorControl.openDocument('two');return true}
  await assert.rejects(readCurrent(changed),/切换/)

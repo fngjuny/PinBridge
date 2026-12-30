@@ -36,7 +36,7 @@ function inventory(net){
   const kind=[label,prop.DeviceName,prop.FootprintName,prop.Description,prop['Manufacturer Part']].filter(Boolean).join(' ')
   const pins=Object.entries(c.pinInfoMap||{}).map(([num,p])=>({num,name:String(p?.name||''),net:String(p?.net||'').trim()}))
   const byRef=/^(?:J|P|CN|CONN?|JP|X|XS|XP|USB|HD|H|FPC|SOCKET|HEADER|TB|RJ|DB|JST|DIP|端子)[_-]?\d+[A-Z]*$/i.test(ref)
-  const byType=/(?:^|[^A-Z])(?:HDR|HEADER|CONN(?:ECTOR)?|PINHEAD|SOCKET|FPC|FFC|JST|RJ45|TERMINAL|USB[-_ ]?(?:TYPE[-_ ]?)?[ABC]|PH2|XH2|DC[-_]?JACK)(?![A-Z])|排针|排母|接插件|连接器|端子|插座/i.test(kind)
+  const byType=/(?:^|[^A-Z])(?:HDR|HEADER|CONN(?:ECTOR)?|PINHEAD|SOCKET|FPC|FFC|JST|RJ45|TERMINAL|USB[-_ ]?(?:TYPE[-_ ]?)?[ABC]|PH2|XH2|DC[-_]?JACK)(?![A-Z])|排针|排母|磁吸(?:公|母)?座|接插件|连接器|端子|插座/i.test(kind)
   const ambiguous=/^(?:X|H|DIP|JP)\d/i.test(ref)&&!byType
   const excluded=/晶振|CRYSTAL|XTAL|MOUNTING.HOLE|测试点|TEST.POINT/i.test(kind)
   const reason=!excluded&&(byRef||byType)?byType?'名称或封装':'位号':''
