@@ -2,7 +2,7 @@
 
 #嘉立创EDA AI生态热身赛
 
-[目标验收表](docs/验收.md) · [从源码试跑](#从源码试跑) · [分案例命令和预期](#可运行案例与预期结果) · [开发记录](https://github.com/fngjuny/PinBridge/commits/main/)
+**[▶ 观看演示视频 · 2 分 16 秒](https://fngjuny.github.io/PinBridge/demo/)** · [视频简介与章节](docs/视频简介.md) · [目标验收表](docs/验收.md) · [从源码试跑](#从源码试跑) · [分案例命令和预期](#可运行案例与预期结果) · [开发记录](https://github.com/fngjuny/PinBridge/commits/main/)
 
 两块板都已打样，手上的线能直接用吗？PinBridge 沿网表核对针脚，结合用户能否改线的要求，给出直连、换线或转接原理图。供电冲突时拦截，缺少关键参数时先追问。
 
@@ -87,7 +87,7 @@ node src/scan.js --engine rules examples/mainboard/mainboard.enet
 
 **主控和传感器都打样了，手里的直通线能用吗？** 在示例 B 中，主控的 IO_A 和 IO_B 分别连到 PB7、PB6。按直通线插接，SDA 会接到 SCL。对针沿网表找到器件脚号，给出 **3→4、4→3** 的换线表。如果两端已灌胶，Agent 可单独生成转接原理图，调用嘉立创 EDA 回读连接，并用故意断开的副本检查能否发现故障。
 
-[演示视频 · 约 88 秒](docs/demo.mp4) · [目标验收表](docs/验收.md) · [七组实测记录](evidence/suite.json) · [转接原理图](evidence/C/preview.png)
+[下载演示 MP4](https://raw.githubusercontent.com/fngjuny/PinBridge/main/docs/demo.mp4) · [目标验收表](docs/验收.md) · [七组实测记录](evidence/suite.json) · [转接原理图](evidence/C/preview.png)
 
 ![案例 C 的真实运行界面，转接方案四条路径通过并拦截副本断线](docs/workbench.png)
 
