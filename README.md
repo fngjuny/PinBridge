@@ -2,6 +2,10 @@
 
 #嘉立创EDA AI生态热身赛
 
+[目标验收表](docs/验收.md) · [从源码试跑](#从源码试跑) · [分案例命令和预期](#可运行案例与预期结果) · [开发记录](https://github.com/fngjuny/PinBridge/commits/main/)
+
+两块板都已打样，手上的线能直接用吗？PinBridge 沿网表核对针脚，结合用户能否改线的要求，给出直连、换线或转接原理图。供电冲突时拦截，缺少关键参数时先追问。
+
 **[下载 PinBridge.exe 桌面版](https://github.com/fngjuny/PinBridge/releases/latest/download/PinBridge.exe)**　·　**[直接打开网页版](https://fngjuny.github.io/PinBridge/)**　·　[下载命令行与浏览器工作台 ZIP](https://github.com/fngjuny/PinBridge/releases/latest/download/PinBridge-Windows-x64.zip)　·　[下载离线 HTML](https://github.com/fngjuny/PinBridge/releases/latest/download/PinBridge.html)
 
 |使用方式|怎么开始|可以做什么|
@@ -89,10 +93,18 @@ node src/scan.js --engine rules examples/mainboard/mainboard.enet
 
 ## 从源码试跑
 
-安装 [Node.js](https://nodejs.org/) 22 或以上版本。下载源码后解压，在含有 package.json 的目录运行下列命令。项目仅使用 Node.js 自带模块，无需安装 npm 包。
+安装 [Node.js](https://nodejs.org/) 22.2 或以上版本（本次使用 26.15.0）。[下载源码 ZIP](https://github.com/fngjuny/PinBridge/archive/refs/heads/main.zip) 后完整解压，在含有 package.json 的目录运行下列命令。项目仅使用 Node.js 自带模块，无需安装 npm 包。
 
 ```sh
 node --version
+node tools/review.js
+```
+
+预期最后显示 **8/8 通过**。前五项实际运行案例 A–E，第六项验证故障网表能否被拦截，最后两项复核 6 针及 8 针网表。命令打印本次 `runs/review-*` 报告目录，失败会返回非零退出码。离线验收无需 AI 账号或本机 EDA。需要重新调用 Agent 和运行原理图 DRC 时，见[真实环境配置](#真实-agent-与-eda-环境)。
+
+如需执行全部单元测试并打开交互工作台，继续运行下列命令。
+
+```sh
 node --test
 node src/server.js
 ```
@@ -122,15 +134,15 @@ node src/server.js
 
 ## 可运行案例与预期结果
 
-在项目根目录分别执行。前五条使用快照，可在未安装 EDA 和模型的环境运行。
+在项目根目录分别执行。前五条使用快照，可在未安装 EDA 和模型的环境运行。终端显示中文结论，英文动作码见最后一行指向的 `result.json` 中的 `decision.action`。
 
 |命令|预期|
 |---|---|
-|`node src/cli.js --case A --engine rules`|DIRECT，1→1、2→2、3→3、4→4|
-|`node src/cli.js --case B --engine rules`|REWIRE，1→1、2→2、3→4、4→3|
-|`node src/cli.js --case C --engine rules --negative`|ADAPTER，生成独立工程，本地模板检查通过，断开 J2.4 后报告 SDA 故障|
-|`node src/cli.js --case D --engine rules`|BLOCK，J1.2 的 5 V 超出 J2.2 允许的 3.0–3.6 V，不提供接线方案|
-|`node src/cli.js --case E --engine rules`|ASK，追问模块输入电压及依据，不生成转接工程|
+|`node src/cli.js --case A --engine rules`|直连 DIRECT，1→1、2→2、3→3、4→4|
+|`node src/cli.js --case B --engine rules`|调整线序 REWIRE，1→1、2→2、3→4、4→3|
+|`node src/cli.js --case C --engine rules --negative`|新增转接板 ADAPTER，生成独立工程，本地模板检查通过，断开 J2.4 后报告 SDA 故障|
+|`node src/cli.js --case D --engine rules`|电气冲突 BLOCK，J1.2 的 5 V 超出 J2.2 允许的 3.0–3.6 V，不提供接线方案|
+|`node src/cli.js --case E --engine rules`|待确认 ASK，追问模块输入电压及依据，不生成转接工程|
 |`node src/cli.js --case C --engine codex --live --negative`|模型选择转接，EDA 回读四条路径，正常图 DRC 通过，故障副本被拦截|
 |`node tools/bench.js codex --live`|对 A–G 做同一轮验收，F 补充电压，G 仅靠自然语言禁止重排线缆|
 
