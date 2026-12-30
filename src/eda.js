@@ -57,7 +57,32 @@ if(__CLI__.args.preview){
   png=btoa(s)
  }
 }
-return {net:JSON.parse(await net.text()),passed,violations,png,pages:pages.length}`
+let board
+if(__CLI__.args.board){
+ const pcbs=await eda.dmt_Pcb.getAllPcbsInfo()
+ if(pcbs?.length!==1)throw Error('没有唯一的转接 PCB')
+ const tab=await eda.dmt_EditorControl.openDocument(pcbs[0].uuid)
+ if(!tab||!await eda.dmt_EditorControl.waitForDocumentReady(tab)||!await eda.dmt_EditorControl.activateDocument(tab))throw Error('PCB 尚未就绪')
+ const pads=[]
+ for(const part of await eda.pcb_PrimitiveComponent.getAll()){
+  const pins=await eda.pcb_PrimitiveComponent.getAllPinsByPrimitiveId(part.getState_PrimitiveId())
+  for(const p of pins)pads.push([part.getState_Designator(),Number(p.getState_PadNumber()),p.getState_Net(),p.getState_X(),p.getState_Y()])
+ }
+ const lines=(await eda.pcb_PrimitiveLine.getAll()).map(l=>[l.getState_Net(),l.getState_Layer(),l.getState_StartX(),l.getState_StartY(),l.getState_EndX(),l.getState_EndY(),l.getState_LineWidth()])
+ const vias=(await eda.pcb_PrimitiveVia.getAll()).map(v=>[v.getState_Net(),v.getState_X(),v.getState_Y(),v.getState_Diameter(),v.getState_HoleDiameter()])
+ const drc=await eda.pcb_Drc.check(true,false,false)
+ const issues=drc?[]:await eda.pcb_Drc.check(true,false,true)
+ board={pads,lines,vias,drc,issues}
+ if(__CLI__.args.gerber&&passed&&drc){
+  const f=await eda.pcb_ManufactureData.getGerberFile('PinBridge',false,'mm')
+  if(!f)throw Error('未能导出 Gerber')
+  const bytes=new Uint8Array(await f.arrayBuffer())
+  let raw=''
+  for(let i=0;i<bytes.length;i+=32768)raw+=String.fromCharCode(...bytes.subarray(i,i+32768))
+  board.gerber=btoa(raw)
+ }
+}
+return {net:JSON.parse(await net.text()),passed,violations,png,pages:pages.length,board}`
 // The Windows copy API can fail across a redirected user profile and TEMP.
 // Copy only regular file contents to the new staging directory, never links.
 function copyProjectEntry(src,dest){
@@ -89,15 +114,22 @@ function stage(input,dir) {
   fs.mkdirSync(path.join(dir,'pcb'),{recursive:true})
   return path.join(dir,path.basename(input)).replaceAll('\\','/')
 }
-async function exportProject(input,preview=false){
+async function exportProject(input,preview=false,board=false,gerber=false){
   const temp=fs.mkdtempSync(path.join(process.env.PINBRIDGE_TEMP||os.tmpdir(),'pinbridge-'))
   let win
   try {
     const file=stage(path.resolve(input),temp)
+    const format=[]
+    if(board)for(const f of ['pcb/PCB1.epcb2','sch/Schematic1/P1.esch2']){
+      const validation=await command('format','validate','--file',path.join(temp,f),'--max-problems','4')
+      if(!validation?.ok)throw Error(f+' 文件格式检查失败 '+JSON.stringify(validation?.problems).slice(0,350))
+      format.push({file:f,...validation.summary})
+    }
     win=await command('open','--path',file,'--headless','true','--mode','offline')
     if(!win.headless||!win.sessionId||path.resolve(win.path)!==path.resolve(file))throw Error('无法确认独立 EDA 窗口')
-    const result=await command('invoke','--session',String(win.sessionId),'--timeout','125000','--args',JSON.stringify({preview}),'--code',read)
+    const result=await command('invoke','--session',String(win.sessionId),'--timeout','125000','--args',JSON.stringify({preview,board,gerber}),'--code',read)
     if(!result.net?.components || !Array.isArray(result.violations))throw Error('网表或 DRC 结果不完整')
+    if(board)result.format=format
     return result
   }finally{
     if(win?.headless && win.sessionId)await command('session','close','--session',String(win.sessionId),'--destroy','true')

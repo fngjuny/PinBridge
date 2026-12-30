@@ -113,10 +113,10 @@ function createWorkbench(core,schematic,discovery,multi,data){
   const packed=read64(data.headers[plan.size])
   const stream=new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))
   const template=await new Response(stream).json()
-  const {graph,check}=multi.compose(plan,template,id)
+  const {graph,check,board}=multi.compose(plan,template,id)
   const entries=Object.entries(multi.files(plan,graph)).map(([k,v])=>[k,text(v)])
   const blob=zipStore(Object.fromEntries(entries))
-  return {plan,check:{...check,source:'template'},blob}
+  return {plan,board,check:{...check,source:'template'},blob}
  }
  return {api,init,configure,links,scan,generate}
 }

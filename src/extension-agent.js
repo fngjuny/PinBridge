@@ -45,6 +45,7 @@ function companion({scan=discover,build=generate,settings=profiles()}={}){
   if(data.left!==plan.left||data.right!==plan.right)throw Error('接口已变更，请重新确认')
   const result=await build(report,data.index,true)
   if(!result.check.ok||!result.check.drc||result.check.source!=='eda')throw Error('转接原理图复核未通过')
+  if(!result.board?.ok||result.board.drc!==true)throw Error('PCB 回读或 DRC 未通过')
   const zip=projectZip(path.resolve('runs',result.id)).toString('base64')
   return {result,zip}
  }
@@ -80,7 +81,7 @@ module.exports={companion,selectPair}
 if(require.main===module){
  const {server,secret}=companion()
  server.listen(0,'127.0.0.1',()=>{
-  console.log('PinBridge 对针  /  EDA 本机 Agent 0.7.0 · 多模型配置')
+  console.log('PinBridge 对针  /  EDA 本机 Agent 0.8.0 · 多模型配置')
   console.log('将下方配对码粘贴到 EDA 扩展中，仅本次启动有效。请勿分享。')
   console.log('\n'+server.address().port+'-'+secret+'\n')
   console.log('只监听本机。AI 分析会将需求和器件引脚摘要发送给所选模型。按 Ctrl+C 退出。')

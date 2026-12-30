@@ -38,7 +38,7 @@
   $('scanInput').textContent=({example:'主控板和扩展板各有三个接口。选择 J1 → CN8 或 P2 → J9，试生成 8 针或 6 针转接图。',net:'选择一份时比较同图不同接口，两份时按板间比较。',two:'点击后分别选择主控和模块的本地工程。',one:'点击后选择一个工程，扫描同一原理图的所有图页。',live:'从示例工程副本实时导出两份网表并执行原理图 DRC。',record:'查看公开样例上 Codex 和 EDA 的实测结果，不启动新任务。'})[mode]
   $('scanPrivacy').textContent=record?'':browser?'浏览器本地分析，不上传网表。实时 AI 请使用 Windows 版。':engine.value==='rules'?'本机解析，不调用模型。':'将把两端器件、型号、封装、脚号及网络摘要发给所选模型。请确认这些资料可以发送。'
   start.textContent=record?'查看实测记录':engine.value==='rules'?'开始识别与匹配　→':'开始 AI 识别　→'
-  out.innerHTML='<article class="scanWelcome"><div class="eyebrow">PINBRIDGE　 /　 CONNECTOR SCAN</div><h2>从整张图找接口</h2><p>无需提前指定连接器位号或针数。检查每个候选的针脚与同网器件，确认匹配后可生成独立的转接原理图。</p><div class="scanSteps"><b>01　器件清单</b><b>02　接口候选</b><b>03　逐针对照</b></div></article>'
+  out.innerHTML='<article class="scanWelcome"><div class="eyebrow">PINBRIDGE　 /　 CONNECTOR SCAN</div><h2>从整张图找接口</h2><p>无需提前指定连接器位号或针数。检查每个候选的针脚与同网器件，确认匹配后可生成独立的原理图、双层 PCB 和离线通断验收页。</p><div class="scanSteps"><b>01　器件清单</b><b>02　接口候选</b><b>03　逐针对照</b></div></article>'
  }
  source.onchange=engine.onchange=files.onchange=clear
  clear()
@@ -47,7 +47,7 @@
   const b=pair.build
   if(!b?.size)return '<div class="gate"><b>暂不生成转接图</b>　'+esc(b?.reason||'连接关系待核实')+'</div>'
   const power=b.paths.some(p=>p.input!==p.output&&['GND','POWER','AGND','DGND'].includes(p.role))
-  return '<section class="generator"><div class="row"><h3>转接原理图　'+b.size+' 针 × 2</h3><button id="makeAdapter">生成转接原理图</button></div>'+
+  return '<section class="generator"><div class="row"><h3>双层转接板　'+b.size+' 针 × 2</h3><button id="makeAdapter">生成原理图与 PCB</button></div>'+
    (power?'<p class="banner bad">电源或地线位置不同，勿用直通线直接连接原板。</p>':'')+
    '<small>通用 2.54 mm 单排针，两侧按脚号顺序一一接入。请核实线缆、插接方向和电气条件。</small>'+
    (browser?'':'<label><input type="checkbox" id="checkEDA">生成后调用嘉立创 EDA 回读网表并执行 DRC</label>')+
@@ -60,7 +60,7 @@
   const live=$('checkEDA')
   if(live){
    live.checked=source.value==='live'||source.value==='one'||source.value==='two'
-   live.onchange=()=>{zone.innerHTML='';button.textContent='生成转接原理图'}
+   live.onchange=()=>{zone.innerHTML='';button.textContent='生成原理图与 PCB'}
   }
   button.onclick=async()=>{
    const controls=[button,$('scanPairs'),live,source,engine,start,files].filter(Boolean)
@@ -76,7 +76,7 @@
     const base='/results/'+result.id+'/'
     const title=check.source==='eda'?'EDA 网表回读与 DRC 通过':'模板端点复核通过，未运行 EDA DRC'
     zone.innerHTML='<div class="row"><b>'+check.paths.length+'/'+plan.size+'　'+title+'</b><a id="multiZip" href="'+(blobURL||base+'project.zip')+'" download="PinBridge-'+plan.size+'pin.zip">下载转接工程 ZIP ↓</a></div>'+
-     '<small>完整解压后打开 adapter/PinBridge.eprj3。routes.json 保留原始针号与目标路径。</small>'+
+     '<p>双层 PCB　'+result.board.widthMm+' × '+result.board.heightMm+' mm　·　'+result.board.tracks+' 段走线　·　'+result.board.vias+' 个过孔　·　'+(result.board.drc?'PCB DRC 通过':'未运行 PCB DRC')+'</p><small>解压后打开 adapter/PinBridge.eprj3。打开 board-check.html 预览布局，模拟断路与短路或录入读数。实板未测。</small>'+
      (browser?'':'<p class="sub">工程位置　runs/'+esc(result.id)+'/adapter/PinBridge.eprj3</p>')+
      (native?'<p><a href="'+base+'adapter.enet" download>回读网表</a>'+(result.preview?'<a target="_blank" rel="noopener" href="'+base+'preview.png">原理图预览</a>':'')+'</p>':'')+
      '<details open><summary>转接板逐针对照</summary><table><tr><th>原端 '+esc(plan.left)+'</th><th>J1 → J2</th><th>目标 '+esc(plan.right)+'</th><th>转接板网络</th></tr>'+

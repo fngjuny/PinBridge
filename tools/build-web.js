@@ -25,10 +25,12 @@ function build(){
  const moduleCode=f=>'(()=>{const module={exports:{}};\n'+read(f)+'\nreturn module.exports})()'
  const script=[
   "(()=>{ 'use strict'",
-  "const require=name=>{if(name==='node:assert/strict')return (ok,msg)=>{if(!ok)throw Error(msg)};if(name==='./core')return core;if(name==='./schematic')return schematic;if(name==='./discovery')return discovery;throw Error(name)}",
+  "const require=name=>{if(name==='node:assert/strict')return (ok,msg)=>{if(!ok)throw Error(msg)};if(name==='./core')return core;if(name==='./schematic')return schematic;if(name==='./meter')return meter;if(name==='./pcb')return pcb;if(name==='./discovery')return discovery;throw Error(name)}",
   'const core='+moduleCode('src/core.js'),
   'const schematic='+moduleCode('src/schematic.js'),
   'const discovery='+moduleCode('src/discovery.js'),
+  'const pcb='+moduleCode('src/pcb.js'),
+  'const meter='+moduleCode('src/meter.js'),
   'const multi='+moduleCode('src/multipin.js'),
   read('web/standalone.js'),
   'globalThis.PinBridgeWeb=createWorkbench(core,schematic,discovery,multi,'+pack+')',

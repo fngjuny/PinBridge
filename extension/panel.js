@@ -82,7 +82,7 @@ function showPair(){
   const plan=multi.planFor(report,index)
   message=plan.size+' 条路径唯一对应 · 待人工确认'
   el('build').hidden=false
-  el('build').textContent=ticket?'生成并执行 EDA 回读与 DRC':'生成并复核模板'
+  el('build').textContent=ticket?'生成原理图与 PCB 并执行 DRC':'生成原理图与 PCB'
  }catch(e){message=(pair.status==='BLOCK'?'已拦截 · ':'待核实 · ')+e.message}
  el('reason').textContent=message+(pair.ai?'\nAI 依据 · '+pair.ai:'')
  el('reason').toggleAttribute('data-bad',el('build').hidden)
@@ -148,18 +148,20 @@ el('build').onclick=()=>run(async()=>{
    throw Error('源图已变化或未通过 DRC，请重新分析')
   }
  }
- el('check').textContent=ticket?'正在独立工程执行 EDA 回读与 DRC…':'正在复核模板…'
+ el('check').textContent=ticket?'正在独立工程回读原理图和 PCB，并检查两份 DRC…':'正在复核模板…'
  if(ticket){
   const reply=await bridge({action:'build',ticket,index,left:plan.left,right:plan.right})
   if(!reply.result.check.ok||!reply.result.check.drc)throw Error('回读或 DRC 未通过')
   artifact={...reply.result,blob:new Blob([Uint8Array.from(atob(reply.zip),s=>s.charCodeAt(0))],{type:'application/zip'})}
  }else artifact=await offline.generate(report,index)
- el('check').textContent=artifact.check.paths.length+'/'+plan.size+' 通过 · '+(ticket?'EDA 网表回读和 DRC 通过':'仅模板复核，未执行转接图 DRC')+'。解压 ZIP 后打开 adapter/PinBridge.eprj3。'
+ const pcb=artifact.board
+ if(!pcb?.ok||ticket&&pcb.drc!==true){artifact=undefined;throw Error('缺少 PCB 检查结果，请同时升级扩展和本机 Agent')}
+ el('check').textContent=artifact.check.paths.length+'/'+plan.size+' 通过 · '+(ticket?'原理图和 PCB 回读及 DRC 通过':'仅模板复核，未执行 EDA DRC')+'。双层板 '+pcb.widthMm+' × '+pcb.heightMm+' mm，'+pcb.tracks+' 段走线，'+pcb.vias+' 个过孔。解压 ZIP 后打开 adapter/PinBridge.eprj3，通断演练请打开 board-check.html。实板未测。'
  el('save').hidden=false
 })
 el('save').onclick=()=>run(()=>host().sys_FileSystem.saveFile(artifact.blob,'PinBridge-'+artifact.plan.size+'pin.zip'))
 el('report').onclick=()=>run(()=>{
- const log={...report,selection:Number(value('pairs')),goal:isAI()?value('goal'):undefined,plan:artifact?.plan,check:artifact?.check}
+ const log={...report,selection:Number(value('pairs')),goal:isAI()?value('goal'):undefined,plan:artifact?.plan,check:artifact?.check,board:artifact?.board}
  return host().sys_FileSystem.saveFile(new Blob([JSON.stringify(log,null,2)],{type:'application/json'}),'PinBridge-report.json')
 })
 reset()

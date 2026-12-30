@@ -4,7 +4,7 @@
 
 [![Windows 与 Linux 回归](https://github.com/fngjuny/PinBridge/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/fngjuny/PinBridge/actions/workflows/ci.yml) · [English](README.en.md) · [更新记录](CHANGELOG.md) · [目标验收表](docs/验收.md) · [开发记录](https://github.com/fngjuny/PinBridge/commits/main/)
 
-两块板上各有三个接口，哪一组是六针 SPI？PinBridge 读取网表，让模型按中文需求选择接口，再用本地规则逐针复核。公开样例中 P2 与 J9 的电源、地、数据线、时钟和片选都需换序。确认后生成独立转接原理图，原工程保持不变。
+两块板上各有三个接口，哪一组是六针 SPI？PinBridge 读取网表，让模型按中文需求选择接口，再用本地规则逐针复核。公开样例中 P2 与 J9 的电源、地、数据线、时钟和片选都需换序。确认后生成独立转接原理图与双层 PCB，原工程保持不变。
 
 **[▶ 多模型与引脚检查 · 01:46](https://fngjuny.github.io/PinBridge/demo/?v=agent)** · [完整参赛演示 · 04:02](https://fngjuny.github.io/PinBridge/demo/) · [视频章节与下载](docs/视频简介.md)
 
@@ -12,15 +12,17 @@
 
 |用途|版本与入口|
 |---|---|
-|在 EDA 使用 AI|**0.7.0** · [EDA 预览版 v0.7.0-eda](https://github.com/fngjuny/PinBridge/releases/tag/v0.7.0-eda) · [Windows 扩展与 Agent 完整包](https://github.com/fngjuny/PinBridge/releases/download/v0.7.0-eda/PinBridge-Agent-Windows-x64.zip) · [校验清单](https://github.com/fngjuny/PinBridge/releases/download/v0.7.0-eda/SHA256SUMS-Agent.txt)|
-|只试离线规则|[直接打开网页版](https://fngjuny.github.io/PinBridge/#scan) · [单独下载 0.7.0 扩展](https://github.com/fngjuny/PinBridge/releases/download/v0.7.0-eda/PinBridge-0.7.0.eext)|
+|在 EDA 使用 AI|**0.8.0** · [EDA 预览版 v0.8.0-eda](https://github.com/fngjuny/PinBridge/releases/tag/v0.8.0-eda) · [Windows 扩展与 Agent 完整包](https://github.com/fngjuny/PinBridge/releases/download/v0.8.0-eda/PinBridge-Agent-Windows-x64.zip) · [校验清单](https://github.com/fngjuny/PinBridge/releases/download/v0.8.0-eda/SHA256SUMS-Agent.txt)|
+|只试离线规则|[直接打开网页版](https://fngjuny.github.io/PinBridge/#scan) · [单独下载 0.8.0 扩展](https://github.com/fngjuny/PinBridge/releases/download/v0.8.0-eda/PinBridge-0.8.0.eext)|
 |独立 Windows 桌面程序|[0.5.0 稳定版 EXE](https://github.com/fngjuny/PinBridge/releases/download/v0.5.0/PinBridge.exe) · [校验清单](https://github.com/fngjuny/PinBridge/releases/download/v0.5.0/SHA256SUMS.txt) · [尚无正式签名](docs/signing.md)|
 
-主分支源码基线为 0.7.0。新增的精简模型模式、实板网表回归及插接检查见[未发布改动](CHANGELOG.md)，不包含在原有下载包中。
+**没有实板也可以试。** 在网页版选内置示例，点击「开始识别与匹配」，选择 P2 → J9，生成原理图与 PCB。解压工程包后打开 `board-check.html`，选择「模拟 · 断路」查看故障位置。演练不会计为实测。
+
+[六针工程 ZIP](https://github.com/fngjuny/PinBridge/releases/download/v0.8.0-eda/PinBridge-6pin-PCB.zip) · [八针工程 ZIP](https://github.com/fngjuny/PinBridge/releases/download/v0.8.0-eda/PinBridge-8pin-PCB.zip) · [PCB 与通断验收教程](docs/pcb.md) · [更新记录](CHANGELOG.md)
 
 ## 在 EDA 中检查六针 SPI
 
-1. 完整解压 Windows 包，在嘉立创 EDA 专业版导入 `PinBridge-0.7.0.eext`。启用扩展，打开原理图中的「PinBridge 对针」。从旧版升级时请同时更新本机 Agent。
+1. 完整解压 Windows 包，在嘉立创 EDA 专业版导入 `PinBridge-0.8.0.eext`。启用扩展，打开原理图中的「PinBridge 对针」。从旧版升级时请同时更新本机 Agent。
 2. 选择「内置示例」。离线规则可直接分析。使用 AI 时开启扩展外部交互，运行 `Start-Agent.cmd` 并配对。选择已登录的 Codex，或在「模型设置」填写服务、密钥和模型 ID，测试后保存。
 3. 输入「只找六针 SPI，核对片选和时钟」。确认有权发送引脚摘要，再点击分析。预期选中 **P2 → J9**，针序为 **2、1、4、3、6、5**。核对后可生成独立工程。对比 CN3 → P10，5 V 和 3.3 V 标注冲突会拦截生成。
 
@@ -58,11 +60,11 @@ flowchart LR
   C -->|用户同意| D[Codex 或兼容 API]
   D -->|候选和依据| B
   B -->|冲突或缺参数| E[拦截或人工确认]
-  B -->|唯一匹配并人工确认| F[生成独立转接原理图]
+  B -->|唯一匹配并人工确认| F[生成独立原理图与双层 PCB]
   F --> G[模板复核或 EDA 回读与 DRC]
 ```
 
-四针接线规划限 I²C。多针转接支持两端等针数、2–40 针、功能唯一且有网表证据的场景。通用 2.54 mm 单排针模板没有 PCB 布局。**尚未打样或做实板通信验证。** 请另行核对供电、逻辑电平、方向及机械配合。
+四针接线规划限 I²C。多针转接支持两端等针数、2–40 针、功能唯一且有网表证据的场景。仅生成通用 2.54 mm 单排针，无防呆和电平转换。网页执行模板复核，配对新版 Agent 后可执行原理图和 PCB 回读及 DRC。**尚未打样或做实板通信验证。** 请另行核对供电、逻辑电平、方向及机械配合。
 
 [环境与构建](docs/guide.md#真实-agent-与-eda-环境) · [扩展 API](docs/api.md) · [路线图](ROADMAP.md) · [贡献指南](CONTRIBUTING.md) · [私密漏洞报告](https://github.com/fngjuny/PinBridge/security/advisories/new)
 

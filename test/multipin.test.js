@@ -22,6 +22,10 @@ test('all 39 header sizes reverse each pin in natural order, with independent sc
   assert.equal(check.ok,true)
   assert.equal(plan.size,n)
   assert.deepEqual(plan.paths.map(p=>p.output),Array.from({length:n},(_,i)=>n-i))
+  const {verifyBoard}=require('../src/pcb')
+  const board=verifyBoard(plan,graph.pcb)
+  assert.equal(board.pads,2*n)
+  assert.equal(board.vias,n===2?0:2*n)
   assert.notEqual(graph.marker,prepare(report,0).graph.marker)
   assert.equal(verify(plan,templateNet(graph.page,n)).ok,true)
  }

@@ -1,4 +1,6 @@
 'use strict'
+const {sheet}=require('./meter')
+const {layout,composeBoard}=require('./pcb')
 const {compare}=require('./discovery')
 const {parse}=require('./core')
 const {rows,stringify}=require('./schematic')
@@ -70,22 +72,29 @@ function endpoints(records,n){
 function compose(plan,base,randomId){
  validate(plan)
  const records=rows(base.page)
+ const pageAt=records.findIndex(([h,v])=>h.type==='DOCHEAD'&&v.docType==='SCH_PAGE')
+ if(pageAt<0)throw Error('缺少原理图页')
+ if(!records.slice(pageAt+1).some(([h])=>h.type==='CANVAS'))
+  records.splice(pageAt+1,0,[{type:'CANVAS',ticket:1,id:'CANVAS'},{originX:0,originY:0,yAxisDirection:'up'}])
  for(const {left,pin,label,y} of endpoints(records,plan.size)){
   const route=plan.paths.find(p=>(left?p.input:p.output)===pin)
   Object.assign(label,{value:route.net,x:left?575:1065,y:y+13,fontSize:12})
  }
- let page=stringify(records),marker=base.marker,cfg=base.cfg
+ let page=stringify(records),marker=base.marker,cfg=base.cfg,pcb=base.pcb
  const profile=JSON.parse(marker).profile
- for(const old of [...Object.keys(profile.boards),...Object.keys(profile.schematics),...Object.keys(profile.sheets)]){
+ for(const old of [...Object.keys(profile.boards),...Object.keys(profile.schematics),...Object.keys(profile.sheets),...Object.keys(profile.pcbs)]){
   const id=randomId()
   marker=marker.replaceAll(old,id)
   page=page.replaceAll(old,id)
   cfg=cfg.replaceAll(old,id)
+  pcb=pcb.replaceAll(old,id)
  }
- const graph={marker,page,cfg,vars:base.vars}
+ plan.boardId=Object.keys(JSON.parse(marker).profile.pcbs)[0]
+ const board=composeBoard(plan,pcb,randomId)
+ const graph={marker,page,cfg,vars:base.vars,pcb:board.pcb}
  const check=verify(plan,templateNet(page,plan.size))
  if(!check.ok)throw Error('转接图端点检查失败 '+check.issues.join('；'))
- return {graph,check}
+ return {graph,check,board:board.board}
 }
 function templateNet(page,n){
  const part=Designator=>({props:{Designator},pinInfoMap:{}})
@@ -108,7 +117,7 @@ function verify(plan,net){
  return {ok:!issues.length,paths,issues}
 }
 function files(plan,graph){
- return {'adapter/PinBridge.eprj3':graph.marker,'adapter/sch/Schematic1/P1.esch2':graph.page,
+ return {'board-check.html':sheet(plan,layout(plan)),'adapter/pcb/PCB1.epcb2':graph.pcb,'adapter/PinBridge.eprj3':graph.marker,'adapter/sch/Schematic1/P1.esch2':graph.page,
   'adapter/sch/Schematic1/Schematic1.ecfg':graph.cfg,'adapter/sch/Schematic1/Schematic1.evar':graph.vars,
   'routes.json':JSON.stringify(plan,null,2)+'\n'}
 }

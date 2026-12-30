@@ -1,11 +1,14 @@
 # 更新记录
 
-## 未发布
+## [0.8.0](https://github.com/fngjuny/PinBridge/releases/tag/v0.8.0-eda) · EDA 预览
+
+- 多针模式生成独立双层 PCB、原理图、映射表和离线通断验收页。支持等针数的 2–40 针通用 2.54 mm 单排针。
+- 新版 Agent 复核焊盘、过孔与走线，并执行原理图及 PCB DRC。命令行可额外导出 Gerber。
+- 增加全测点电阻记录、错板和漏测检查、断路与短路演练。尚无实板测量或通信数据。请同步升级扩展和 Agent，原桌面稳定版不变。
 
 - 增加仅选同针数候选的 API 模式，附两款本地模型的成功和失败记录。
 - 修复复数 Connectors 封装库名漏识别，加入 OLIMEX 网表回归、插接线序检查和 UART、SPI、SWD 模板测试。
-
-- 主分支将 npm 包、扩展和桌面构建元数据对齐到 0.7.0。已发布标签和二进制保持原样。
+- 主分支将 npm 包、扩展和桌面构建元数据对齐到 0.8.0。已发布标签和二进制保持原样。
 - 新增 Windows 与 Linux 回归检查、LCOV 报告和 Windows DPAPI 实测。演示视频另存于 Release 及 Pages。
 
 ## [0.7.0](https://github.com/fngjuny/PinBridge/releases/tag/v0.7.0-eda) · EDA 预览
