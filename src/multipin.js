@@ -124,4 +124,4 @@ function describe(report){
  })
  return {...report,pairs}
 }
-module.exports={planFor,compose,templateNet,verify,files,describe}
+module.exports={validate,planFor,compose,templateNet,verify,files,describe}

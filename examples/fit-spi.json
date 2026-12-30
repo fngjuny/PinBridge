@@ -1,0 +1,30 @@
+{
+  "left": {
+    "header": "male",
+    "mate": "female",
+    "pitchMm": 2.54,
+    "rows": 1,
+    "order": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ]
+  },
+  "right": {
+    "header": "female",
+    "mate": "male",
+    "pitchMm": 2.54,
+    "rows": 1,
+    "order": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ]
+  }
+}
