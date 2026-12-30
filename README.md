@@ -4,11 +4,22 @@
 
 **[▶ 观看演示视频 · 约 3 分钟](https://fngjuny.github.io/PinBridge/demo/)** · [视频简介与章节](docs/视频简介.md) · [目标验收表](docs/验收.md) · [从源码试跑](#从源码试跑) · [分案例命令和预期](#可运行案例与预期结果) · [开发记录](https://github.com/fngjuny/PinBridge/commits/main/)
 
-**[下载 EDA 扩展 + Windows 本机 Agent](https://github.com/fngjuny/PinBridge/releases/download/v0.6.1-eda/PinBridge-Agent-Windows-x64.zip)** · [单独下载 .eext](https://github.com/fngjuny/PinBridge/releases/download/v0.6.1-eda/PinBridge-0.6.1.eext) · [安装与权限说明](docs/extension.md) · [Agent 实测报告](evidence/extension/agent.json)
+**[下载 0.7.0 多模型版 · EDA 扩展 + Windows Agent](https://github.com/fngjuny/PinBridge/releases/download/v0.7.0-eda/PinBridge-Agent-Windows-x64.zip)** · [单独下载 .eext](https://github.com/fngjuny/PinBridge/releases/download/v0.7.0-eda/PinBridge-0.7.0.eext) · [安装与权限说明](docs/extension.md) · [Agent 实测报告](evidence/extension/agent.json)
 
-### 0.7.0 本地多模型版
+## 0.7.0 · 在 EDA 里选择模型
 
-使用本版源码或本地包时，扩展和本机 Agent 需一起更新。已发布的 0.6.1 不含模型设置。运行 `node tools/build-extension.js`，向 EDA 导入 `dist/PinBridge-0.7.0.eext`，运行 `node src/extension-agent.js`。点扩展右上角「模型设置」完成配对、选模型、测试连接和保存。支持多套配置，Windows 使用当前账户加密保存。详见[配置说明](docs/extension.md#在扩展里配置模型)。
+从 0.6.x 升级时，请同时更新扩展和本机 Agent。完整解压 Windows 包，导入 `PinBridge-0.7.0.eext`，关闭旧版服务并运行新版 `Start-Agent.cmd`。在原理图的「PinBridge 对针」中点击右上角「模型设置」，粘贴配对码。
+
+选择服务商后，填写密钥，获取模型列表或手动填写模型 ID。点击「测试连接」验证 JSON 输出，再点「保存并使用」。Windows 按当前用户加密保存多套配置。连接测试仅发送固定短消息，不读取图纸。
+
+[模型配置说明](docs/extension.md#在扩展里配置模型) · [版本说明](https://github.com/fngjuny/PinBridge/releases/tag/v0.7.0-eda) · [下载 SHA-256 校验清单](https://github.com/fngjuny/PinBridge/releases/download/v0.7.0-eda/SHA256SUMS-Agent.txt)
+
+<details>
+<summary>查看多模型配置界面（本机模拟服务）</summary>
+
+![PinBridge 模型设置，展示已保存模型、服务地址、密钥、模型列表和连接测试](docs/model-settings.png)
+
+</details>
 
 ## 核心演示 · 从一句话到六针转接图
 
