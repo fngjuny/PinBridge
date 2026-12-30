@@ -1,4 +1,4 @@
-PinBridge 对针 0.5.1  ·  Windows 10 / 11 x64
+PinBridge 对针 0.7.0  ·  Windows 10 / 11 x64
 
 此压缩包提供浏览器工作台和命令行工具。独立桌面版可直接下载 PinBridge.exe，双击启动。
 https://github.com/fngjuny/PinBridge/releases/latest/download/PinBridge.exe

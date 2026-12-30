@@ -30,3 +30,15 @@ test('Windows packaging keeps licenses and signing policy with the app',()=>{
   assert.doesNotMatch(sources,/\b(?:runs|private|dist)\b/)
  }
 })
+
+test('package, extension, Agent banner and preview tag agree',()=>{
+ const version=pkg.version,readme=read('README.md')
+ assert.equal(JSON.parse(read('extension/extension.json')).version,version)
+ assert.ok(read('src/extension-agent.js').includes('本机 Agent '+version+' '))
+ assert.ok(readme.includes('/releases/tag/v'+version+'-eda)'))
+ assert.ok(readme.includes('/releases/download/v'+version+'-eda/PinBridge-'+version+'.eext'))
+ assert.ok(read('CHANGELOG.md').includes('/releases/tag/v'+version+'-eda)'))
+ if(process.env.GITHUB_ACTIONS==='true' && process.env.GITHUB_REF_TYPE==='tag'){
+  assert.ok(['v'+version,'v'+version+'-eda'].includes(process.env.GITHUB_REF_NAME))
+ }
+})

@@ -2,6 +2,10 @@
 
 #嘉立创EDA AI生态热身赛
 
+[![Windows 与 Linux 回归](https://github.com/fngjuny/PinBridge/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/fngjuny/PinBridge/actions/workflows/ci.yml) · [更新记录](CHANGELOG.md)
+
+**当前源码与 EDA 扩展版本为 0.7.0**（预览标签 `v0.7.0-eda`）。单独的 Windows 桌面 EXE 仍为 0.5.0，未附正式签名。
+
 **[▶ 多模型配置与 AI Agent 引脚检查 · 01:46](https://fngjuny.github.io/PinBridge/demo/?v=agent)** · [完整参赛演示 · 04:02](https://fngjuny.github.io/PinBridge/demo/) · [视频简介与章节](docs/视频简介.md) · [目标验收表](docs/验收.md) · [从源码试跑](#从源码试跑) · [分案例命令和预期](#可运行案例与预期结果) · [开发记录](https://github.com/fngjuny/PinBridge/commits/main/)
 
 **[下载 0.7.0 多模型版 · EDA 扩展 + Windows Agent](https://github.com/fngjuny/PinBridge/releases/download/v0.7.0-eda/PinBridge-Agent-Windows-x64.zip)** · [单独下载 .eext](https://github.com/fngjuny/PinBridge/releases/download/v0.7.0-eda/PinBridge-0.7.0.eext) · [安装与权限说明](docs/extension.md) · [Agent 实测报告](evidence/extension/agent.json)
@@ -35,7 +39,7 @@
 
 两块板都已打样，手上的线能直接用吗？PinBridge 沿网表核对针脚，结合用户能否改线的要求，给出直连、换线或转接原理图。供电冲突时拦截，缺少关键参数时先追问。
 
-**[下载 PinBridge.exe 桌面版](https://github.com/fngjuny/PinBridge/releases/latest/download/PinBridge.exe)**　·　**[直接打开网页版](https://fngjuny.github.io/PinBridge/)**　·　[下载命令行与浏览器工作台 ZIP](https://github.com/fngjuny/PinBridge/releases/latest/download/PinBridge-Windows-x64.zip)　·　[下载离线 HTML](https://github.com/fngjuny/PinBridge/releases/latest/download/PinBridge.html)
+**[下载 PinBridge.exe 桌面版](https://github.com/fngjuny/PinBridge/releases/download/v0.5.0/PinBridge.exe)**　·　**[直接打开网页版](https://fngjuny.github.io/PinBridge/)**　·　[下载命令行与浏览器工作台 ZIP](https://github.com/fngjuny/PinBridge/releases/download/v0.5.0/PinBridge-Windows-x64.zip)　·　[下载离线 HTML](https://github.com/fngjuny/PinBridge/releases/download/v0.5.0/PinBridge.html)
 
 |使用方式|怎么开始|可以做什么|
 |---|---|---|
@@ -52,7 +56,6 @@ PinBridge 自有代码采用 [MIT 许可](LICENSE)，署名 fngjuny。原理图�
 
 [Code signing policy](docs/signing.md) · [构建与校验](tools/build-release.ps1)
 
-当前稳定版 0.5.0 保持原样，公开 EXE 未附加正式代码签名。仓库中的 0.5.1 可以在本地构建和核验，尚未发布。
 
 ## Windows 桌面版
 

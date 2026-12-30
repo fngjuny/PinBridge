@@ -15,8 +15,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyTitle("PinBridge 对针")]
 [assembly: AssemblyProduct("PinBridge")]
 [assembly: AssemblyDescription("整图连接器匹配与多针转接原理图")]
-[assembly: AssemblyVersion("0.5.1.0")]
-[assembly: AssemblyFileVersion("0.5.1.0")]
+[assembly: AssemblyVersion("0.7.0.0")]
+[assembly: AssemblyFileVersion("0.7.0.0")]
 
 static class Start {
     internal static readonly string Home = Path.Combine(
@@ -98,7 +98,7 @@ sealed class Workbench : Form {
     bool closing, ready;
 
     internal Workbench() {
-        Text = "PinBridge 对针  ·  0.5.1";
+        Text = "PinBridge 对针  ·  0.7.0";
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         StartPosition = FormStartPosition.CenterScreen;
         AutoScaleMode = AutoScaleMode.None;
