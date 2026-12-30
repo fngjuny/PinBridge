@@ -2,7 +2,7 @@
 
 #嘉立创EDA AI生态热身赛
 
-**[▶ 观看演示视频 · 约 3 分钟](https://fngjuny.github.io/PinBridge/demo/)** · [视频简介与章节](docs/视频简介.md) · [目标验收表](docs/验收.md) · [从源码试跑](#从源码试跑) · [分案例命令和预期](#可运行案例与预期结果) · [开发记录](https://github.com/fngjuny/PinBridge/commits/main/)
+**[▶ 多模型配置与 AI Agent 引脚检查 · 01:46](https://fngjuny.github.io/PinBridge/demo/?v=agent)** · [完整参赛演示 · 04:02](https://fngjuny.github.io/PinBridge/demo/) · [视频简介与章节](docs/视频简介.md) · [目标验收表](docs/验收.md) · [从源码试跑](#从源码试跑) · [分案例命令和预期](#可运行案例与预期结果) · [开发记录](https://github.com/fngjuny/PinBridge/commits/main/)
 
 **[下载 0.7.0 多模型版 · EDA 扩展 + Windows Agent](https://github.com/fngjuny/PinBridge/releases/download/v0.7.0-eda/PinBridge-Agent-Windows-x64.zip)** · [单独下载 .eext](https://github.com/fngjuny/PinBridge/releases/download/v0.7.0-eda/PinBridge-0.7.0.eext) · [安装与权限说明](docs/extension.md) · [Agent 实测报告](evidence/extension/agent.json)
 

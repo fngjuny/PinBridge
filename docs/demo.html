@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PinBridge 对针｜EDA 扩展与 AI Agent</title>
-<meta name="description" content="#嘉立创EDA AI生态热身赛 看 PinBridge 如何核对两块板的接口，定位 SDA 断线，生成多针转接图。">
+<title>PinBridge 对针 · 多模型配置与 AI Agent 引脚检查</title>
+<meta name="description" content="#嘉立创EDA AI生态热身赛 演示多模型配置、401 排查、Codex 引脚检查、六针转接图回读和电压冲突拦截。">
 <style>
 * {box-sizing:border-box}
 body {margin:0;background:#f4f8f8;color:#102b3b;font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif}
@@ -34,38 +34,51 @@ section {padding:24px 0 40px}
 code {padding:3px 7px;background:#e3eced;overflow-wrap:anywhere}
 #notice {color:#952d0b}
 @media(max-width:900px){.grid{grid-template-columns:1fr}nav{gap:8px 12px}nav strong{font-size:16px}nav a{font-size:14px}aside{padding:12px}button{font-size:15px}}
+aside {max-height:clamp(520px,54vw,670px);overflow:auto;scrollbar-width:thin}
+.modes {display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 16px}
+.modes a {padding:6px 14px;border-radius:7px;text-decoration:none;background:#e1eeed;font-weight:600}
+.modes a[aria-current] {color:white;background:#00695d}
+.modes a:hover {text-decoration:underline}
+@media(max-width:900px){aside{max-height:none}.modes a{font-size:14px;padding:7px 10px}}
 </style>
 </head>
 <body>
 <header><nav><strong><span>PinBridge</span>　对针</strong><a href="https://fngjuny.github.io/PinBridge/#scan">在线体验</a><a href="https://github.com/fngjuny/PinBridge">GitHub 源码</a></nav></header>
 <main>
-<h1>PinBridge 对针 · 让 AI 在 EDA 里找出六针 SPI</h1>
+<h1>PinBridge 对针 · 多模型配置与 AI Agent 引脚检查</h1>
 <p class="tag">#嘉立创EDA AI生态热身赛</p>
+<div class="modes"><a href="?v=agent" id="short">新版实测 · 01:46</a><a href="?v=full" id="full" aria-current="page">完整演示 · 04:02</a></div>
 <div class="grid">
 <div>
 <video controls playsinline preload="metadata" src="demo.mp4" poster="poster.jpg" aria-label="PinBridge 对针项目演示，中文字幕，无配音"></video>
 <div id="notice" role="status"></div>
-<div class="links"><span>03:01 · 中文字幕 · 无配音</span><a href="demo.mp4" download="PinBridge-Demo.mp4">下载 MP4</a><a href="https://raw.githubusercontent.com/fngjuny/PinBridge/main/docs/demo.mp4">备用视频</a></div>
+<div class="links"><span id="duration">04:02 · 中文字幕 · 无配音</span><a id="download" href="demo.mp4" download="PinBridge-Demo.mp4">下载 MP4</a><a id="backup" href="https://raw.githubusercontent.com/fngjuny/PinBridge/main/docs/demo.mp4">备用视频</a></div>
+<p>扩展面板录制于浏览器测试环境，等待时间已缩短。配置环节使用本机模拟服务和虚拟密钥。引脚分析实际调用 Codex，转接图由嘉立创 EDA 专业版回读并执行 DRC。</p>
 </div>
 <aside>
 <h2>跳转到演示片段</h2>
-<button data-t="0"><time>00:00</time>EDA 扩展，按中文目标寻找 SPI</button>
-<button data-t="12"><time>00:12</time>AI 选出 P2 → J9，核查换序</button>
-<button data-t="23"><time>00:23</time>EDA 回读 6/6，拦截电压冲突</button>
-<button data-t="39"><time>00:39</time>安装与配对方法</button>
-<button data-t="45"><time>00:45</time>直通线与四针直连</button>
-<button data-t="59"><time>00:59</time>重新压线后复核 SDA 和 SCL</button>
-<button data-t="86.4"><time>01:26</time>固定线缆，转接与断线定位</button>
-<button data-t="110.4"><time>01:50</time>供电冲突与缺参追问</button>
-<button data-t="130.6"><time>02:11</time>离线生成 8 针和 6 针转接图</button>
-<button data-t="160.7"><time>02:41</time>复现命令与离线验收</button>
-<button data-t="169.7"><time>02:50</time>完成情况与限制</button>
-<p>开头的扩展面板在浏览器测试环境中录制，使用公开示例、真实 Codex 和嘉立创 EDA 回读。编辑器内的安装、接口调用和面板打开另行验证。 已缩短操作等待。</p>
+<button data-t="0"><time>00:00</time>六针 SPI 能按脚号直连吗？</button>
+<button data-t="5"><time>00:05</time>扩展与本机 Agent 配对</button>
+<button data-t="12.27"><time>00:12</time>选择服务，填写地址与密钥</button>
+<button data-t="19.33"><time>00:19</time>处理 401，重新测试 JSON</button>
+<button data-t="34.33"><time>00:34</time>保存与切换两套配置</button>
+<button data-t="47.87"><time>00:48</time>Codex 读取公开示例的引脚摘要</button>
+<button data-t="61.6"><time>01:02</time>P2 → J9，逐针核对换序</button>
+<button data-t="75.47"><time>01:15</time>EDA 回读 6/6，查看转接图</button>
+<button data-t="88.93"><time>01:29</time>拦截 5 V 与 3.3 V 冲突</button>
+<button data-t="98.13"><time>01:38</time>复现步骤与限制</button>
+<button data-t="106.13"><time>01:46</time>四针直通线与直连</button>
+<button data-t="120.13"><time>02:00</time>重新压线后复核 SDA 和 SCL</button>
+<button data-t="147.53"><time>02:28</time>固定线缆，转接与断线定位</button>
+<button data-t="171.53"><time>02:52</time>供电冲突与缺参追问</button>
+<button data-t="191.73"><time>03:12</time>离线生成 8 针和 6 针转接图</button>
+<button data-t="221.83"><time>03:42</time>复现命令与离线验收</button>
+<button data-t="230.83"><time>03:51</time>完成情况与限制</button>
 </aside>
 </div>
 <section>
 <h2>自己跑一遍</h2>
-<p><a href="https://github.com/fngjuny/PinBridge/releases/download/v0.7.0-eda/PinBridge-Agent-Windows-x64.zip">下载 0.7.0 多模型版 Windows 完整包</a>，按<a href="https://github.com/fngjuny/PinBridge/blob/main/docs/extension.md">安装指南</a>导入 .eext，同时更新本机 Agent。可从右上角「模型设置」切换兼容服务。配对后，在示例中输入「只找六针 SPI」，预期选出 P2 → J9。</p>
+<p><a href="https://github.com/fngjuny/PinBridge/releases/download/v0.7.0-eda/PinBridge-Agent-Windows-x64.zip">下载 0.7.0 多模型版 Windows 完整包</a>，按<a href="https://github.com/fngjuny/PinBridge/blob/main/docs/extension.md">安装指南</a>导入 .eext，同时更新本机 Agent。配对后，选择「AI Agent · Codex」并确保已登录，或在「模型设置」中填写自己的服务地址、密钥和模型 ID。片中的本机端口和 demo-chat 仅供演示。选择内置示例，输入「只找六针 SPI，核对片选和时钟」，确认发送摘要后，预期选出 P2 → J9。</p>
 <p>安装 Node.js 22.2 或更高版本，解压<a href="https://github.com/fngjuny/PinBridge/archive/refs/heads/main.zip">源码 ZIP</a>，在含 package.json 的目录执行 <code>node tools/review.js</code>，预期显示 <strong>8/8 通过</strong>。离线检查使用示例快照和已导出的网表。重新运行 AI 和原理图 DRC 需要自行配置模型与嘉立创 EDA 专业版。</p>
 <p>工具可生成独立的转接原理图。请另行核实电气和机械兼容性，本项目未做实板通信测试。</p>
 <div class="links"><a href="https://github.com/fngjuny/PinBridge/blob/main/docs/验收.md">目标验收表</a><a href="https://github.com/fngjuny/PinBridge#可运行案例与预期结果">分案例命令和预期</a><a href="https://github.com/fngjuny/PinBridge/tree/main/evidence">实测记录</a></div>
@@ -73,12 +86,30 @@ code {padding:3px 7px;background:#e3eced;overflow-wrap:anywhere}
 </main>
 <script>
 const video=document.querySelector('video')
+if(new URLSearchParams(location.search).get('v')==='agent'){
+ const shortFile='agent-070.mp4'
+ video.src=shortFile
+ document.getElementById('duration').textContent='01:46 · 中文字幕 · 无配音'
+ const link=document.getElementById('download')
+ link.href=shortFile
+ link.download='PinBridge-Agent-0.7.0.mp4'
+ document.getElementById('backup').href='https://raw.githubusercontent.com/fngjuny/PinBridge/main/docs/'+shortFile
+ document.getElementById('full').removeAttribute('aria-current')
+ document.getElementById('short').setAttribute('aria-current','page')
+ for(const b of document.querySelectorAll('button[data-t]'))if(Number(b.dataset.t)>=106)b.remove()
+}
 const chapters=Array.from(document.querySelectorAll('button[data-t]'))
 const notice=document.getElementById('notice')
 function update(){
  const active=chapters.filter(b=>Number(b.dataset.t)<=video.currentTime).pop()
  for(const b of chapters) {
-   if (b===active) b.setAttribute('aria-current','true')
+   if (b===active) {
+     if(!b.hasAttribute('aria-current') && innerWidth>900){
+       const box=b.parentElement, y=b.getBoundingClientRect().top-box.getBoundingClientRect().top
+       if(y<0 || y+b.offsetHeight>box.clientHeight)box.scrollTop+=y-60
+     }
+     b.setAttribute('aria-current','true')
+   }
    else b.removeAttribute('aria-current')
  }
 }
