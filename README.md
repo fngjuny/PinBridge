@@ -6,6 +6,8 @@
 
 两块板上各有三个接口，哪一组是六针 SPI？PinBridge 读取网表，让模型按中文需求选择接口，再用本地规则逐针复核。公开样例中 P2 与 J9 的电源、地、数据线、时钟和片选都需换序。确认后生成独立转接原理图与双层 PCB，原工程保持不变。
 
+**[▶ 0.10.0 Codex 与本地 Qwen3 双模型对比 · 04:31](https://fngjuny.github.io/PinBridge/demo/?v=dual)** · [MP4](https://github.com/fngjuny/PinBridge/releases/download/v0.10.0-eda/dual-0100.mp4) · [中文字幕](https://github.com/fngjuny/PinBridge/releases/download/v0.10.0-eda/dual-0100.srt) · [校验清单](https://github.com/fngjuny/PinBridge/releases/download/v0.10.0-eda/SHA256SUMS-Dual-0100.txt) · [模型复现步骤](docs/models.md)
+
 **[▶ 0.10.0 AI Agent 自主决策与 DRC 自动修复 · 03:03](https://fngjuny.github.io/PinBridge/demo/?v=repair)** · [MP4](https://github.com/fngjuny/PinBridge/releases/download/v0.10.0-eda/agent-0100.mp4) · [中文字幕](https://github.com/fngjuny/PinBridge/releases/download/v0.10.0-eda/agent-0100.srt) · [断线复现包](https://github.com/fngjuny/PinBridge/releases/download/v0.10.0-eda/Demo-0100.zip) · [视频与样例校验](https://github.com/fngjuny/PinBridge/releases/download/v0.10.0-eda/SHA256SUMS-Video-0100.txt)
 
 **[▶ 0.9.0 原封装复用与 PCB 分层预览 · 02:17](https://fngjuny.github.io/PinBridge/demo/?v=pads)** · [四针复现样例](https://github.com/fngjuny/PinBridge/releases/download/v0.9.0-eda/Demo-090.zip) · [MP4](https://github.com/fngjuny/PinBridge/releases/download/v0.9.0-eda/pads-090.mp4) · [中文字幕](https://github.com/fngjuny/PinBridge/releases/download/v0.9.0-eda/pads-090.srt)

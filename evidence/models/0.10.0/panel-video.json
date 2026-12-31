@@ -1,0 +1,237 @@
+{
+  "version": "0.10.0",
+  "description": "浏览器测试环境中的扩展面板操作。两次使用相同公开样例，提问措辞略有不同。故障仅注入生成副本，本机 Agent 按基准修复，未做实板测试。",
+  "samples": [
+    {
+      "file": "examples/mainboard/mainboard.enet",
+      "sha256": "92692cd9c13bc976cf1bc9cc281dd8f79906d14464e7cf67a61d858447d032f5"
+    },
+    {
+      "file": "examples/expansion/expansion.enet",
+      "sha256": "9889ccf295966319a84624c8d2abf82e82030876088f41393820cffd3485e5fa"
+    }
+  ],
+  "codexReplay": {
+    "capturedAt": "2026-12-31T11:08:00.950Z",
+    "model": "gpt-6.3-astra",
+    "goal": "为六针 SPI 选择接线方案，核对片选和时钟。",
+    "focus": {
+      "left": "P2",
+      "right": "J9",
+      "reason": "符合六针 SPI 接线需求。A 板 P2 的 6 脚 CS 对应 B 板 J9 的 5 脚 CS，P2 的 5 脚 SCK 对应 J9 的 6 脚 SCK。其余对应为 MOSI 3→4、MISO 4→3、GND 1→2、3V3 2→1。两端供电标注一致，主从角色及供电方向仍待确认。"
+    },
+    "proposedConnectors": [
+      [
+        "A",
+        "J1"
+      ],
+      [
+        "A",
+        "P2"
+      ],
+      [
+        "A",
+        "CN3"
+      ],
+      [
+        "B",
+        "CN8"
+      ],
+      [
+        "B",
+        "J9"
+      ],
+      [
+        "B",
+        "P10"
+      ]
+    ],
+    "turns": [
+      {
+        "message": "两块板不能改，允许重新压线，请按已核对的针序规划换线。",
+        "source": "codex",
+        "limits": {
+          "rewire": true,
+          "adapter": true
+        },
+        "action": "REWIRE",
+        "reason": "两块板保持不变，允许重新压线，按已核对的针序换线，重点核对片选和时钟。"
+      },
+      {
+        "message": "两端线缆已灌胶，禁止换线。保留两块原板，请生成独立转接板。",
+        "source": "codex",
+        "limits": {
+          "rewire": false,
+          "adapter": true
+        },
+        "action": "ADAPTER",
+        "reason": "两端线缆已灌胶，禁止换线。保留原板，生成独立转接板工程，核对片选和时钟映射。"
+      }
+    ],
+    "order": [
+      2,
+      1,
+      4,
+      3,
+      6,
+      5
+    ],
+    "readback": {
+      "source": "eda",
+      "paths": 6,
+      "schematicDrc": true,
+      "pcbDrc": true,
+      "pads": 12,
+      "tracks": 18
+    },
+    "repair": {
+      "before": {
+        "ok": false,
+        "paths": 5,
+        "total": 6,
+        "issues": [
+          "SCK J1.5 → J2.6 错接、断开、改名或并网"
+        ],
+        "copper": false,
+        "schematicDrc": false,
+        "pcbDrc": false,
+        "rules": [
+          "SHOWDANDLING",
+          "CHECKFLOATPIN",
+          "PCB_DRC"
+        ]
+      },
+      "after": {
+        "ok": true,
+        "paths": 6,
+        "total": 6,
+        "issues": [],
+        "copper": true,
+        "schematicDrc": true,
+        "pcbDrc": true,
+        "rules": []
+      },
+      "accepted": true,
+      "changes": [
+        {
+          "file": "page",
+          "net": "PB_05_SCK",
+          "action": "EXTEND_LINE"
+        },
+        {
+          "file": "pcb",
+          "net": "PB_01_GND",
+          "action": "RESTORE_LINE"
+        }
+      ]
+    }
+  },
+  "localQwen": {
+    "template": "policy.jinja",
+    "test": "连接成功 · JSON 输出通过 · 851 ms。点「保存并使用」应用此配置。",
+    "firstScan": "AI 目标 · Qwen3-4B-Instruct-2507-Q4_K_M　J1.3 → J9.4",
+    "selection": "首次未命中接口，重启推理服务后以相同输入复扫。",
+    "capturedAt": "2026-12-31T11:44:26.751Z",
+    "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+    "goal": "只找六针 SPI，核对片选和时钟",
+    "focus": {
+      "left": "P2",
+      "right": "J9",
+      "reason": "SPI片选与时钟匹配"
+    },
+    "proposedConnectors": [
+      [
+        "A",
+        "J1"
+      ],
+      [
+        "A",
+        "P2"
+      ],
+      [
+        "B",
+        "J9"
+      ]
+    ],
+    "turns": [
+      {
+        "message": "两块板不能改，线缆允许重新压线，优先换线。",
+        "source": "api",
+        "limits": {
+          "rewire": true,
+          "adapter": true
+        },
+        "action": "REWIRE",
+        "reason": "根据请求，允许重压线且优先换线，符合只找六针SPI、核对片选和时钟的目标，两块板不改，线缆可重压线。"
+      },
+      {
+        "message": "两端线缆都已经灌胶了，不能改线。允许生成独立转接板，保留两块原板。",
+        "source": "api",
+        "limits": {
+          "rewire": false,
+          "adapter": true
+        },
+        "action": "ADAPTER",
+        "reason": "线缆已灌胶无法改线，只能生成独立转接板以满足六针SPI片选和时钟核对需求。"
+      }
+    ],
+    "order": [
+      2,
+      1,
+      4,
+      3,
+      6,
+      5
+    ],
+    "readback": {
+      "source": "eda",
+      "paths": 6,
+      "schematicDrc": true,
+      "pcbDrc": true,
+      "pads": 12,
+      "tracks": 18
+    },
+    "repair": {
+      "before": {
+        "ok": false,
+        "paths": 5,
+        "total": 6,
+        "issues": [
+          "SCK J1.5 → J2.6 错接、断开、改名或并网"
+        ],
+        "copper": false,
+        "schematicDrc": false,
+        "pcbDrc": false,
+        "rules": [
+          "SHOWDANDLING",
+          "CHECKFLOATPIN",
+          "PCB_DRC"
+        ]
+      },
+      "after": {
+        "ok": true,
+        "paths": 6,
+        "total": 6,
+        "issues": [],
+        "copper": true,
+        "schematicDrc": true,
+        "pcbDrc": true,
+        "rules": []
+      },
+      "accepted": true,
+      "changes": [
+        {
+          "file": "page",
+          "net": "PB_05_SCK",
+          "action": "EXTEND_LINE"
+        },
+        {
+          "file": "pcb",
+          "net": "PB_01_GND",
+          "action": "RESTORE_LINE"
+        }
+      ]
+    },
+    "changedNet": "PASS 未导出修复副本 · 发现基准外变更，请人工复核。只允许恢复缺失或缩短的原线段与缺失过孔"
+  }
+}
