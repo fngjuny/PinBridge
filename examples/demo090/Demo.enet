@@ -1,0 +1,108 @@
+{
+  "components": {
+    "component1": {
+      "props": {
+        "Designator": "J1",
+        "Name": "HDR-M-4P",
+        "Footprint": "dda0900000000001",
+        "FootprintName": "HDR-M-4P"
+      },
+      "pinInfoMap": {
+        "1": {
+          "net": "GND",
+          "name": ""
+        },
+        "2": {
+          "net": "IO7",
+          "name": ""
+        },
+        "3": {
+          "net": "IO12",
+          "name": ""
+        },
+        "4": {
+          "net": "3V3",
+          "name": ""
+        }
+      }
+    },
+    "component2": {
+      "props": {
+        "Designator": "J2",
+        "Name": "POGO-4P",
+        "Footprint": "dda0900000000002",
+        "FootprintName": "POGO-4P"
+      },
+      "pinInfoMap": {
+        "1": {
+          "net": "3V3",
+          "name": ""
+        },
+        "2": {
+          "net": "GPIO12",
+          "name": ""
+        },
+        "3": {
+          "net": "GPIO7",
+          "name": ""
+        },
+        "4": {
+          "net": "GND",
+          "name": ""
+        }
+      }
+    },
+    "component3": {
+      "props": {
+        "Designator": "J3",
+        "Name": "HDR-F-4P",
+        "Footprint": "dda0900000000003",
+        "FootprintName": "HDR-F-4P"
+      },
+      "pinInfoMap": {
+        "1": {
+          "net": "SCK",
+          "name": ""
+        },
+        "2": {
+          "net": "MOSI",
+          "name": ""
+        },
+        "3": {
+          "net": "MISO",
+          "name": ""
+        },
+        "4": {
+          "net": "CS",
+          "name": ""
+        }
+      }
+    },
+    "component4": {
+      "props": {
+        "Designator": "FPC1",
+        "Name": "FPC-4P",
+        "Footprint": "dda0900000000004",
+        "FootprintName": "FPC-4P"
+      },
+      "pinInfoMap": {
+        "1": {
+          "net": "SCK",
+          "name": ""
+        },
+        "2": {
+          "net": "MOSI",
+          "name": ""
+        },
+        "3": {
+          "net": "MISO",
+          "name": ""
+        },
+        "4": {
+          "net": "CS",
+          "name": ""
+        }
+      }
+    }
+  }
+}

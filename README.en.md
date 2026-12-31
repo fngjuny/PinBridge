@@ -8,7 +8,7 @@ PinBridge compares connectors across two boards. An optional model selects candi
 
 ## Try the six-pin example
 
-1. Download the [0.9.0 extension and Windows Agent](https://github.com/fngjuny/PinBridge/releases/download/v0.9.0-eda/PinBridge-Agent-Windows-x64.zip). Extract it, import the .eext file into JLCEDA Pro, and open PinBridge from a schematic. The separate [desktop EXE](https://github.com/fngjuny/PinBridge/releases/tag/v0.5.0) is still at 0.5.0 and unsigned.
+1. Download the [0.9.1 extension and Windows Agent](https://github.com/fngjuny/PinBridge/releases/download/v0.9.1-eda/PinBridge-Agent-Windows-x64.zip). Extract it, import the .eext file into JLCEDA Pro, and open PinBridge from a schematic. The separate [desktop EXE](https://github.com/fngjuny/PinBridge/releases/tag/v0.5.0) is still at 0.5.0 and unsigned.
 2. Select the built-in sample and run local rules. AI is optional. To enable it, allow external interactions, run Start-Agent.cmd and pair the extension. Choose a signed-in Codex CLI or configure an OpenAI-compatible endpoint. Review [what leaves the machine](SECURITY.md) before enabling AI.
 3. Ask for the six-pin SPI pair. Confirm that P2 pins 1 to 6 map to J9 pins 2, 1, 4, 3, 6, 5. CN3 and P10 have conflicting supply labels and must be blocked.
 

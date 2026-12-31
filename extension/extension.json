@@ -3,7 +3,7 @@
   "uuid": "4ffa0598e6b1497da2cd82435b24af05",
   "displayName": "PinBridge 对针",
   "description": "从当前原理图追踪跨板接口，按中文需求核对引脚并生成独立转接工程。",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "publisher": "fngjuny",
   "engines": {
     "eda": "^4.1.0"

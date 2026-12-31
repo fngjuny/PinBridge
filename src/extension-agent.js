@@ -81,7 +81,7 @@ module.exports={companion,selectPair}
 if(require.main===module){
  const {server,secret}=companion()
  server.listen(0,'127.0.0.1',()=>{
-  console.log('PinBridge 对针  /  EDA 本机 Agent 0.9.0 · 实际封装与 PCB 预览')
+  console.log('PinBridge 对针  /  EDA 本机 Agent 0.9.1 · 实际封装与 PCB 预览')
   console.log('将下方配对码粘贴到 EDA 扩展中，仅本次启动有效。请勿分享。')
   console.log('\n'+server.address().port+'-'+secret+'\n')
   console.log('只监听本机。AI 分析会将需求和器件引脚摘要发送给所选模型。按 Ctrl+C 退出。')

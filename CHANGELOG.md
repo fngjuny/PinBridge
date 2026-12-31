@@ -1,5 +1,10 @@
 # 更新记录
 
+## [0.9.1](https://github.com/fngjuny/PinBridge/releases/tag/v0.9.1-eda) · 评审复现
+
+- 加入四针封装、模拟诊断、焊盘与铜线回读证据，并纳入自动回归。
+- 增加同输入的模型验证命令，记录源码提交与网表摘要，修正 DRC 风险分级和封装文档。
+
 ## [0.9.0](https://github.com/fngjuny/PinBridge/releases/tag/v0.9.0-eda) · EDA 预览
 
 - 支持从工程库或同版 PCB 读取原封装，识别磁吸、FPC / FFC、排针和排母。满足条件的单排焊盘可以复用。

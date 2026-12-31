@@ -158,7 +158,7 @@ el('settings').onsubmit=event=>{
    note(isAI()?'Agent 正在追踪同网引脚、选择目标。随后由本地规则复核。':'正在本机核对接口…')
    const configured=value('engine')==='api'
    const reply=await bridge({action:configured?'scan-profile':'scan',profileId:configured?selectedProfile:undefined,inputs:inputs.map(({net,drc,violations,footprints,native})=>({net,drc,violations,footprints,native})),engine:value('engine')==='env'?'api':value('engine'),goal:value('goal'),consent:el('agree').checked})
-   if(reply.protocol!==9)throw Error('请同时更新本机 Agent 到 0.9.0')
+   if(reply.protocol!==9)throw Error('请同时更新本机 Agent 到 0.9.1')
    ticket=reply.ticket
    report=reply.report
    show(reply.index)

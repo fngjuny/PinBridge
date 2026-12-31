@@ -1,0 +1,34 @@
+{
+  "warnings": [
+    {
+      "type": "warn",
+      "rule": "ATTRMATCHCODE",
+      "primitives": [
+        {
+          "designator": "J1"
+        }
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "type": "warn",
+      "rule": "ATTRMATCHCODE",
+      "primitives": [
+        {
+          "designator": "J1"
+        }
+      ]
+    },
+    {
+      "type": "error",
+      "rule": "CHECKFLOATPIN",
+      "primitives": [
+        {
+          "designator": "J2",
+          "name": "3"
+        }
+      ]
+    }
+  ]
+}

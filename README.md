@@ -12,12 +12,14 @@
 
 **0.9.0 新增** [原封装复用和分层预览](docs/pcb.md)。可识别排针、排母、磁吸和 FPC / FFC，按目标接口展示源图风险，支持 IO 与 GPIO 编号匹配。附加固定脚或非单排封装仅供检查。
 
+**评审入口**　[立项 A–E 与真实 Agent 完整演示](https://fngjuny.github.io/PinBridge/demo/) · [目标与断线复验](docs/验收.md#立项目标与扩展场景) · [四针复现文件](examples/demo090) · [模型对照命令](docs/models.md)
+
 ## 选择版本
 
 |用途|版本与入口|
 |---|---|
-|在 EDA 使用 AI|**0.9.0** · [EDA 预览版 v0.9.0-eda](https://github.com/fngjuny/PinBridge/releases/tag/v0.9.0-eda) · [Windows 扩展与 Agent 完整包](https://github.com/fngjuny/PinBridge/releases/download/v0.9.0-eda/PinBridge-Agent-Windows-x64.zip) · [校验清单](https://github.com/fngjuny/PinBridge/releases/download/v0.9.0-eda/SHA256SUMS-Agent.txt)|
-|只试离线规则|[直接打开网页版](https://fngjuny.github.io/PinBridge/#scan) · [单独下载 0.9.0 扩展](https://github.com/fngjuny/PinBridge/releases/download/v0.9.0-eda/PinBridge-0.9.0.eext)|
+|在 EDA 使用 AI|**0.9.1** · [EDA 预览版 v0.9.1-eda](https://github.com/fngjuny/PinBridge/releases/tag/v0.9.1-eda) · [Windows 扩展与 Agent 完整包](https://github.com/fngjuny/PinBridge/releases/download/v0.9.1-eda/PinBridge-Agent-Windows-x64.zip) · [校验清单](https://github.com/fngjuny/PinBridge/releases/download/v0.9.1-eda/SHA256SUMS-Agent.txt)|
+|只试离线规则|[直接打开网页版](https://fngjuny.github.io/PinBridge/#scan) · [单独下载 0.9.1 扩展](https://github.com/fngjuny/PinBridge/releases/download/v0.9.1-eda/PinBridge-0.9.1.eext)|
 |独立 Windows 桌面程序|[0.5.0 稳定版 EXE](https://github.com/fngjuny/PinBridge/releases/download/v0.5.0/PinBridge.exe) · [校验清单](https://github.com/fngjuny/PinBridge/releases/download/v0.5.0/SHA256SUMS.txt) · [尚无正式签名](docs/signing.md)|
 
 **没有实板也可以试。** 在网页版选内置示例，点击「开始识别与匹配」，选择 P2 → J9，生成原理图与 PCB。解压工程包后打开 `board-check.html`，选择「模拟 · 断路」查看故障位置。演练不会计为实测。
@@ -26,7 +28,7 @@
 
 ## 在 EDA 中检查六针 SPI
 
-1. 完整解压 Windows 包，在嘉立创 EDA 专业版导入 `PinBridge-0.9.0.eext`。启用扩展，打开原理图中的「PinBridge 对针」。从旧版升级时请同时更新本机 Agent。
+1. 完整解压 Windows 包，在嘉立创 EDA 专业版导入 `PinBridge-0.9.1.eext`。启用扩展，打开原理图中的「PinBridge 对针」。从旧版升级时请同时更新本机 Agent。
 2. 选择「内置示例」。离线规则可直接分析。使用 AI 时开启扩展外部交互，运行 `Start-Agent.cmd` 并配对。选择已登录的 Codex，或在「模型设置」填写服务、密钥和模型 ID，测试后保存。
 3. 输入「只找六针 SPI，核对片选和时钟」。确认有权发送引脚摘要，再点击分析。预期选中 **P2 → J9**，针序为 **2、1、4、3、6、5**。核对后可生成独立工程。对比 CN3 → P10，5 V 和 3.3 V 标注冲突会拦截生成。
 
@@ -38,6 +40,7 @@
 
 ```sh
 node tools/review.js
+node examples/demo090/check-demo.cjs
 node --test
 ```
 
