@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PinBridge 对针 · 多模型配置与 AI Agent 引脚检查</title>
-<meta name="description" content="#嘉立创EDA AI生态热身赛 演示双层 PCB 自动生成、通断验收、多模型配置、401 排查、Codex 引脚检查、六针转接图回读和电压冲突拦截。">
+<meta name="description" content="#嘉立创EDA AI生态热身赛 演示原封装复用、IO 与 GPIO 匹配、分层预览、双层 PCB 自动生成、通断验收、多模型配置、401 排查、Codex 引脚检查、六针转接图回读和电压冲突拦截。">
 <style>
 * {box-sizing:border-box}
 body {margin:0;background:#f4f8f8;color:#102b3b;font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif}
@@ -47,11 +47,11 @@ aside {max-height:clamp(520px,54vw,670px);overflow:auto;scrollbar-width:thin}
 <main>
 <h1>PinBridge 对针 · 多模型配置与 AI Agent 引脚检查</h1>
 <p class="tag">#嘉立创EDA AI生态热身赛</p>
-<div class="modes"><a href="?v=pcb" id="pcb">PCB 与通断验收 · 02:22</a><a href="?v=agent" id="short">多模型 · 01:46</a><a href="?v=full" id="full" aria-current="page">完整演示 · 04:02</a></div>
+<div class="modes"><a href="?v=pads" id="pads">0.9.0 原封装与分层预览 · 02:17</a><a href="?v=pcb" id="pcb">PCB 与通断验收 · 02:22</a><a href="?v=agent" id="short">多模型 · 01:46</a><a href="?v=full" id="full" aria-current="page">完整演示 · 04:02</a></div>
 <div class="grid">
 <div>
 <video controls playsinline preload="metadata" aria-label="PinBridge 对针项目演示，中文字幕，无配音"></video>
-<noscript><p>可直接播放<a href="pcb-080.mp4">PCB 验收</a>、<a href="agent-070.mp4">多模型</a>或<a href="demo.mp4">完整演示</a>。</p></noscript>
+<noscript><p>可直接播放<a href="pads-090.mp4">封装与预览</a>、<a href="pcb-080.mp4">PCB 验收</a>、<a href="agent-070.mp4">多模型</a>或<a href="demo.mp4">完整演示</a>。</p></noscript>
 <div id="notice" role="status"></div>
 <div class="links"><span id="duration">04:02 · 中文字幕 · 无配音</span><a id="download" href="demo.mp4" download="PinBridge-Demo.mp4">下载 MP4</a><a id="backup" href="https://github.com/fngjuny/PinBridge/releases/download/v0.7.0-eda/demo.mp4">备用视频</a></div>
 <p id="context">扩展面板录制于浏览器测试环境，等待时间已缩短。配置环节使用本机模拟服务和虚拟密钥。引脚分析实际调用 Codex，转接图由嘉立创 EDA 专业版回读并执行 DRC。</p>
@@ -77,6 +77,26 @@ aside {max-height:clamp(520px,54vw,670px);overflow:auto;scrollbar-width:thin}
 <button data-t="230.83"><time>03:51</time>完成情况与限制</button>
 </aside>
 </div>
+<template id="padsChapters">
+<h2>跳转到演示片段</h2>
+<button data-t="0"><time>00:00</time>四针相同，脚序相反</button>
+<button data-t="6"><time>00:06</time>导入网表与封装库</button>
+<button data-t="23"><time>00:23</time>排母与 FPC 的限制</button>
+<button data-t="40"><time>00:40</time>排针与磁吸座的原封装</button>
+<button data-t="49"><time>00:49</time>IO 与 GPIO 逐针核对</button>
+<button data-t="62"><time>01:02</time>生成双层板与 EDA 回读</button>
+<button data-t="74"><time>01:14</time>顶层、底层与过孔</button>
+<button data-t="89"><time>01:29</time>高亮单条网络</button>
+<button data-t="102"><time>01:42</time>保存独立工程</button>
+<button data-t="112"><time>01:52</time>源图错误与警告分级</button>
+<button data-t="129"><time>02:09</time>复现方法与限制</button>
+</template>
+<section id="padsGuide" hidden>
+<h2>复现四针换序</h2>
+<p>解压<a href="https://github.com/fngjuny/PinBridge/releases/download/v0.9.0-eda/PinBridge-Agent-Windows-x64.zip">0.9.0 Windows 完整包</a>，导入扩展并运行 Start-Agent.cmd。下载<a href="https://github.com/fngjuny/PinBridge/releases/download/v0.9.0-eda/Demo-090.zip">四针样例</a>并解压，在扩展中同时选择 Demo.enet 与 Pads.epcb2。选择「本机 Agent · 仅规则与 DRC」，配对后读取。</p>
+<p>先选 J3 → FPC1，查看非单排焊盘拦截。再选 J1 → J2，核对 1→4、2→3、3→2、4→1，生成后切换图层和网络。样例内附诊断测试脚本。演示封装不可直接用于打样。</p>
+<div class="links"><a href="https://github.com/fngjuny/PinBridge/releases/download/v0.9.0-eda/pads-090.srt">下载中文字幕</a><a href="https://github.com/fngjuny/PinBridge/blob/main/docs/pcb.md">支持范围</a><a href="https://github.com/fngjuny/PinBridge/releases/tag/v0.9.0-eda">版本与校验文件</a></div>
+</section>
 <template id="pcbChapters">
 <h2>跳转到演示片段</h2>
 <button data-t="0"><time>00:00</time>六针 SPI 转接板</button>
@@ -109,7 +129,23 @@ aside {max-height:clamp(520px,54vw,670px);overflow:auto;scrollbar-width:thin}
 const video=document.querySelector('video')
 const mode=new URLSearchParams(location.search).get('v')
 video.poster=mode==='pcb'?'pcb-080.jpg':'poster.jpg'
-if(mode==='pcb'){
+if(mode==='pads'){
+ document.title=document.querySelector('h1').textContent='PinBridge 0.9.0 · 原封装复用与 PCB 分层预览'
+ video.poster='pads-090.jpg'
+ video.src='pads-090.mp4'
+ video.setAttribute('aria-label',document.title+'，中文字幕，无配音')
+ document.getElementById('duration').textContent='02:17 · 中文字幕 · 无配音'
+ const link=document.getElementById('download')
+ link.href='pads-090.mp4'
+ link.download='PinBridge-0.9.0.mp4'
+ document.getElementById('backup').href='https://github.com/fngjuny/PinBridge/releases/download/v0.9.0-eda/pads-090.mp4'
+ document.getElementById('full').removeAttribute('aria-current')
+ document.getElementById('pads').setAttribute('aria-current','page')
+ document.getElementById('chapters').replaceChildren(document.getElementById('padsChapters').content.cloneNode(true))
+ document.getElementById('legacyGuide').hidden=true
+ document.getElementById('padsGuide').hidden=false
+ document.getElementById('context').textContent='扩展面板录制于浏览器测试环境，使用合成样例和本机 Agent 规则模式，操作截屏经剪辑并缩短等待。转接工程由嘉立创 EDA 实际回读并执行 DRC。01:52 起使用模拟源图诊断，展示错误拦截和属性警告。未调用模型，未做实板验证。'
+}else if(mode==='pcb'){
  document.title=document.querySelector('h1').textContent='PinBridge 0.8.0 · 自动生成 PCB 与通断验收'
  video.src='pcb-080.mp4'
  video.setAttribute('aria-label',document.title+'，中文字幕，无配音')

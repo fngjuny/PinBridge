@@ -1,5 +1,7 @@
 # 生成双层转接板，检查每一对焊盘
 
+[观看 0.9.0 原封装与分层预览 · 02:17](https://fngjuny.github.io/PinBridge/demo/?v=pads) · [下载四针样例](https://github.com/fngjuny/PinBridge/releases/download/v0.9.0-eda/Demo-090.zip)
+
 [观看 0.8.0 实操视频 · 02:22](https://fngjuny.github.io/PinBridge/demo/?v=pcb) · [下载 MP4](https://github.com/fngjuny/PinBridge/releases/download/v0.8.0-eda/pcb-080.mp4) · [章节与字幕](视频简介.md)
 
 ## 先用公开样例演练
