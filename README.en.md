@@ -10,6 +10,8 @@ PinBridge compares connectors across two boards. An optional model selects candi
 
 In 0.10.0, follow-up constraints can narrow the permitted wiring options. Explicit opt-in enables an automatic adapter build for one turn. To reproduce recovery, run `node tools/repair-demo.js` from source. Add `--live` with JLCEDA Pro configured to check the faulty and restored copies. Recovery only restores missing or shortened traces and missing vias from the generated baseline. [Public test evidence](docs/验收.md).
 
+[0.10.0 model comparison](docs/models.md) · [Raw evidence](evidence/models/0.10.0). Codex and local Qwen3-4B-Instruct-2507 both selected P2 → J9 in full mode. The local checks confirmed all six paths and both EDA DRC results. Qwen3 needed a server-side template on this CPU. The default run timed out.
+
 ## Try the six-pin example
 
 1. Download the [0.10.0 extension and Windows Agent](https://github.com/fngjuny/PinBridge/releases/download/v0.10.0-eda/PinBridge-Agent-Windows-x64.zip). Extract it, import the .eext file into JLCEDA Pro, and open PinBridge from a schematic. The separate [desktop EXE](https://github.com/fngjuny/PinBridge/releases/tag/v0.5.0) is still at 0.5.0 and unsigned.

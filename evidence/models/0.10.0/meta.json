@@ -1,0 +1,76 @@
+{
+  "product": "PinBridge 0.10.0",
+  "commit": "4646c84424488baf6a115efe46bfcd074efba51a",
+  "platform": "Windows x64",
+  "node": "26.15.0",
+  "eda": "嘉立创 EDA 专业版 4.1.140.8cc86230",
+  "comparison": "same application, two netlists, goal and acceptance checks; provider-specific inference settings",
+  "inputs": "Full schematic summaries (PB_FOCUS_ONLY=0 for API)",
+  "runtime": {
+    "name": "llama.cpp b13815 Windows x64 CPU",
+    "sha256": "ad7a9851f94ed5a7ce5166049c6e4dd4a1252a1c7476b9d65688fd9dbc9c9043",
+    "temperature": 0,
+    "seed": 42,
+    "parallel": 1
+  },
+  "codex": {
+    "provider": "OpenAI",
+    "model": "gpt-6.3-astra",
+    "cli": "v0.180.0-alpha.5.1",
+    "command": "node tools/prove-agent.js codex --live",
+    "record": "codex.json"
+  },
+  "qwen3": {
+    "developer": "Qwen (Alibaba)",
+    "model": "Qwen3-4B-Instruct-2507",
+    "alias": "Qwen3-4B-Instruct-2507-Q4_K_M",
+    "quantizedBy": "Unsloth",
+    "weights": "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/a06e946bb6b655725eafa393f4a9745d460374c9/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+    "sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+    "context": 8192,
+    "threads": 6,
+    "command": "node tools/prove-agent.js api --live",
+    "runs": [
+      {
+        "record": "qwen3-default.json",
+        "template": "GGUF default",
+        "note": "100 s model timeout, no EDA run"
+      },
+      {
+        "record": "qwen3.json",
+        "template": "schema.jinja",
+        "note": "Full mode, application validated mapping and EDA readback"
+      }
+    ],
+    "multiTurn": {
+      "command": "node evidence/models/0.10.0/replay.cjs",
+      "input": "evidence/agent100/decision.json (goal and messages only)",
+      "runs": [
+        {
+          "record": "dialogue-stop.json",
+          "template": "schema.jinja",
+          "outcome": "REWIRE -> STOP"
+        },
+        {
+          "record": "dialogue-ask.json",
+          "template": "permissions.jinja",
+          "outcome": "REWIRE -> ASK"
+        },
+        {
+          "record": "conversation.json",
+          "template": "policy.jinja",
+          "outcome": "REWIRE -> ADAPTER, EDA build and repair passed"
+        }
+      ]
+    }
+  },
+  "qwen25": {
+    "model": "Qwen2.5-1.5B-Instruct",
+    "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+    "context": 4096,
+    "threads": 5,
+    "command": "node tools/prove-agent.js api",
+    "record": "qwen25.json",
+    "note": "Invalid focus response, no EDA run, excluded from passes"
+  }
+}

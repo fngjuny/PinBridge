@@ -1,0 +1,36 @@
+{
+  "version": "0.10.0",
+  "date": "2026-12-31T11:24:16.486Z",
+  "engine": "api",
+  "live": false,
+  "goal": "只找六针 SPI，核对片选和时钟",
+  "mode": "full",
+  "expected": {
+    "pair": [
+      "P2",
+      "J9"
+    ],
+    "order": [
+      2,
+      1,
+      4,
+      3,
+      6,
+      5
+    ],
+    "conflict": "BLOCK"
+  },
+  "samples": [
+    {
+      "file": "examples/mainboard/mainboard.enet",
+      "sha256": "92692cd9c13bc976cf1bc9cc281dd8f79906d14464e7cf67a61d858447d032f5"
+    },
+    {
+      "file": "examples/expansion/expansion.enet",
+      "sha256": "9889ccf295966319a84624c8d2abf82e82030876088f41393820cffd3485e5fa"
+    }
+  ],
+  "build": "4646c84424488baf6a115efe46bfcd074efba51a",
+  "ok": false,
+  "failure": "invalid-output"
+}

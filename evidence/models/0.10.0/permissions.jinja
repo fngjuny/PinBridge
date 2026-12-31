@@ -1,0 +1,17 @@
+{# PinBridge full scan field names from src/scan.js. No fixture IDs or routing answers. #}
+{%- for m in messages -%}
+{{- '<|im_start|>' + m.role + '\n' + m.content -}}
+{%- if m.role == 'system' and 'connectors' in m.content and 'focus' in m.content -%}
+{{- '\n返回一个 JSON 对象。不要缩进或换行。每条理由简明，不超过十二个字。严格遵守下面的字段名及类型，使用数据中的真实值，不要返回类型描述。\n' -}}
+{{- 'connectors: Array<{board:"A"|"B",ref:string,reason:string}>；ref 为器件位号。\n' -}}
+{{- 'pins: Array<{board:"A"|"B",ref:string,pin:string,role:string,reason:string}>；pin 为字符串脚号；role 只能取 SDA,SCL,TX,RX,MOSI,MISO,CS,SCK,INT,RESET,SWDIO,SWCLK,CANH,CANL,USB_DP,USB_DM,CLK,EN,PWM,GND,POWER,AGND,DGND；只填有证据的模糊网络，可为空数组。\n' -}}
+{{- 'pairs: Array<{left:string,right:string,reason:string}>；left 与 right 分别是两端位号。\n' -}}
+{{- 'focus: {left:string,right:string,reason:string}；根据用户目标匹配接口，仅填位号和理由。\n' -}}
+{%- elif m.role == 'system' and 'action' in m.content and 'rewire' in m.content and 'adapter' in m.content -%}
+{{- '\n字段说明：rewire 与 adapter 是两个独立权限。前者仅表示能否修改线缆，后者仅表示能否添加独立的无源板。保留原板与新增独立板可以同时成立。逐项理解 request 相对于 history 的更新，未取消的权限仍有效，且不得放宽 limits。最后才选择满足权限及当前请求的动作。' -}}
+{%- endif -%}
+{{- '<|im_end|>\n' -}}
+{%- endfor -%}
+{%- if add_generation_prompt -%}
+{{- '<|im_start|>assistant\n' -}}
+{%- endif -%}

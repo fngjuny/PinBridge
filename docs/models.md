@@ -1,5 +1,82 @@
 # 模型兼容矩阵
 
+## 0.10.0 模型对照
+
+[原始记录和核验脚本](../evidence/models/0.10.0) · [本版复现方法](#复现方法)
+
+两家模型使用相同代码、输入网表、中文目标和本地验收条件。应用使用完整摘要模式，未启用仅选候选。推理端各自使用适配的输出格式。计入的是 OpenAI 和 Qwen 两家，llama.cpp 是推理工具，Unsloth 提供量化文件。
+
+|模型与配置|目标、针序与冲突|独立转接工程|结果|
+|---|---|---|---|
+|OpenAI gpt-6.3-astra · Codex CLI v0.180.0-alpha.5.1|P2 → J9，2 1 4 3 6 5，BLOCK|6/6，原理图与 PCB DRC 通过|[通过](../evidence/models/0.10.0/codex.json)|
+|Qwen3-4B-Instruct-2507 · 本地 Q4_K_M，使用字段模板|同上|6/6，原理图与 PCB DRC 通过|[通过](../evidence/models/0.10.0/qwen3.json)|
+|同一 Qwen3 权重，默认模板|本机 CPU 在 100 秒内未返回完整结果|未进入建板|[超时](../evidence/models/0.10.0/qwen3-default.json)|
+|Qwen2.5-1.5B-Instruct · 本地 Q4_K_M，默认模板|目标接口或理由缺失，未通过结构校验|未执行 EDA|[未通过](../evidence/models/0.10.0/qwen25.json)|
+
+Qwen3 测试通过本机 Chat Completions 服务进行，不能据此认定通义千问云端已验证。与 Codex 原生结构化输出不同，本版兼容 API 请求只指定 JSON 对象。为减少重复输出和错误字段，本机服务加载 [schema.jinja](../evidence/models/0.10.0/schema.jinja)，补充 `src/scan.js` 声明的字段、类型和简洁输出要求。模板不包含测试位号、目标针序或验收结论。保留应用的 100 秒请求超时和全部原校验。早期 1.5B 在几种字段说明下也曾选错目标，未纳入通过数。
+
+## 0.10.0 同版实测环境
+
+两份输入均为仓库公开示例 `examples/mainboard/mainboard.enet` 与 `examples/expansion/expansion.enet`。用 [4646c84](https://github.com/fngjuny/PinBridge/commit/4646c84424488baf6a115efe46bfcd074efba51a) 测试。与 [0.10.0 标签](https://github.com/fngjuny/PinBridge/releases/tag/v0.10.0-eda) 之间只有说明文档变化。运行记录中的 samples 字段列出原始网表的 SHA-256。公开的测试脚本和记录随本次文档提交补充，复跑时 build 为本地实际提交号。
+
+Windows x64、Node.js 26.15.0、嘉立创 EDA 专业版 4.1.140。真实回读需要本机安装并启用 CLI。公开输入已有网表，源板未在该命令中重新执行 DRC。模型负责读取整图摘要、给出目标，软件根据原始网络复算映射、拦截电压冲突、生成独立工程并调用 EDA。通过条件为目标 P2 → J9、右侧针序 2 1 4 3 6 5、CN3 → P10 被拦截、回读 6/6、12 个焊盘、18 段铜线及两项 DRC 均通过。该单样例结果不代表任意电路和任意模型均可复现。
+
+### 复现方法
+
+在最新源码根目录使用 PowerShell。已保存的记录可直接离线核对。实时验证 Codex 需已登录，可能消耗额度。
+
+```powershell
+node evidence/models/0.10.0/verify.cjs
+node tools/prove-agent.js codex --live
+```
+
+第二家使用 Qwen 团队的 [Qwen3-4B-Instruct-2507](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507)，本地加载 [Unsloth Q4_K_M 量化文件](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/blob/a06e946bb6b655725eafa393f4a9745d460374c9/Qwen3-4B-Instruct-2507-Q4_K_M.gguf)。推理服务为 [llama.cpp b13815](https://github.com/ggml-org/llama.cpp/releases/tag/b13815) Windows CPU x64 版。权重 2,497,281,120 字节，SHA-256 为 `3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597`。权重和推理程序另行下载，不包含在仓库或 Windows 完整包中。
+
+第一个终端将两个文件路径改为本机实际位置。使用回环地址，演示结束按 Ctrl+C 退出。
+
+```powershell
+$server = 'D:\models\llama\llama-server.exe'
+$weights = 'D:\models\Qwen3-4B-Instruct-2507-Q4_K_M.gguf'
+(Get-FileHash $weights -Algorithm SHA256).Hash
+& $server -m $weights --host 127.0.0.1 --port 8080 --no-webui --parallel 1 -c 8192 -t 6 --seed 42 --temp 0 --alias Qwen3-4B-Instruct-2507-Q4_K_M --chat-template-file evidence/models/0.10.0/schema.jinja
+```
+
+第二个终端也在源码根目录执行。测试时不需要云端密钥。复现用固定端口，本次实测在本机自动分配端口。
+
+```powershell
+$env:PB_BASE_URL='http://127.0.0.1:8080/v1'
+$env:PB_MODEL='Qwen3-4B-Instruct-2507-Q4_K_M'
+$env:PB_API_KEY=$null
+$env:PB_FOCUS_ONLY='0'
+node tools/prove-agent.js api --live
+```
+
+看到 `ok: true` 后，核对 model、mode、pair、order、conflict 和 result。不要把单独的模型列表、连接测试或规则结果当作完整通过。要在扩展中使用该服务，可选自定义兼容服务，使用上述地址与模型名，启用 JSON 模式，保持模型服务窗口开启。
+
+### 多轮对话和断线复验
+
+在同一份公开 SPI 样例上另外运行 [本机 Agent 回放脚本](../evidence/models/0.10.0/replay.cjs)。它通过本机配对接口发送与 [Codex 两轮决策](../evidence/agent100/decision.json)相同的目标、两条消息和初始权限。每一轮均允许模型自行收紧限制，不手工取消换线。未改 0.10.0 代码。模型选择有波动，以下为三次调整推理端设置的观测，不据此估计成功率。
+
+|llama.cpp 端模板|第一轮|追加线缆限制后|处理|
+|---|---|---|---|
+|[字段格式](../evidence/models/0.10.0/schema.jinja)|REWIRE|STOP，误禁新增转接板|[停止，未建板](../evidence/models/0.10.0/dialogue-stop.json)|
+|[区分两项权限](../evidence/models/0.10.0/permissions.jinja)|REWIRE|ASK，将新限制视为冲突|[追问，未建板](../evidence/models/0.10.0/dialogue-ask.json)|
+|[权限与历史偏好](../evidence/models/0.10.0/policy.jinja)|REWIRE|ADAPTER，禁止换线且允许新增转接板|[建板与断线复验](../evidence/models/0.10.0/conversation.json)|
+
+多轮实测请把上面推理命令末尾的 `schema.jinja` 改为 `policy.jinja` 并重启模型服务。保留第二个终端的四个环境变量，在完整源码根目录运行以下命令。
+
+```powershell
+node evidence/models/0.10.0/replay.cjs
+```
+
+policy.jinja 在整图扫描时与 schema.jinja 相同。对话阶段额外解释两项权限，以及新要求可以替换旧偏好但不能放宽已锁定权限。模板不写入目标或指定返回哪个动作。回放脚本从样例中只取目标、两次用户输入传给 Agent，预期值用于事后断言。脚本只接受无密钥的本机回环服务。运行耗时取决于推理和 EDA 启动时间。
+
+预期先建议换线，再限制换线并选择独立转接板。初次回读 6/6。在生成副本上人为缩短 SCK 引线并删除一段 GND 铜线，5/6 且双项 DRC 失败。按基准恢复后 6/6，铜线一致、双项 DRC 通过。故障由测试脚本注入，修复与复验均由本机程序执行。此处测试的是本机 Agent 接口，不包含图形界面点击、实物或云端千问。
+
+**观察到的限制**　完整模式指模型收到两个样例的完整器件和引脚摘要。此次 Qwen3 的原始提名仅覆盖 6 个连接器中的 3 个（A 板 J1、P2 和 B 板 J9）。它正确选出了目标，其他接口由本地规则补识别，不能据此宣称模型独立识别了所有连接器。
+
+## 早期兼容性记录
+
 同一目标为「只找六针 SPI，核对片选和时钟」。两份公开网表包含 6 个接口。通过要求为选出 P2 → J9，规则核对出 2、1、4、3、6、5 的针序，并拒绝 CN3 → P10 的电压冲突。每项记录一次具体运行，不代表供应商整体表现或成功率。
 
 |环境|模型列表与 JSON 测试|完整分析|仅选候选（main）|

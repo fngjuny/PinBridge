@@ -12,6 +12,8 @@
 
 **[▶ 0.8.0 自动生成 PCB 与通断验收 · 02:22](https://fngjuny.github.io/PinBridge/demo/?v=pcb)** · [多模型与引脚检查 · 01:46](https://fngjuny.github.io/PinBridge/demo/?v=agent) · [完整参赛演示 · 04:02](https://fngjuny.github.io/PinBridge/demo/) · [视频章节与下载](docs/视频简介.md)
 
+**0.10.0 双模型实测**　OpenAI Codex 与本地 Qwen3-4B-Instruct-2507 在同一组公开六针 SPI 样例中都选中 P2 → J9，针序 2、1、4、3、6、5，独立工程回读 6/6，双项 DRC 通过。Qwen3 使用服务端模板，默认配置在本机超时。[复现命令与失败记录](docs/models.md) · [原始证据](evidence/models/0.10.0)
+
 **0.10.0 多轮决策与断线修复**　[使用步骤](docs/extension.md) · [公开样例实测](docs/验收.md)　先说“优先换线”，再补充“线缆已灌胶”。Agent 会保留限制、重新选择可行方案。本轮授权后可自动生成独立工程。对生成后出现断线的副本，可按基准恢复线段或过孔，再用 EDA 复验。不改原板，不处理任意源图 DRC。
 
 **0.9.0 新增** [原封装复用和分层预览](docs/pcb.md)。可识别排针、排母、磁吸和 FPC / FFC，按目标接口展示源图风险，支持 IO 与 GPIO 编号匹配。附加固定脚或非单排封装仅供检查。
