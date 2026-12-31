@@ -1,5 +1,7 @@
 # 生成双层转接板，检查每一对焊盘
 
+[观看 0.8.0 实操视频 · 02:22](https://fngjuny.github.io/PinBridge/demo/?v=pcb) · [下载 MP4](https://github.com/fngjuny/PinBridge/releases/download/v0.8.0-eda/pcb-080.mp4) · [章节与字幕](视频简介.md)
+
 ## 先用公开样例演练
 
 1. 在[网页版](https://fngjuny.github.io/PinBridge/#scan)选示例，点击「开始识别与匹配」。也可以在 EDA 0.8.0 扩展中选择「内置示例」和「本地规则」，点击「读取并分析」。

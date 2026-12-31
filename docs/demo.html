@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PinBridge 对针 · 多模型配置与 AI Agent 引脚检查</title>
-<meta name="description" content="#嘉立创EDA AI生态热身赛 演示多模型配置、401 排查、Codex 引脚检查、六针转接图回读和电压冲突拦截。">
+<meta name="description" content="#嘉立创EDA AI生态热身赛 演示双层 PCB 自动生成、通断验收、多模型配置、401 排查、Codex 引脚检查、六针转接图回读和电压冲突拦截。">
 <style>
 * {box-sizing:border-box}
 body {margin:0;background:#f4f8f8;color:#102b3b;font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif}
@@ -47,15 +47,16 @@ aside {max-height:clamp(520px,54vw,670px);overflow:auto;scrollbar-width:thin}
 <main>
 <h1>PinBridge 对针 · 多模型配置与 AI Agent 引脚检查</h1>
 <p class="tag">#嘉立创EDA AI生态热身赛</p>
-<div class="modes"><a href="?v=agent" id="short">新版实测 · 01:46</a><a href="?v=full" id="full" aria-current="page">完整演示 · 04:02</a></div>
+<div class="modes"><a href="?v=pcb" id="pcb">PCB 与通断验收 · 02:22</a><a href="?v=agent" id="short">多模型 · 01:46</a><a href="?v=full" id="full" aria-current="page">完整演示 · 04:02</a></div>
 <div class="grid">
 <div>
-<video controls playsinline preload="metadata" src="demo.mp4" poster="poster.jpg" aria-label="PinBridge 对针项目演示，中文字幕，无配音"></video>
+<video controls playsinline preload="metadata" aria-label="PinBridge 对针项目演示，中文字幕，无配音"></video>
+<noscript><p>可直接播放<a href="pcb-080.mp4">PCB 验收</a>、<a href="agent-070.mp4">多模型</a>或<a href="demo.mp4">完整演示</a>。</p></noscript>
 <div id="notice" role="status"></div>
 <div class="links"><span id="duration">04:02 · 中文字幕 · 无配音</span><a id="download" href="demo.mp4" download="PinBridge-Demo.mp4">下载 MP4</a><a id="backup" href="https://github.com/fngjuny/PinBridge/releases/download/v0.7.0-eda/demo.mp4">备用视频</a></div>
-<p>扩展面板录制于浏览器测试环境，等待时间已缩短。配置环节使用本机模拟服务和虚拟密钥。引脚分析实际调用 Codex，转接图由嘉立创 EDA 专业版回读并执行 DRC。</p>
+<p id="context">扩展面板录制于浏览器测试环境，等待时间已缩短。配置环节使用本机模拟服务和虚拟密钥。引脚分析实际调用 Codex，转接图由嘉立创 EDA 专业版回读并执行 DRC。</p>
 </div>
-<aside>
+<aside id="chapters">
 <h2>跳转到演示片段</h2>
 <button data-t="0"><time>00:00</time>六针 SPI 能按脚号直连吗？</button>
 <button data-t="5"><time>00:05</time>扩展与本机 Agent 配对</button>
@@ -76,7 +77,27 @@ aside {max-height:clamp(520px,54vw,670px);overflow:auto;scrollbar-width:thin}
 <button data-t="230.83"><time>03:51</time>完成情况与限制</button>
 </aside>
 </div>
-<section>
+<template id="pcbChapters">
+<h2>跳转到演示片段</h2>
+<button data-t="0"><time>00:00</time>六针 SPI 转接板</button>
+<button data-t="5"><time>00:05</time>选择公开样例并配对</button>
+<button data-t="18"><time>00:18</time>拦截 5 V 与 3.3 V 冲突</button>
+<button data-t="25"><time>00:25</time>核对 P2 → J9 六针映射</button>
+<button data-t="36"><time>00:36</time>生成 PCB 并执行双项 DRC</button>
+<button data-t="50"><time>00:50</time>解压工程与查看原理图</button>
+<button data-t="59"><time>00:59</time>追踪顶层和底层走线</button>
+<button data-t="66"><time>01:06</time>核对 66 对测点</button>
+<button data-t="84"><time>01:24</time>模拟断路和短路</button>
+<button data-t="104"><time>01:44</time>录入示例值、导出与续测</button>
+<button data-t="134"><time>02:14</time>复现步骤与限制</button>
+</template>
+<section id="pcbGuide" hidden>
+<h2>复现六针转接板</h2>
+<p>没有实板也可<a href="https://fngjuny.github.io/PinBridge/#scan">在线体验</a>。选内置示例，识别接口后选 P2 → J9，生成原理图与 PCB。也可直接<a href="https://github.com/fngjuny/PinBridge/releases/download/v0.8.0-eda/PinBridge-6pin-PCB.zip">下载六针示例</a>，完整解压后打开 board-check.html。依次选择模拟正常、断路和短路。人工录入仅使用示例值，未测完的记录可导出后在同一工程中续测。</p>
+<p>网页版只做模板检查。要复现两项 DRC，请按<a href="https://github.com/fngjuny/PinBridge/blob/main/docs/extension.md">安装指南</a>同时更新扩展和本机 Agent，选择「本机 Agent · 仅规则与 DRC」。仅支持等针数的 2–40 针通用 2.54 mm 单排针。尚未打样或验证实板通信。</p>
+<div class="links"><a href="https://github.com/fngjuny/PinBridge/blob/main/docs/pcb.md">PCB 教程</a><a href="https://github.com/fngjuny/PinBridge/blob/main/docs/验收.md">目标验收表</a><a href="https://github.com/fngjuny/PinBridge/releases/download/v0.8.0-eda/pcb-080.srt">下载中文字幕 SRT</a></div>
+</section>
+<section id="legacyGuide">
 <h2>自己跑一遍</h2>
 <p><a href="https://github.com/fngjuny/PinBridge/releases/download/v0.8.0-eda/PinBridge-Agent-Windows-x64.zip">下载 0.8.0 Windows 完整包</a>，按<a href="https://github.com/fngjuny/PinBridge/blob/main/docs/extension.md">安装指南</a>导入 .eext，同时更新本机 Agent。配对后，选择「AI Agent · Codex」并确保已登录，或在「模型设置」中填写自己的服务地址、密钥和模型 ID。片中的本机端口和 demo-chat 仅供演示。选择内置示例，输入「只找六针 SPI，核对片选和时钟」，确认发送摘要后，预期选出 P2 → J9。</p>
 <p>安装 Node.js 22.2 或更高版本，解压<a href="https://github.com/fngjuny/PinBridge/archive/refs/heads/main.zip">源码 ZIP</a>，在含 package.json 的目录执行 <code>node tools/review.js</code>，预期显示 <strong>8/8 通过</strong>。离线检查使用示例快照和已导出的网表。重新运行 AI 和原理图 DRC 需要自行配置模型与嘉立创 EDA 专业版。</p>
@@ -86,7 +107,24 @@ aside {max-height:clamp(520px,54vw,670px);overflow:auto;scrollbar-width:thin}
 </main>
 <script>
 const video=document.querySelector('video')
-if(new URLSearchParams(location.search).get('v')==='agent'){
+const mode=new URLSearchParams(location.search).get('v')
+video.poster=mode==='pcb'?'pcb-080.jpg':'poster.jpg'
+if(mode==='pcb'){
+ document.title=document.querySelector('h1').textContent='PinBridge 0.8.0 · 自动生成 PCB 与通断验收'
+ video.src='pcb-080.mp4'
+ video.setAttribute('aria-label',document.title+'，中文字幕，无配音')
+ document.getElementById('duration').textContent='02:22 · 中文字幕 · 无配音'
+ const link=document.getElementById('download')
+ link.href='pcb-080.mp4'
+ link.download='PinBridge-PCB-0.8.0.mp4'
+ document.getElementById('backup').href='https://github.com/fngjuny/PinBridge/releases/download/v0.8.0-eda/pcb-080.mp4'
+ document.getElementById('full').removeAttribute('aria-current')
+ document.getElementById('pcb').setAttribute('aria-current','page')
+ document.getElementById('chapters').replaceChildren(document.getElementById('pcbChapters').content.cloneNode(true))
+ document.getElementById('legacyGuide').hidden=true
+ document.getElementById('pcbGuide').hidden=false
+ document.getElementById('context').textContent='扩展面板在浏览器测试环境中操作，采用操作截屏剪辑并缩短等待。由本机 Agent 调用嘉立创 EDA 专业版检查公开样例，走线按回读坐标绘制。本片使用规则模式。通断为模拟演练，无实板测量。'
+}else if(mode==='agent'){
  const shortFile='agent-070.mp4'
  video.src=shortFile
  document.getElementById('duration').textContent='01:46 · 中文字幕 · 无配音'
@@ -97,7 +135,7 @@ if(new URLSearchParams(location.search).get('v')==='agent'){
  document.getElementById('full').removeAttribute('aria-current')
  document.getElementById('short').setAttribute('aria-current','page')
  for(const b of document.querySelectorAll('button[data-t]'))if(Number(b.dataset.t)>=106)b.remove()
-}
+}else video.src='demo.mp4'
 const chapters=Array.from(document.querySelectorAll('button[data-t]'))
 const notice=document.getElementById('notice')
 function update(){

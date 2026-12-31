@@ -1,6 +1,6 @@
 # PinBridge · Connector checks for JLCEDA Pro
 
-[中文](README.md) · [Demo with Chinese captions](https://fngjuny.github.io/PinBridge/demo/?v=agent) · [Release history](CHANGELOG.md)
+[中文](README.md) · [PCB generation and continuity demo · 02:22](https://fngjuny.github.io/PinBridge/demo/?v=pcb) · [Multi-model demo](https://fngjuny.github.io/PinBridge/demo/?v=agent) · [Release history](CHANGELOG.md)
 
 PinBridge compares connectors across two boards. An optional model selects candidates from a natural-language request. Local rules cross-check pin roles, power labels and ambiguous connections. After review, PinBridge can generate an independent adapter schematic and a two-layer board for 2.54 mm headers. The paired Agent checks schematic connectivity, PCB copper and both DRC results.
 

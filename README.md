@@ -6,7 +6,7 @@
 
 两块板上各有三个接口，哪一组是六针 SPI？PinBridge 读取网表，让模型按中文需求选择接口，再用本地规则逐针复核。公开样例中 P2 与 J9 的电源、地、数据线、时钟和片选都需换序。确认后生成独立转接原理图与双层 PCB，原工程保持不变。
 
-**[▶ 多模型与引脚检查 · 01:46](https://fngjuny.github.io/PinBridge/demo/?v=agent)** · [完整参赛演示 · 04:02](https://fngjuny.github.io/PinBridge/demo/) · [视频章节与下载](docs/视频简介.md)
+**[▶ 0.8.0 自动生成 PCB 与通断验收 · 02:22](https://fngjuny.github.io/PinBridge/demo/?v=pcb)** · [多模型与引脚检查 · 01:46](https://fngjuny.github.io/PinBridge/demo/?v=agent) · [完整参赛演示 · 04:02](https://fngjuny.github.io/PinBridge/demo/) · [视频章节与下载](docs/视频简介.md)
 
 ## 选择版本
 
