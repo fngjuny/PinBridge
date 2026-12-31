@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PinBridge 对针 · 多模型配置与 AI Agent 引脚检查</title>
-<meta name="description" content="#嘉立创EDA AI生态热身赛 演示 AI Agent 自主决策、DRC 自动修复、原封装复用、IO 与 GPIO 匹配、分层预览、双层 PCB 自动生成、通断验收、多模型配置、401 排查、Codex 引脚检查、六针转接图回读和电压冲突拦截。">
+<meta name="description" content="#嘉立创EDA AI生态热身赛 演示 Codex 和本地 Qwen3 双模型切换、AI Agent 自主决策、DRC 自动修复、原封装复用、IO 与 GPIO 匹配、分层预览、双层 PCB 自动生成、通断验收、多模型配置、401 排查、Codex 引脚检查、六针转接图回读和电压冲突拦截。">
 <style>
 * {box-sizing:border-box}
 body {margin:0;background:#f4f8f8;color:#102b3b;font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif}
@@ -47,11 +47,11 @@ aside {max-height:clamp(520px,54vw,670px);overflow:auto;scrollbar-width:thin}
 <main>
 <h1>PinBridge 对针 · 多模型配置与 AI Agent 引脚检查</h1>
 <p class="tag">#嘉立创EDA AI生态热身赛</p>
-<div class="modes"><a href="?v=repair" id="repair">0.10.0 决策与修复 · 03:03</a><a href="?v=pads" id="pads">0.9.0 原封装与分层预览 · 02:17</a><a href="?v=pcb" id="pcb">PCB 与通断验收 · 02:22</a><a href="?v=agent" id="short">多模型 · 01:46</a><a href="?v=full" id="full" aria-current="page">完整演示 · 04:02</a></div>
+<div class="modes"><a href="?v=dual" id="dual">双模型对比 · 04:31</a><a href="?v=repair" id="repair">0.10.0 决策与修复 · 03:03</a><a href="?v=pads" id="pads">0.9.0 原封装与分层预览 · 02:17</a><a href="?v=pcb" id="pcb">PCB 与通断验收 · 02:22</a><a href="?v=agent" id="short">多模型 · 01:46</a><a href="?v=full" id="full" aria-current="page">完整演示 · 04:02</a></div>
 <div class="grid">
 <div>
 <video controls playsinline preload="metadata" aria-label="PinBridge 对针项目演示，中文字幕，无配音"></video>
-<noscript><p>可直接播放<a href="agent-0100.mp4">决策与修复</a>、<a href="pads-090.mp4">封装与预览</a>、<a href="pcb-080.mp4">PCB 验收</a>、<a href="agent-070.mp4">多模型</a>或<a href="demo.mp4">完整演示</a>。</p></noscript>
+<noscript><p>可直接播放<a href="dual-0100.mp4">双模型对比</a>、<a href="agent-0100.mp4">决策与修复</a>、<a href="pads-090.mp4">封装与预览</a>、<a href="pcb-080.mp4">PCB 验收</a>、<a href="agent-070.mp4">多模型</a>或<a href="demo.mp4">完整演示</a>。</p></noscript>
 <div id="notice" role="status"></div>
 <div class="links"><span id="duration">04:02 · 中文字幕 · 无配音</span><a id="download" href="demo.mp4" download="PinBridge-Demo.mp4">下载 MP4</a><a id="backup" href="https://github.com/fngjuny/PinBridge/releases/download/v0.7.0-eda/demo.mp4">备用视频</a></div>
 <p id="context">扩展面板录制于浏览器测试环境，等待时间已缩短。配置环节使用本机模拟服务和虚拟密钥。引脚分析实际调用 Codex，转接图由嘉立创 EDA 专业版回读并执行 DRC。</p>
@@ -77,6 +77,26 @@ aside {max-height:clamp(520px,54vw,670px);overflow:auto;scrollbar-width:thin}
 <button data-t="230.83"><time>03:51</time>完成情况与限制</button>
 </aside>
 </div>
+<template id="dualChapters">
+<h2>跳转到演示片段</h2>
+<button data-t="0"><time>00:00</time>两种模型，同一个接线难题</button>
+<button data-t="6.2"><time>00:06</time>Codex 实测回放</button>
+<button data-t="55"><time>00:55</time>从 Codex 切换到本地 Qwen</button>
+<button data-t="95"><time>01:35</time>再做一次六针 SPI 检查</button>
+<button data-t="132.9"><time>02:12</time>线缆限制改变后，重新决策</button>
+<button data-t="173"><time>02:53</time>生成转接板，回读核验</button>
+<button data-t="193.1"><time>03:13</time>注入两处故障，自动修复</button>
+<button data-t="247.8"><time>04:07</time>对照结果与复现方法</button>
+</template>
+<section id="dualGuide" hidden>
+<h2>复现双模型对比</h2>
+<p>同一对六针 SPI 接口，换个模型还能选对吗？两次都选中 P2 → J9，先建议重新压线，得知线缆已经灌胶后改为生成独立转接板。输出针序均为 2、1、4、3、6、5。</p>
+<p>本地 Qwen3 首次连接测试成功，扫描却返回了 J1.3 → J9.4 这样的引脚编号，面板未自动选中接口。重启本地推理服务，保留相同输入复扫后选中 P2 → J9。模型输出有波动，重启不能保证解决问题，请逐针核对。</p>
+<p>在专业版导入 0.10.0 扩展，启动 Start-Agent.cmd 并配对，选择内置样例。按模型文档启动带 policy.jinja 的本地 llama.cpp 服务。将判断方式从 Codex 改为自选模型，选择自定义兼容接口，填入实际本机地址，获取模型列表、测试连接并保存。画面中的端口仅用于本次演示。</p>
+<p>目标输入“只找六针 SPI，核对片选和时钟”。第一轮输入“两块板不能改，线缆允许重新压线，优先换线。”第二轮输入“两端线缆都已经灌胶了，不能改线。允许生成独立转接板，保留两块原板。”勾选本轮自动生成再发送。</p>
+<p>在独立副本中缩短 SCK 引线、删除一段 GND 铜线。本机 Agent 按基准修复，路径由 5/6 恢复到 6/6，铜线一致、原理图与 PCB 的 DRC 均通过。改网时拒绝导出。</p>
+<div class="links"><a href="https://github.com/fngjuny/PinBridge/blob/main/docs/models.md">模型配置与复现</a><a href="https://github.com/fngjuny/PinBridge/releases/download/v0.10.0-eda/dual-0100.srt">中文字幕</a><a href="https://github.com/fngjuny/PinBridge/releases/download/v0.10.0-eda/SHA256SUMS-Dual-0100.txt">校验清单</a><a href="https://github.com/fngjuny/PinBridge/releases/download/v0.10.0-eda/PinBridge-Agent-Windows-x64.zip">Windows 完整包</a></div>
+</section>
 <template id="repairChapters">
 <h2>跳转到演示片段</h2>
 <button data-t="0"><time>00:00</time>线缆已经灌胶，还能换线吗？</button>
@@ -152,7 +172,24 @@ aside {max-height:clamp(520px,54vw,670px);overflow:auto;scrollbar-width:thin}
 const video=document.querySelector('video')
 const mode=new URLSearchParams(location.search).get('v')
 video.poster=mode==='pcb'?'pcb-080.jpg':'poster.jpg'
-if(mode==='repair'){
+if(mode==='dual'){
+ document.title=document.querySelector('h1').textContent='PinBridge 0.10.0 · Codex 与本地 Qwen3 双模型对比'
+ video.style.aspectRatio='16/9'
+ video.poster='dual-0100.jpg'
+ video.src='dual-0100.mp4'
+ video.setAttribute('aria-label',document.title+'，中文配音与字幕')
+ document.getElementById('duration').textContent='04:31 · 中文配音与字幕'
+ const link=document.getElementById('download')
+ link.href='dual-0100.mp4'
+ link.download='PinBridge-Dual-0.10.0.mp4'
+ document.getElementById('backup').href='https://github.com/fngjuny/PinBridge/releases/download/v0.10.0-eda/dual-0100.mp4'
+ document.getElementById('full').removeAttribute('aria-current')
+ document.getElementById('dual').setAttribute('aria-current','page')
+ document.getElementById('chapters').replaceChildren(document.getElementById('dualChapters').content.cloneNode(true))
+ document.getElementById('legacyGuide').hidden=true
+ document.getElementById('dualGuide').hidden=false
+ document.getElementById('context').textContent='Codex 取自 0.10.0 既有实测，Qwen3-4B-Instruct-2507 为本次本地复测。两段使用相同公开样例，提问措辞略有差异。浏览器测试环境操作真实扩展面板，按操作截屏剪辑并缩短等待，中文合成配音。嘉立创 EDA 专业版执行工程回读与 DRC，未做实板测试。'
+}else if(mode==='repair'){
  document.title=document.querySelector('h1').textContent='PinBridge 0.10.0 · AI Agent 自主决策与 DRC 自动修复'
  video.style.aspectRatio='16/9'
  video.poster='agent-0100.jpg'
