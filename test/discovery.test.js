@@ -70,6 +70,11 @@ test('saved AI output can be replayed from both parsed design inventories',()=>{
  for(let i=0;i<2;i++){
   const advice=Object.fromEntries(['connectors','pins'].map(k=>[k,plan[k].filter(p=>p.board==='AB'[i])]))
   const r=project(inventory(JSON.parse(fs.readFileSync(files[i],'utf8'))),advice)
-  assert.deepEqual(r.connectors,recorded.boards[i].connectors)
+  // Replay the original snapshot schema. New field values are checked against the input.
+  assert.deepEqual(r.connectors.map(({kind,footprintId,...rest})=>rest),recorded.boards[i].connectors)
+  for(const c of r.connectors){
+   assert.ok(c.kind)
+   assert.equal(c.footprintId,inventory(JSON.parse(fs.readFileSync(files[i],'utf8'))).find(p=>p.ref===c.ref).footprintId)
+  }
  }
 })

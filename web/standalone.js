@@ -116,7 +116,8 @@ function createWorkbench(core,schematic,discovery,multi,data){
   const {graph,check,board}=multi.compose(plan,template,id)
   const entries=Object.entries(multi.files(plan,graph)).map(([k,v])=>[k,text(v)])
   const blob=zipStore(Object.fromEntries(entries))
-  return {plan,board,check:{...check,source:'template'},blob}
+  const pcbSvg=multi.preview(plan)
+  return {plan,board,pcbSvg,check:{...check,source:'template'},blob}
  }
  return {api,init,configure,links,scan,generate}
 }

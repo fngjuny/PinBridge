@@ -45,15 +45,23 @@ function simulate(plan,fault='none'){
  }
  return {type:'pinbridge-meter-v1',mode:'simulation',boardId:plan.boardId,serial:'',maxOhms:2,minOhms:1000000,readings}
 }
-function draw(board){
+function draw(board,layerFilter=0,netFilter=""){
  const {width:w,height:h,pads,lines,vias}=board
- const traces=lines.slice().sort((a,b)=>b[1]-a[1]).map(([,layer,x1,y1,x2,y2,t])=>
+ const traces=lines.filter(([net,layer])=>(!layerFilter||layer===layerFilter)&&(!netFilter||net===netFilter)).sort((a,b)=>b[1]-a[1]).map(([,layer,x1,y1,x2,y2,t])=>
   '<path d="M'+x1+' '+(h-y1)+' L'+x2+' '+(h-y2)+'" fill="none" stroke="'+(layer===1?'#ff9c61':'#59cbff')+'" stroke-width="'+t+'" stroke-linecap="round"/>').join('')
  const pad=(x,y,r,d)=>'<circle cx="'+x+'" cy="'+(h-y)+'" r="'+r+'" fill="#ffe09b"/><circle cx="'+x+'" cy="'+(h-y)+'" r="'+d+'" fill="#081927"/>'
  const label=(x,y,s)=>'<text x="'+x+'" y="'+y+'" fill="white" text-anchor="middle" font-size="34" font-family="monospace">'+s+'</text>'
+ const land=(p,x,y)=>{
+  if(!p)return pad(x,y,30,20)
+  const shape=p.shape==='ELLIPSE'?'<ellipse cx="'+x+'" cy="'+(h-y)+'" rx="'+p.w/2+'" ry="'+p.h/2+'" fill="#ffe09b"/>':
+   '<rect x="'+(x-p.w/2)+'" y="'+(h-y-p.h/2)+'" width="'+p.w+'" height="'+p.h+'" fill="#ffe09b"/>'
+  return shape+(p.hole?'<circle cx="'+x+'" cy="'+(h-y)+'" r="'+p.hole/2+'" fill="#081927"/>':'')
+ }
+ const left=pads[0][3],right=pads[1][3]
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'"><rect width="100%" height="100%" rx="16" fill="#103d40"/>'+traces+
- vias.map(([,x,y])=>pad(x,y,13,6)).join('')+pads.map(([,num,,x,y])=>pad(x,y,30,20)+label(x===150?55:w-55,h-y+12,num)).join('')+
- label(150,103,'J1')+label(w-150,103,'J2')+label(w/2,103,'PB '+pads.length/2+'P')+label(w/2,h-60,'PINBRIDGE')+'</svg>'
+ vias.map(([,x,y])=>pad(x,y,13,6)).join('')+pads.map(([ref,num,net,x,y],i)=>'<g opacity="'+(netFilter&&netFilter!==net?0.25:1)+'">'+land(board.shapes?.[i],x,y)+
+ ((board.shapes?.some((p,j)=>j>1&&Math.abs(p.y-board.shapes[j-2].y)<38)&&num!==1)?'':label(ref==='J1'?55:w-55,h-y+12,num))+'</g>').join('')+
+ label(left,103,'J1')+label(right,103,'J2')+label(w/2,103,'PB '+pads.length/2+'P')+label(w/2,h-60,board.testOnly?'TEST ONLY':'PINBRIDGE')+'</svg>'
 }
 // Inlined into the generated report. Keep this function self contained.
 function start(plan){
@@ -172,7 +180,7 @@ table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}td,th{p
 th{background:#f1f7f7}td input{width:105px}#entry{background:#eef7f6;padding:10px;border-radius:9px}label{display:inline-block;margin:4px}
 @media(max-width:770px){main{display:block}aside{margin-bottom:12px}section,aside{padding:14px}svg{max-height:280px}td{padding:5px}td input{width:80px}}
 </style><header><b>PinBridge 对针　/　PCB</b><h1>${plan.size} 针转接板 · 通断验收</h1>设计编号　${plan.boardId}</header>
-<main><aside><h2>元件面视图 · 上方为 1 脚</h2>${draw(board)}
+<main><aside>${plan.testOnly?'<p style="color:#a33"><b>仅供复核 · 不可投产或上电</b></p>':''}<h2>元件面视图 · 上方为 1 脚</h2>${draw({...board,testOnly:plan.testOnly})}
 <p>橙色为顶层，蓝色为底层。示意图按布线数据绘制，不含全部制造细节。</p>
 <p>仅用于已断电、断开外部设备的无源裸板。先检查表笔及量程，按仪表和项目规范核实阈值。示例值仅供演练。</p>
 <small>导通读数 ≤ 上限，隔离读数 ≥ 下限。OL 表示超量程，须确认量程覆盖隔离下限。检查每一对不同焊盘，包括同侧相邻脚。未输入的项按未测处理。</small>

@@ -30,14 +30,14 @@ function companion({scan=discover,build=generate,settings=profiles()}={}){
     typeof x.net.components!=='object'||Array.isArray(x.net.components)||
     (x.drc!==undefined&&typeof x.drc!=='boolean')))throw Error('只能提交一至两份 JLCEDA 网表')
    if(engine!=='rules'&&(consent!==true||typeof goal!=='string'||!goal.trim()||goal.length>500))throw Error('请填写目标并确认发送摘要')
-   const snapshots=inputs.map((x,i)=>({name:'AB'[i],net:x.net,drc:x.drc}))
+   const snapshots=inputs.map((x,i)=>({name:'AB'[i],net:x.net,drc:x.drc,violations:x.violations,footprints:x.footprints,native:x.native===true}))
    const saved=data.action==='scan-profile'
    if(saved&&engine!=='api')throw Error('保存的配置仅用于 API 模式')
    const config=saved?settings.resolve(data.profileId):undefined
    const report=await scan(snapshots,engine,engine==='rules'?undefined:goal,config)
    const ticket=crypto.randomUUID()
    last={ticket,report,until:Date.now()+15*60*1000}
-   return {report,index:selectPair(report),ticket}
+   return {protocol:9,report,index:selectPair(report),ticket}
   }
   if(data?.action!=='build'||!last||last.ticket!==data.ticket||Date.now()>last.until)throw Error('本次扫描已失效，请重新分析')
   const {report}=last
@@ -81,7 +81,7 @@ module.exports={companion,selectPair}
 if(require.main===module){
  const {server,secret}=companion()
  server.listen(0,'127.0.0.1',()=>{
-  console.log('PinBridge 对针  /  EDA 本机 Agent 0.8.0 · 多模型配置')
+  console.log('PinBridge 对针  /  EDA 本机 Agent 0.9.0 · 实际封装与 PCB 预览')
   console.log('将下方配对码粘贴到 EDA 扩展中，仅本次启动有效。请勿分享。')
   console.log('\n'+server.address().port+'-'+secret+'\n')
   console.log('只监听本机。AI 分析会将需求和器件引脚摘要发送给所选模型。按 Ctrl+C 退出。')

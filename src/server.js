@@ -30,7 +30,7 @@ if(job)cases.X=publicCase(job)
 function send(res,data,status=200){res.writeHead(status,{'Content-Type':types['.json']});res.end(JSON.stringify(data))}
 async function handle(req,res){
  res.setHeader('Cache-Control','no-store')
- res.setHeader('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
+ res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
  res.setHeader('X-Content-Type-Options','nosniff')
  if(req.headers.host!==host+':'+port || req.headers.origin && req.headers.origin!==url)return send(res,{},403)
  if(desktop&&!(req.headers.cookie||'').split(/;\s*/).includes('pb'+port+'='+session))return send(res,{},403)

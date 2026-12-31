@@ -51,10 +51,13 @@ async function collect(){
  const snapshots=[]
  if(!el('upload').hidden){
   const files=Array.from(el('files').files)
-  if(!files.length||files.length>(isCurrent()?1:2)||files.some(f=>!f.name.toLowerCase().endsWith('.enet')))throw Error('请按所选模式导入 .enet 网表')
+  const nets=files.filter(f=>/\.enet$/i.test(f.name)),pcbs=files.filter(f=>/\.epcb2$/i.test(f.name))
+  if(!nets.length||nets.length>(isCurrent()?1:2)||pcbs.length>nets.length||nets.length+pcbs.length!==files.length)throw Error('请按所选模式导入 .enet 网表')
   if(files.reduce((s,f)=>s+f.size,0)>20*1024*1024)throw Error('导入文件合计超过 20 MB')
-  for(const file of files){
-   try{snapshots.push({name:file.name,net:JSON.parse((await file.text()).replace(/^\uFEFF/,''))})}
+  const library=[]
+  for(const f of pcbs)library.push(...footprints.extract((await f.text()).replace(/^\uFEFF/,'')))
+  for(const file of nets){
+   try{snapshots.push({name:file.name,native:pcbs.length>0,footprints:library,net:JSON.parse((await file.text()).replace(/^\uFEFF/,''))})}
    catch{throw Error('无法解析 '+file.name+'，请导出 JLCEDA 格式网表')}
   }
  }
@@ -62,16 +65,38 @@ async function collect(){
  for(const x of snapshots)discovery.inventory(x.net)
  return snapshots
 }
+function renderBoard(){
+ if(!artifact)return
+ el('pcbView').src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(multi.preview(artifact.plan,Number(value('layer')),value('route')))
+}
+el('route').onchange=el('layer').onchange=renderBoard
 function showPair(){
+ el('boardView').hidden=true
  artifact=undefined
  el('save').hidden=el('build').hidden=true
  el('check').textContent=''
  el('pins').replaceChildren()
+ el('landViews').replaceChildren()
  const index=Number(value('pairs'))
  const pair=report.pairs[index]
  if(!pair){el('reason').textContent='没有自动选定接口。请补充目标，或手动选择下拉列表中的一组。';return}
  const [a,b=a]=report.boards
  const left=a.connectors.find(c=>c.ref===pair.left),right=b.connectors.find(c=>c.ref===pair.right)
+ for(const [board,c] of [[a,left],[b,right]]){
+  const box=document.createElement('div')
+  box.style.cssText='flex:1;min-width:0'
+  try{
+   const part=footprints.describe(board,c)
+   if(!part)continue
+   box.textContent=c.ref+' · '+c.kind+' · '+part.pads.length+' 个焊盘（橙色为 1 脚）'
+   const img=new Image()
+   img.alt=c.ref+' 原封装焊盘示意'
+   img.style.cssText='display:block;width:100%;height:100px;background:#122938;border-radius:8px'
+   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(footprints.preview(part))
+   box.append(img)
+  }catch(e){box.textContent=c.ref+' · '+e.message}
+  el('landViews').append(box)
+ }
  const net=(c,n)=>c.pins.find(p=>p.num===n)?.net||'—'
  for(const row of pair.rows){
   const tr=el('pins').insertRow()
@@ -80,10 +105,13 @@ function showPair(){
  let message
  try{
   const plan=multi.planFor(report,index)
-  message=plan.size+' 条路径唯一对应 · 待人工确认'
+  message=plan.size+' 条路径唯一对应 · '+(plan.footprints?'复用工程封装':'通用排针')+' · '+plan.note
   el('build').hidden=false
   el('build').textContent=ticket?'生成原理图与 PCB 并执行 DRC':'生成原理图与 PCB'
  }catch(e){message=(pair.status==='BLOCK'?'已拦截 · ':'待核实 · ')+e.message}
+ const risk=discovery.assess(report.boards,left,right)
+ message+='\n'+[left,right].map(c=>c.ref+' · '+(c.kind||'接口')+' · '+(c.footprint||'无封装名')).join(' → ')
+ for(const d of risk.details)message+='\n'+(d.warning?'警告':'错误')+' · '+d.rule+' · '+d.scope
  el('reason').textContent=message+(pair.ai?'\nAI 依据 · '+pair.ai:'')
  el('reason').toggleAttribute('data-bad',el('build').hidden)
 }
@@ -109,7 +137,7 @@ function show(index){
  el('result').hidden=false
  const count=report.boards.reduce((n,b)=>n+b.connectors.length,0)
  el('meta').textContent=inputs.map(x=>x.name+(x.pages?' · '+x.pages+' 页':'')).join(' × ')+'　 /　'+count+' 个连接器　'+report.pairs.length+' 组候选'
- const sourceBad=report.boards.some(b=>b.drc===false)
+ const sourceBad=report.boards.some(b=>b.drc===false)&&report.pairs.every(p=>p.risk?.blocked)
  const msg=focus?'AI 目标 · '+(report.model.model||report.engine)+'　'+focus.left+' → '+focus.right+'\n'+focus.reason:'本地规则 · 未调用模型'
  note(msg+(sourceBad?'\n源图 DRC 未通过，停止生成。':'')+(!report.pairs.length?'\n没有可比较的组合，请检查下方清单或导入另一块板。':''),index<0||sourceBad||!report.pairs.length)
  showPair()
@@ -123,13 +151,14 @@ el('settings').onsubmit=event=>{
   note('读取网表和图页，请勿切换图纸…')
   inputs=await collect()
   if(value('engine')==='offline'){
-   const boards=inputs.map(({net,name,drc})=>({name,drc,...discovery.project(discovery.inventory(net))}))
+   const boards=inputs.map(({net,name,drc,violations,footprints,native})=>({name,drc,violations,footprints,native,...discovery.project(discovery.inventory(net))}))
    report={boards,pairs:discovery.match(boards),engine:'rules'}
    show(0)
   }else{
    note(isAI()?'Agent 正在追踪同网引脚、选择目标。随后由本地规则复核。':'正在本机核对接口…')
    const configured=value('engine')==='api'
-   const reply=await bridge({action:configured?'scan-profile':'scan',profileId:configured?selectedProfile:undefined,inputs:inputs.map(({net,drc})=>({net,drc})),engine:value('engine')==='env'?'api':value('engine'),goal:value('goal'),consent:el('agree').checked})
+   const reply=await bridge({action:configured?'scan-profile':'scan',profileId:configured?selectedProfile:undefined,inputs:inputs.map(({net,drc,violations,footprints,native})=>({net,drc,violations,footprints,native})),engine:value('engine')==='env'?'api':value('engine'),goal:value('goal'),consent:el('agree').checked})
+   if(reply.protocol!==9)throw Error('请同时更新本机 Agent 到 0.9.0')
    ticket=reply.ticket
    report=reply.report
    show(reply.index)
@@ -143,7 +172,7 @@ el('build').onclick=()=>run(async()=>{
  if(isCurrent()){
   el('check').textContent='重新核对当前图纸…'
   const fresh=await readCurrent(host())
-  if(fresh.scope!==inputs[0].scope||!fresh.drc||JSON.stringify(fresh.net.components)!==JSON.stringify(inputs[0].net.components)){
+  if(fresh.scope!==inputs[0].scope||fresh.drc!==inputs[0].drc||JSON.stringify(fresh.violations)!==JSON.stringify(inputs[0].violations)||JSON.stringify(fresh.footprints)!==JSON.stringify(inputs[0].footprints)||JSON.stringify(fresh.net.components)!==JSON.stringify(inputs[0].net.components)){
    reset()
    throw Error('源图已变化或未通过 DRC，请重新分析')
   }
@@ -157,6 +186,10 @@ el('build').onclick=()=>run(async()=>{
  const pcb=artifact.board
  if(!pcb?.ok||ticket&&pcb.drc!==true){artifact=undefined;throw Error('缺少 PCB 检查结果，请同时升级扩展和本机 Agent')}
  el('check').textContent=artifact.check.paths.length+'/'+plan.size+' 通过 · '+(ticket?'原理图和 PCB 回读及 DRC 通过':'仅模板复核，未执行 EDA DRC')+'。双层板 '+pcb.widthMm+' × '+pcb.heightMm+' mm，'+pcb.tracks+' 段走线，'+pcb.vias+' 个过孔。解压 ZIP 后打开 adapter/PinBridge.eprj3，通断演练请打开 board-check.html。实板未测。'
+ el('route').replaceChildren(new Option('全部网络',''),...plan.paths.map(p=>new Option(p.sourceNet+' · '+p.input+' → '+p.output,p.net)))
+ el('layer').value='0'
+ el('boardView').hidden=false
+ renderBoard()
  el('save').hidden=false
 })
 el('save').onclick=()=>run(()=>host().sys_FileSystem.saveFile(artifact.blob,'PinBridge-'+artifact.plan.size+'pin.zip'))

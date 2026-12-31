@@ -77,6 +77,7 @@
     const title=check.source==='eda'?'EDA 网表回读与 DRC 通过':'模板端点复核通过，未运行 EDA DRC'
     zone.innerHTML='<div class="row"><b>'+check.paths.length+'/'+plan.size+'　'+title+'</b><a id="multiZip" href="'+(blobURL||base+'project.zip')+'" download="PinBridge-'+plan.size+'pin.zip">下载转接工程 ZIP ↓</a></div>'+
      '<p>双层 PCB　'+result.board.widthMm+' × '+result.board.heightMm+' mm　·　'+result.board.tracks+' 段走线　·　'+result.board.vias+' 个过孔　·　'+(result.board.drc?'PCB DRC 通过':'未运行 PCB DRC')+'</p><small>解压后打开 adapter/PinBridge.eprj3。打开 board-check.html 预览布局，模拟断路与短路或录入读数。实板未测。</small>'+
+     '<details open><summary>PCB 布局预览 · 顶层橙色 / 底层蓝色</summary><p>'+esc(plan.note)+'</p><img alt="PCB 布局预览" style="width:100%;max-height:440px" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(result.pcbSvg)+'"></details>'+
      (browser?'':'<p class="sub">工程位置　runs/'+esc(result.id)+'/adapter/PinBridge.eprj3</p>')+
      (native?'<p><a href="'+base+'adapter.enet" download>回读网表</a>'+(result.preview?'<a target="_blank" rel="noopener" href="'+base+'preview.png">原理图预览</a>':'')+'</p>':'')+
      '<details open><summary>转接板逐针对照</summary><table><tr><th>原端 '+esc(plan.left)+'</th><th>J1 → J2</th><th>目标 '+esc(plan.right)+'</th><th>转接板网络</th></tr>'+
@@ -90,7 +91,7 @@
   const [first,second=first]=r.boards
   download=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:'application/json'}))
   const inventory=r.boards.map((b,i)=>'<article><div class="row"><h3>'+('AB'[i])+'　'+esc(b.name)+'</h3><small>'+b.components+' 个器件 · '+b.connectors.length+' 个接口候选'+(b.pages?' · '+b.pages+' 页':'')+(typeof b.drc==='boolean'?' · DRC '+(b.drc?'通过':'未通过'):' · 未运行 DRC')+'</small></div>'+
-   (b.drc===false?'<div class="banner bad">'+esc(b.violations.join('、'))+'</div>':'')+
+   (b.drc===false?'<div class="banner bad">'+esc((b.violations||[]).map(v=>v.rule||v).join('、'))+'</div>':'')+
    (b.connectors.length?'':'<p>未定位到连接器，请确认网表内容或尝试 AI 识别。</p>')+
    b.connectors.map(c=>'<details><summary>'+esc(c.ref)+'　'+c.pins.length+' 针　'+esc(c.label)+'　<small>'+esc(c.reason)+(c.uncertain?' · 需确认':'')+'</small></summary><p>'+esc(c.footprint)+' '+esc(c.ai)+'</p>'+
    '<table><tr><th>脚</th><th>网名</th><th>功能</th><th>依据</th><th>同网器件</th></tr>'+c.pins.map(p=>'<tr><td>'+esc(p.num)+'</td><td>'+esc(p.net||'—')+'</td><td>'+esc(p.role||'?')+'</td><td>'+esc(p.source)+' '+esc(p.hint)+'</td><td>'+proof(p)+'</td></tr>').join('')+'</table></details>').join('')+b.warnings.map(w=>'<small>'+esc(w)+'</small>').join('')+'</article>').join('')

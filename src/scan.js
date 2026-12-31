@@ -27,7 +27,7 @@ async function load(file){
  if(/\.enet$/i.test(p))return {name:path.basename(p),net:JSON.parse(fs.readFileSync(p,'utf8').replace(/^\uFEFF/,''))}
  if(!p.endsWith('.eprj3'))throw Error('请选择 .eprj3 或 .enet 文件')
  const r=await exportProject(p)
- return {name:path.basename(p),net:r.net,pages:r.pages,drc:r.passed,violations:r.violations.map(v=>v.rule)}
+ return {name:path.basename(p),net:r.net,pages:r.pages,drc:r.passed,violations:r.violations,footprints:r.footprints,native:true}
 }
 // Opt-in mode limits API models to choosing a pair of equal-length local connectors.
 async function selectLocal(all,goal,config){
@@ -80,15 +80,11 @@ async function discover(inputs,engine='codex',goal,config){
  }
  const boards=all.map((cs,i)=>{
   const advice=model?Object.fromEntries(['connectors','pins'].map(k=>[k,model.plan[k].filter(x=>x.board==='AB'[i])])):undefined
-  const {name,pages,drc,violations}=data[i]
-  return {...project(cs,advice),name,pages,drc,violations}
+  const {name,pages,drc,violations,footprints,native}=data[i]
+  return {...project(cs,advice),name,pages,drc,violations,footprints,native}
  })
  const pairs=match(boards)
  for(const pair of pairs){
-  if(boards.some(b=>b.drc===false)){
-   pair.issues.push('源图 DRC 未通过')
-   if(pair.status!=='BLOCK')pair.status='REVIEW'
-  }
   const suggestion=model?.plan.pairs.find(p=>p.left===pair.left&&p.right===pair.right||boards.length===1&&p.left===pair.right&&p.right===pair.left)
   if(suggestion&&pair.status!=='BLOCK'&&pair.signal)pair.ai=suggestion.reason
  }

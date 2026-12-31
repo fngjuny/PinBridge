@@ -14,6 +14,7 @@ function prepare(report,index){
 }
 async function generate(report,index,live=false,gerber=false){
  const {plan,graph,check,board}=prepare(report,index)
+ if(gerber&&plan.testOnly)throw Error('仅限复核的工程禁止导出 Gerber')
  const id=Date.now()+'-'+crypto.randomBytes(5).toString('hex')
  const dir=path.resolve('runs',id)
  fs.mkdirSync(path.join(dir,'adapter/pcb'),{recursive:true})
@@ -21,7 +22,8 @@ async function generate(report,index,live=false,gerber=false){
  for(const [name,content] of Object.entries(multi.files(plan,graph))){
   fs.writeFileSync(path.join(dir,name),content,{flag:'wx'})
  }
- const result={id,plan,board,check:{...check,source:'template'},project:'adapter/PinBridge.eprj3'}
+ const pcbSvg=require('./meter').draw({...require('./pcb').layout(plan),testOnly:plan.testOnly})
+ const result={id,plan,board,pcbSvg,check:{...check,source:'template'},project:'adapter/PinBridge.eprj3'}
  if(live){
   const real=await exportProject(path.join(dir,result.project),true,true,gerber)
   fs.writeFileSync(path.join(dir,'adapter.enet'),JSON.stringify(real.net,null,2)+'\n')

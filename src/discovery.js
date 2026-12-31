@@ -13,7 +13,9 @@ function classify(label){
  if(/^(?:USB_?)?D-$/.test(s))return 'USB_DM'
  if(/^(?:VCC_|VDD_)?\d{1,2}(?:V\d{1,2}|(?:\.\d+)?V)$/.test(s))return 'POWER'
  if(/^(CAN_?[HL])$/.test(s))return s.replace('_','')
- if(/^(?:D|DATA|ADDR|GPIO|IO|ADC|PWM|CH)_?[0-9]{1,3}$/.test(s))return s
+ const gpio=/^(?:GPIO|IO)_?(\d{1,3})$/.exec(s)
+ if(gpio)return 'GPIO'+gpio[1]
+ if(/^(?:D|DATA|ADDR|ADC|PWM|CH)_?[0-9]{1,3}$/.test(s))return s
  if(signals.includes(s))return s
  s=s.split('_').pop().replace(/^(UART|USART|SPI|I2C)\d*/,'').replace(/^(TXD?|RXD?|SCL|SDA|CS|MISO|MOSI|SCK)\d+$/,'$1')
  if(Object.hasOwn(aliases,s))return aliases[s]
@@ -24,6 +26,13 @@ function voltage(name){
  if(/^\d{1,2}V\d{1,2}$/.test(s))return Number(s.replace('V','.'))
  if(/^\d{1,2}(\.\d+)?V$/.test(s))return Number(s.slice(0,-1))
  return null
+}
+function connectorKind(s){
+ if(/磁吸|MAGNETIC|POGO/i.test(s))return '磁吸'
+ if(/FPC|FFC|柔性扁平/i.test(s))return 'FPC / FFC'
+ if(/排母|HDR[-_]F|SOCKET|FEMALE|[-_]F(?:$|[-_\s])/i.test(s))return '排母'
+ if(/排针|HDR|HEADER|PINHEAD/i.test(s))return '排针'
+ return '其他接口'
 }
 function inventory(net){
  if(!net?.components||typeof net.components!=='object')throw Error('需要嘉立创 EDA 导出的 JLCEDA 格式 .enet 网表')
@@ -36,11 +45,11 @@ function inventory(net){
   const kind=[label,prop.DeviceName,prop.FootprintName,prop.Description,prop['Manufacturer Part']].filter(Boolean).join(' ')
   const pins=Object.entries(c.pinInfoMap||{}).map(([num,p])=>({num,name:String(p?.name||''),net:String(p?.net||'').trim()}))
   const byRef=/^(?:J|P|CN|CONN?|JP|X|XS|XP|USB|HD|H|FPC|SOCKET|HEADER|TB|RJ|DB|JST|DIP|端子)[_-]?\d+[A-Z]*$/i.test(ref)
-  const byType=/(?:^|[^A-Z])(?:HDR|HEADER|CONN(?:ECTORS?)?|PINHEAD|SOCKET|FPC|FFC|JST|RJ45|TERMINAL|USB[-_ ]?(?:TYPE[-_ ]?)?[ABC]|PH2|XH2|DC[-_]?JACK)(?![A-Z])|排针|排母|磁吸(?:公|母)?座|接插件|连接器|端子|插座/i.test(kind)
+  const byType=/(?:^|[^A-Z])(?:HDR|HEADER|CONN(?:ECTORS?)?|PINHEAD|SOCKET|FPC|FFC|JST|RJ45|TERMINAL|USB[-_ ]?(?:TYPE[-_ ]?)?[ABC]|PH2|XH2|DC[-_]?JACK)(?![A-Z])|排针|排母|磁吸|MAGNETIC|POGO|接插件|连接器|端子|插座/i.test(kind)
   const ambiguous=/^(?:X|H|DIP|JP)\d/i.test(ref)&&!byType
   const excluded=/晶振|CRYSTAL|XTAL|MOUNTING.HOLE|测试点|TEST.POINT/i.test(kind)
   const reason=!excluded&&(byRef||byType)?byType?'名称或封装':'位号':''
-  all.push({ref,label,footprint:String(prop.FootprintName||''),pins,reason,ambiguous,excluded})
+  all.push({ref,label,kind:connectorKind(kind),footprintId:String(prop.Footprint||''),footprint:String(prop.FootprintName||''),pins,reason,ambiguous,excluded})
  }
  if(!all.length)throw Error('网表中没有器件')
  return all
@@ -84,7 +93,7 @@ function project(all,advice={connectors:[],pins:[]}){
    return {...p,role,source,voltage:volts[0]??null,peers:peers.slice(0,6),peerCount:peers.length,
     hint:ai?.reason||'',evidence:explicit}
   })
-  return {ref:c.ref,label:c.label,footprint:c.footprint,reason:c.reason||'AI 识别',ai:picked.get(c.ref)||'',
+  return {ref:c.ref,label:c.label,kind:c.kind,footprintId:c.footprintId,footprint:c.footprint,reason:c.reason||'AI 识别',ai:picked.get(c.ref)||'',
    uncertain:!c.reason||c.ambiguous||!pins.length||c.ref.startsWith('未标注_'),pins}
  })
  return {components:all.length,connectors,warnings}
@@ -136,6 +145,29 @@ function compare(a,b){
  return {left:a.ref,right:b.ref,matched,count,signal,status,issues:[...blocked,...issues],rows,unmatched,
   score:blocked.length?-1:signal?Math.round(100*matched/count):0}
 }
+// A missing detail list never turns a failed strict DRC into a pass.
+function assess(boards,a,b){
+ const details=[]
+ let blocked=false
+ for(const [i,board] of boards.entries()){
+  const ports=boards.length===1?[a,b]:[i?b:a]
+  const refs=new Set(ports.flatMap(c=>[c.ref,...c.pins.flatMap(p=>(p.peers||[]).map(x=>x.ref))]))
+  const rows=board.violations
+  if(board.drc===false&&(!Array.isArray(rows)||!rows.length))blocked=true
+  if(!Array.isArray(rows))continue
+  for(const v of rows){
+   const warning=v?.type==='warn'
+   const targets=Array.isArray(v?.primitives)?v.primitives.map(x=>String(x?.designator||x?.name||'').split(/[.(]/)[0]).filter(Boolean):[]
+   const hits=[...new Set(targets.filter(x=>refs.has(x)))]
+   const rule=v?.rule||'UNKNOWN'
+   const scope=hits.length?'目标或同网器件 '+hits.join('、'):'未定位到目标'
+   const stop=!warning||rule!=='ATTRMATCHCODE'
+   if(stop)blocked=true
+   details.push({rule,scope,warning,stop})
+  }
+ }
+ return {blocked,details,review:details.length>0}
+}
 function match(boards){
  const one=boards.length===1
  const a=boards[0].connectors,b=one?a:boards[1].connectors
@@ -160,6 +192,14 @@ function match(boards){
   if(!p.issues.includes('存在同分连接器，需选择'))p.issues.push('存在同分连接器，需选择')
   p.status='REVIEW'
  }
+ for(const pair of pairs){
+  const left=a.find(c=>c.ref===pair.left),right=b.find(c=>c.ref===pair.right)
+  pair.risk=assess(boards,left,right)
+  if(pair.risk.blocked){
+   pair.issues.push('源图 DRC 未通过')
+   if(pair.status!=='BLOCK')pair.status='REVIEW'
+  }
+ }
  return pairs
 }
-module.exports={inventory,project,compare,match,signals}
+module.exports={inventory,project,compare,match,signals,assess,connectorKind}

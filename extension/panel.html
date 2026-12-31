@@ -63,7 +63,7 @@ dialog::backdrop{background:#0b233a75}
 <form id="settings">
 <label for="source">原理图来源</label>
 <select id="source"><option value="active">当前原理图 · 图内匹配</option><option value="cross">当前图 + 另一板网表</option><option value="files">导入 1 或 2 份网表</option><option value="sample">内置示例 · 8 / 6 / 2 针</option></select>
-<div id="upload" hidden><label for="files">JLCEDA 格式 .enet</label><input type="file" id="files" multiple accept=".enet"></div>
+<div id="upload" hidden><label for="files">JLCEDA 格式 .enet，可附同版本 .epcb2 封装库</label><input type="file" id="files" multiple accept=".enet,.epcb2"></div>
 <label for="engine">判断方式</label>
 <select id="engine"><option value="offline">本地规则 · 无需配对</option><option value="codex">AI Agent · Codex</option><option value="api">AI Agent · 自选模型</option><option value="env">兼容 API · 环境变量</option><option value="rules">本机 Agent · 仅规则与 DRC</option></select>
 <div id="bridge" hidden>
@@ -82,12 +82,15 @@ dialog::backdrop{background:#0b233a75}
 <div id="result" hidden>
 <div id="meta"></div>
 <div id="choice"><label for="pairs">接口组合</label><select id="pairs"></select>
-<div id="reason"></div>
+<div id="reason"></div><div id="landViews" style="display:flex;gap:12px"></div>
 <table><thead><tr><th>左脚</th><th>网络</th><th>功能</th><th>右脚</th><th>网络</th><th>判据</th></tr></thead><tbody id="pins"></tbody></table>
 <div id="check"></div>
+<div id="boardView" hidden><label for="layer">布局预览 · 顶层橙色 / 底层蓝色</label>
+<div class="row"><select id="layer"><option value="0">双层叠加</option><option value="1">顶层</option><option value="2">底层</option></select><select id="route" aria-label="高亮网络"></select></div>
+<img id="pcbView" alt="PCB 走线预览" style="width:100%;max-height:410px;margin-top:8px"></div>
 </div>
 <div class="row"><button id="build" class="primary" hidden>生成原理图与 PCB</button><button id="save" hidden>保存工程 ZIP</button><button id="report">保存分析报告</button></div>
-<small>转接原理图与 PCB 使用通用 2.54 mm 单排针。须另核机械、电气与通信条件，请勿直接据此上电。</small>
+<small>有原封装数据时复用实际焊盘，否则只提供通用排针示意。须另核机械、电气与通信条件，请勿直接据此上电。</small>
 <details><summary>查看接口清单、同网引脚及判断过程</summary><div id="trace"></div></details>
 </div></section></main>
 <dialog id="modelsDialog" aria-labelledby="modelTitle">

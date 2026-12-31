@@ -5,12 +5,12 @@ const root=path.resolve(__dirname,'..')
 const read=file=>fs.readFileSync(path.join(root,file),'utf8').replaceAll('\r\n','\n')
 const manifest=require('../extension/extension.json')
 function panel(){
- const modules=['core','schematic','discovery','pcb','meter','multipin'].map(name=>
+ const modules=['core','schematic','discovery','footprints','pcb','meter','multipin'].map(name=>
   'const '+(name==='multipin'?'multi':name)+'=(()=>{const module={exports:{}};\n'+read('src/'+name+'.js')+'\nreturn module.exports})()')
  const data={jobs:{},headers:require('../examples/headers.json'),demo:['mainboard','expansion'].map(k=>({
   name:k+'.enet',net:JSON.parse(read('examples/'+k+'/'+k+'.enet'))}))}
  const script=['(()=>{ "use strict"',
-  "const require=k=>{if(k==='node:assert/strict')return (ok,msg)=>{if(!ok)throw Error(msg)};if(k==='./core')return core;if(k==='./schematic')return schematic;if(k==='./meter')return meter;if(k==='./pcb')return pcb;if(k==='./discovery')return discovery;throw Error(k)}",
+  "const require=k=>{if(k==='node:assert/strict')return (ok,msg)=>{if(!ok)throw Error(msg)};if(k==='./core')return core;if(k==='./schematic')return schematic;if(k==='./meter')return meter;if(k==='./footprints')return footprints;if(k==='./pcb')return pcb;if(k==='./discovery')return discovery;throw Error(k)}",
   ...modules,read('web/standalone.js'),read('extension/read.js'),
   'const data='+JSON.stringify(data).replaceAll('<','\\u003c'),
   'const offline=createWorkbench(core,schematic,discovery,multi,data)',

@@ -82,7 +82,28 @@ if(__CLI__.args.board){
   board.gerber=btoa(raw)
  }
 }
-return {net:JSON.parse(await net.text()),passed,violations,png,pages:pages.length,board}`
+const data=JSON.parse(await net.text())
+let footprints=[]
+const portIds=()=>{
+ const {inventory}=(()=>{const module={exports:{}}
+ ${fs.readFileSync(path.join(__dirname,'discovery.js'),'utf8')}
+ return module.exports})()
+ return new Set(inventory(data).filter(c=>c.reason).map(c=>c.footprintId).filter(Boolean))
+}
+if(!board&&eda.sys_FileManager?.getDocumentFootprintSources){
+ const ids=portIds()
+ const raw=await eda.sys_FileManager.getDocumentFootprintSources().catch(()=>[])
+ footprints=(raw||[]).filter(x=>ids.has(x.footprintUuid)).map(x=>({uuid:x.footprintUuid,source:x.documentSource}))
+}
+if(!board&&eda.lib_Footprint?.getDocumentSource){
+ const ids=portIds()
+ for(const uuid of ids){
+  if(footprints.some(f=>f.uuid===uuid))continue
+  const source=await eda.lib_Footprint.getDocumentSource(uuid,'project').catch(()=>null)
+  if(source)footprints.push({uuid,source})
+ }
+}
+return {net:data,passed,violations,png,pages:pages.length,board,footprints}`
 // The Windows copy API can fail across a redirected user profile and TEMP.
 // Copy only regular file contents to the new staging directory, never links.
 function copyProjectEntry(src,dest){

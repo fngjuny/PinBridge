@@ -8,12 +8,12 @@ var edaEsbuildExportName = (() => {
  // Shared capture and rule code is inlined by the extension builder.
  /* LOCAL_TOOLS */
  async function inspect(){
-  const {net,pages,drc}=await readCurrent(eda)
-  const board=discovery.project(discovery.inventory(net))
+  const {net,pages,drc,violations,footprints}=await readCurrent(eda)
+  const board={...discovery.project(discovery.inventory(net)),drc,violations}
   return {pages,drc,components:board.components,
-   connectors:board.connectors.map(c=>({ref:c.ref,pins:c.pins.length})),
+   connectors:board.connectors.map(c=>({ref:c.ref,pins:c.pins.length,kind:c.kind,hasFootprint:footprints.some(f=>f.uuid===c.footprintId)})),
    pairs:discovery.match([board]).map(p=>({left:p.left,right:p.right,matched:p.matched,
-    status:!drc&&p.status!=='BLOCK'?'REVIEW':p.status,issues:drc?p.issues:[...p.issues,'源图 DRC 未通过']}))}
+    status:p.status,risk:p.risk,issues:p.issues}))}
  }
  function activate(){
   if(!eda.sys_ExternalApi?.register)return

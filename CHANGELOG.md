@@ -1,5 +1,11 @@
 # 更新记录
 
+## [0.9.0](https://github.com/fngjuny/PinBridge/releases/tag/v0.9.0-eda) · EDA 预览
+
+- 支持从工程库或同版 PCB 读取原封装，识别磁吸、FPC / FFC、排针和排母。满足条件的单排焊盘可以复用。
+- 按目标接口区分源图警告和错误，支持 IO / GPIO 编号匹配。仅供复核的工程加标识并拦截 Gerber 导出。
+- 增加焊盘示意图、分层及单网络 PCB 预览。需同步升级本机 Agent。详见[支持范围](docs/pcb.md)。
+
 ## [0.8.0](https://github.com/fngjuny/PinBridge/releases/tag/v0.8.0-eda) · EDA 预览
 
 - 多针模式生成独立双层 PCB、原理图、映射表和离线通断验收页。支持等针数的 2–40 针通用 2.54 mm 单排针。

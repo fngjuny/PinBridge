@@ -1,7 +1,8 @@
 'use strict'
+const native=require('./footprints')
 const {sheet}=require('./meter')
 const {layout,composeBoard}=require('./pcb')
-const {compare}=require('./discovery')
+const {compare,assess}=require('./discovery')
 const {parse}=require('./core')
 const {rows,stringify}=require('./schematic')
 
@@ -18,15 +19,20 @@ function planFor(report,index){
  const pair=report?.pairs?.[index]
  if(!pair||!Number.isInteger(index))throw Error('请先选择一个有效的接口组合')
  const [first,second=first]=report.boards
- if(report.boards.some(b=>b.drc===false))throw Error('源原理图 DRC 未通过，请先检查原图')
  const a=first.connectors.find(c=>c.ref===pair.left)
  const b=second.connectors.find(c=>c.ref===pair.right)
  if(!a||!b||a===b)throw Error('无法定位两端连接器')
+ const risk=assess(report.boards,a,b)
+ if(risk.blocked)throw Error('源原理图 DRC 未通过，存在错误、阻断警告或缺少详情')
  const count=a.pins.length
  if(count!==b.pins.length)throw Error('两端针数不同，需要先确定未接针脚的处理方式')
  if(count<2||count>40)throw Error('转接模板支持每端 2–40 针')
  const fresh=compare(a,b)
- if(fresh.status!=='CANDIDATE'||pair.status!=='CANDIDATE')
+ // A same-sheet mirror copies existing nets only. Never infer a supply voltage.
+ const mirror=report.boards.length===1&&typeof first.drc==='boolean'&&fresh.issues.length>0&&fresh.matched===count&&fresh.signal>0&&
+  fresh.status!=='BLOCK'&&pair.status!=='BLOCK'&&[...fresh.issues,...pair.issues].every(x=>x==='供电电压标注不完整')&&
+  a.pins.every(p=>b.pins.find(q=>q.num===fresh.rows.find(r=>r.from===p.num)?.to)?.net===p.net)
+ if(!mirror&&(fresh.status!=='CANDIDATE'||pair.status!=='CANDIDATE'))
   throw Error([...new Set([...fresh.issues,...pair.issues])].join('。')||'接口匹配待确认')
  for(const port of [a,b]){
   if(new Set(port.pins.map(p=>p.net)).size!==count)throw Error('存在共用网络，请先确认分支接法')
@@ -37,13 +43,19 @@ function planFor(report,index){
   const r=fresh.rows.find(x=>x.from===pin.num)
   const j=right.findIndex(p=>p.num===r.to)
   if(j<0||pair.rows.find(x=>x.from===pin.num)?.to!==r.to)throw Error('接线目标与原网表不一致')
-  const role=pin.role==='POWER'?'V'+String(pin.voltage).replace('.','_'):pin.role
+  const role=pin.role==='POWER'&&pin.voltage!=null?'V'+String(pin.voltage).replace('.','_'):pin.role
   const suffix=pin.role===right[j].role?role:role+'_TO_'+right[j].role
   return {from:pin.num,input:i+1,output:j+1,to:right[j].num,role:pin.role,targetRole:right[j].role,
    sourceNet:pin.net,targetNet:right[j].net,net:'PB_'+String(i+1).padStart(2,'0')+'_'+suffix}
  })
  const plan={type:'pinbridge-passive-v1',size:count,left:a.ref,right:b.ref,boards:[first.name,second.name],
   note:'通用 2.54 mm 单排针，按脚号自然顺序映射，假设两端均使用一一对应的线缆。请核实机械配合、电源方向、信号电平与复用。',paths}
+ if(risk.review||mirror){
+  plan.testOnly=true
+  plan.sourceRisk=risk.details
+  plan.note='仅供复核，禁止投产或上电。'+(mirror?'复制同一原理图已有网络，不推断供电电压。':'源图存在属性警告。')+plan.note
+ }
+ native.prepare(plan,report.boards,[a,b])
  validate(plan)
  return plan
 }
@@ -90,6 +102,10 @@ function compose(plan,base,randomId){
   pcb=pcb.replaceAll(old,id)
  }
  plan.boardId=Object.keys(JSON.parse(marker).profile.pcbs)[0]
+ if(plan.footprints){
+  page=native.embed(page,plan)
+  pcb=native.embed(pcb,plan)
+ }
  const board=composeBoard(plan,pcb,randomId)
  const graph={marker,page,cfg,vars:base.vars,pcb:board.pcb}
  const check=verify(plan,templateNet(page,plan.size))
@@ -116,6 +132,9 @@ function verify(plan,net){
  })
  return {ok:!issues.length,paths,issues}
 }
+function preview(plan,layer=0,net=''){
+ return require('./meter').draw({...layout(plan),testOnly:plan.testOnly},layer,net)
+}
 function files(plan,graph){
  return {'board-check.html':sheet(plan,layout(plan)),'adapter/pcb/PCB1.epcb2':graph.pcb,'adapter/PinBridge.eprj3':graph.marker,'adapter/sch/Schematic1/P1.esch2':graph.page,
   'adapter/sch/Schematic1/Schematic1.ecfg':graph.cfg,'adapter/sch/Schematic1/Schematic1.evar':graph.vars,
@@ -124,8 +143,7 @@ function files(plan,graph){
 function describe(report){
  const pairs=report.pairs.map((pair,i)=>{
   let build
-  if(pair.status!=='CANDIDATE')build={reason:pair.issues.join('。')||'请核实接口'}
-  else try{
+  try{
    const plan=planFor(report,i)
    build={size:plan.size,paths:plan.paths}
   }catch(e){build={reason:e.message}}
@@ -133,4 +151,4 @@ function describe(report){
  })
  return {...report,pairs}
 }
-module.exports={validate,planFor,compose,templateNet,verify,files,describe}
+module.exports={preview,validate,planFor,compose,templateNet,verify,files,describe}
