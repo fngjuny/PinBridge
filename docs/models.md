@@ -15,6 +15,10 @@
 
 在干净源码目录执行 `node tools/prove-agent.js codex --live`。真实调用使用当前登录账号，仅发送两份公开网表的摘要和本页目标。预期 P2 → J9、2 1 4 3 6 5、冲突 BLOCK，且原理图和 PCB DRC 均通过。兼容 API 按下方启动本地模型，设置对应变量后执行 `node tools/prove-agent.js api`，可附加 --live。未指定 --live 时仅检查模板。记录中的 build 为测试所用代码提交，后续可能追加证据。模型选目标，映射和拦截由本地规则执行，候选模式不等同于完整分析。
 
+### 0.9.1 结果
+
+[四份原始记录](../evidence/models/0.9.1)对应实现提交 [6af4bd1](https://github.com/fngjuny/PinBridge/commit/6af4bd1b4b509a24509dedc3aa68df5afa0908de)。同一目标与两份网表摘要均可核对。Codex 的该次进程未能读取 Git，故原始 build 保留 null，提交号由运行前后的工作区核对。gpt-6.3-astra 经 Codex CLI 完整分析并通过 EDA 双项 DRC。Qwen2.5-1.5B 的候选模式通过，完整分析输出不合格。SmolLM2-1.7B 的候选模式触发协议拦截。两个本地模型用下方环境及各自的模型别名执行 `node tools/prove-agent.js api`，未对其执行 EDA。单次结果不代表稳定性。
+
 ## 重放
 
 [测试结果与运行参数](../evidence/models/local.json)包含两个本地模型的精确版本。用 [llama.cpp b13815](https://github.com/ggml-org/llama.cpp/releases/tag/b13815) 的 Windows CPU 版，每次运行一个模型。示例中的文件路径需指向下载好的 GGUF，模型名与服务别名保持一致。

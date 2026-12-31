@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-31T06:21:01.658Z",
+  "build": "6af4bd1b4b509a24509dedc3aa68df5afa0908de",
+  "version": "0.9.1",
+  "model": "Qwen2.5-1.5B-Instruct",
+  "modelSha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+  "runtime": "llama.cpp b13815 Windows CPU x64",
+  "mode": "connectorOnly",
+  "cmd": "node tools/prove-agent.js api",
+  "expected": "P2 → J9 / 2,1,4,3,6,5 / CN3 → P10 BLOCK",
+  "goal": "只找六针 SPI，核对片选和时钟",
+  "exit": 0,
+  "result": {
+    "version": "0.9.1",
+    "date": "2026-12-31T06:20:59.962Z",
+    "engine": "api",
+    "live": false,
+    "goal": "只找六针 SPI，核对片选和时钟",
+    "mode": "connectorOnly",
+    "expected": {
+      "pair": [
+        "P2",
+        "J9"
+      ],
+      "order": [
+        2,
+        1,
+        4,
+        3,
+        6,
+        5
+      ],
+      "conflict": "BLOCK"
+    },
+    "samples": [
+      {
+        "file": "examples/mainboard/mainboard.enet",
+        "sha256": "92692cd9c13bc976cf1bc9cc281dd8f79906d14464e7cf67a61d858447d032f5"
+      },
+      {
+        "file": "examples/expansion/expansion.enet",
+        "sha256": "9889ccf295966319a84624c8d2abf82e82030876088f41393820cffd3485e5fa"
+      }
+    ],
+    "build": "6af4bd1b4b509a24509dedc3aa68df5afa0908de",
+    "model": "Qwen2.5-1.5B-Instruct",
+    "provider": "127.0.0.1:63800",
+    "pair": [
+      "P2",
+      "J9"
+    ],
+    "conflict": "BLOCK",
+    "order": [
+      2,
+      1,
+      4,
+      3,
+      6,
+      5
+    ],
+    "result": {
+      "paths": 6,
+      "pcbDrc": null,
+      "pads": 12,
+      "tracks": 18
+    },
+    "ok": true
+  }
+}
