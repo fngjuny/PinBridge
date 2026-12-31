@@ -4,6 +4,8 @@
 
 PinBridge compares connectors across two boards. An optional model selects candidates from a natural-language request. Local rules cross-check pin roles, power labels and ambiguous connections. After review, PinBridge can generate an independent adapter schematic and a two-layer board using eligible single-row project footprints or generic 2.54 mm headers. Review-only boards block Gerber export. The paired Agent checks schematic connectivity, PCB copper and both DRC results.
 
+[Watch 0.10.0 · AI decisions and DRC repair · 03:03](https://fngjuny.github.io/PinBridge/demo/?v=repair) · [Download the fault reproduction kit](https://github.com/fngjuny/PinBridge/releases/download/v0.10.0-eda/Demo-0100.zip). Chinese narration and captions. Real Codex and JLCEDA checks on a public example with two deliberately injected faults.
+
 [Watch the 0.9.0 footprint and PCB layer walkthrough · 02:17](https://fngjuny.github.io/PinBridge/demo/?v=pads) · [Four-pin demo files](https://github.com/fngjuny/PinBridge/releases/download/v0.9.0-eda/Demo-090.zip). The video uses synthetic connectors, real EDA checks on the generated adapter, and simulated source warnings and errors.
 
 In 0.10.0, follow-up constraints can narrow the permitted wiring options. Explicit opt-in enables an automatic adapter build for one turn. To reproduce recovery, run `node tools/repair-demo.js` from source. Add `--live` with JLCEDA Pro configured to check the faulty and restored copies. Recovery only restores missing or shortened traces and missing vias from the generated baseline. [Public test evidence](docs/验收.md).
