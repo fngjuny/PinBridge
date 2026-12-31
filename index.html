@@ -104,7 +104,7 @@ td .bad{border-radius:4px;padding:2px 5px}
 <section><article id="result" aria-live="polite"></article><article id="details" hidden></article></section>
 </div><footer>PinBridge　·　仅验证四针 I²C 的指定连接与已知电压条件。图中数字表示针号，实际插接面方向需另行确认。</footer></main>
 <script>(()=>{ 'use strict';
-const require=name=>{if(name==='node:assert/strict')return (ok,msg)=>{if(!ok)throw Error(msg)};if(name==='./core')return core;if(name==='./schematic')return schematic;if(name==='./meter')return meter;if(name==='./pcb')return pcb;if(name==='./discovery')return discovery;throw Error(name)};
+const require=name=>{if(name==='node:assert/strict')return (ok,msg)=>{if(!ok)throw Error(msg)};if(name==='./core')return core;if(name==='./schematic')return schematic;if(name==='./meter')return meter;if(name==='./footprints')return footprints;if(name==='./pcb')return pcb;if(name==='./discovery')return discovery;throw Error(name)};
 const core=(()=>{const module={exports:{}};
 'use strict'
 const assert = require('node:assert/strict')
@@ -333,7 +333,9 @@ function classify(label){
  if(/^(?:USB_?)?D-$/.test(s))return 'USB_DM'
  if(/^(?:VCC_|VDD_)?\d{1,2}(?:V\d{1,2}|(?:\.\d+)?V)$/.test(s))return 'POWER'
  if(/^(CAN_?[HL])$/.test(s))return s.replace('_','')
- if(/^(?:D|DATA|ADDR|GPIO|IO|ADC|PWM|CH)_?[0-9]{1,3}$/.test(s))return s
+ const gpio=/^(?:GPIO|IO)_?(\d{1,3})$/.exec(s)
+ if(gpio)return 'GPIO'+gpio[1]
+ if(/^(?:D|DATA|ADDR|ADC|PWM|CH)_?[0-9]{1,3}$/.test(s))return s
  if(signals.includes(s))return s
  s=s.split('_').pop().replace(/^(UART|USART|SPI|I2C)\d*/,'').replace(/^(TXD?|RXD?|SCL|SDA|CS|MISO|MOSI|SCK)\d+$/,'$1')
  if(Object.hasOwn(aliases,s))return aliases[s]
@@ -344,6 +346,13 @@ function voltage(name){
  if(/^\d{1,2}V\d{1,2}$/.test(s))return Number(s.replace('V','.'))
  if(/^\d{1,2}(\.\d+)?V$/.test(s))return Number(s.slice(0,-1))
  return null
+}
+function connectorKind(s){
+ if(/磁吸|MAGNETIC|POGO/i.test(s))return '磁吸'
+ if(/FPC|FFC|柔性扁平/i.test(s))return 'FPC / FFC'
+ if(/排母|HDR[-_]F|SOCKET|FEMALE|[-_]F(?:$|[-_\s])/i.test(s))return '排母'
+ if(/排针|HDR|HEADER|PINHEAD/i.test(s))return '排针'
+ return '其他接口'
 }
 function inventory(net){
  if(!net?.components||typeof net.components!=='object')throw Error('需要嘉立创 EDA 导出的 JLCEDA 格式 .enet 网表')
@@ -356,11 +365,11 @@ function inventory(net){
   const kind=[label,prop.DeviceName,prop.FootprintName,prop.Description,prop['Manufacturer Part']].filter(Boolean).join(' ')
   const pins=Object.entries(c.pinInfoMap||{}).map(([num,p])=>({num,name:String(p?.name||''),net:String(p?.net||'').trim()}))
   const byRef=/^(?:J|P|CN|CONN?|JP|X|XS|XP|USB|HD|H|FPC|SOCKET|HEADER|TB|RJ|DB|JST|DIP|端子)[_-]?\d+[A-Z]*$/i.test(ref)
-  const byType=/(?:^|[^A-Z])(?:HDR|HEADER|CONN(?:ECTORS?)?|PINHEAD|SOCKET|FPC|FFC|JST|RJ45|TERMINAL|USB[-_ ]?(?:TYPE[-_ ]?)?[ABC]|PH2|XH2|DC[-_]?JACK)(?![A-Z])|排针|排母|磁吸(?:公|母)?座|接插件|连接器|端子|插座/i.test(kind)
+  const byType=/(?:^|[^A-Z])(?:HDR|HEADER|CONN(?:ECTORS?)?|PINHEAD|SOCKET|FPC|FFC|JST|RJ45|TERMINAL|USB[-_ ]?(?:TYPE[-_ ]?)?[ABC]|PH2|XH2|DC[-_]?JACK)(?![A-Z])|排针|排母|磁吸|MAGNETIC|POGO|接插件|连接器|端子|插座/i.test(kind)
   const ambiguous=/^(?:X|H|DIP|JP)\d/i.test(ref)&&!byType
   const excluded=/晶振|CRYSTAL|XTAL|MOUNTING.HOLE|测试点|TEST.POINT/i.test(kind)
   const reason=!excluded&&(byRef||byType)?byType?'名称或封装':'位号':''
-  all.push({ref,label,footprint:String(prop.FootprintName||''),pins,reason,ambiguous,excluded})
+  all.push({ref,label,kind:connectorKind(kind),footprintId:String(prop.Footprint||''),footprint:String(prop.FootprintName||''),pins,reason,ambiguous,excluded})
  }
  if(!all.length)throw Error('网表中没有器件')
  return all
@@ -404,7 +413,7 @@ function project(all,advice={connectors:[],pins:[]}){
    return {...p,role,source,voltage:volts[0]??null,peers:peers.slice(0,6),peerCount:peers.length,
     hint:ai?.reason||'',evidence:explicit}
   })
-  return {ref:c.ref,label:c.label,footprint:c.footprint,reason:c.reason||'AI 识别',ai:picked.get(c.ref)||'',
+  return {ref:c.ref,label:c.label,kind:c.kind,footprintId:c.footprintId,footprint:c.footprint,reason:c.reason||'AI 识别',ai:picked.get(c.ref)||'',
    uncertain:!c.reason||c.ambiguous||!pins.length||c.ref.startsWith('未标注_'),pins}
  })
  return {components:all.length,connectors,warnings}
@@ -456,6 +465,29 @@ function compare(a,b){
  return {left:a.ref,right:b.ref,matched,count,signal,status,issues:[...blocked,...issues],rows,unmatched,
   score:blocked.length?-1:signal?Math.round(100*matched/count):0}
 }
+// A missing detail list never turns a failed strict DRC into a pass.
+function assess(boards,a,b){
+ const details=[]
+ let blocked=false
+ for(const [i,board] of boards.entries()){
+  const ports=boards.length===1?[a,b]:[i?b:a]
+  const refs=new Set(ports.flatMap(c=>[c.ref,...c.pins.flatMap(p=>(p.peers||[]).map(x=>x.ref))]))
+  const rows=board.violations
+  if(board.drc===false&&(!Array.isArray(rows)||!rows.length))blocked=true
+  if(!Array.isArray(rows))continue
+  for(const v of rows){
+   const warning=v?.type==='warn'
+   const targets=Array.isArray(v?.primitives)?v.primitives.map(x=>String(x?.designator||x?.name||'').split(/[.(]/)[0]).filter(Boolean):[]
+   const hits=[...new Set(targets.filter(x=>refs.has(x)))]
+   const rule=v?.rule||'UNKNOWN'
+   const scope=hits.length?'目标或同网器件 '+hits.join('、'):'未定位到目标'
+   const stop=!warning||rule!=='ATTRMATCHCODE'
+   if(stop)blocked=true
+   details.push({rule,scope,warning,stop})
+  }
+ }
+ return {blocked,details,review:details.length>0}
+}
 function match(boards){
  const one=boards.length===1
  const a=boards[0].connectors,b=one?a:boards[1].connectors
@@ -480,16 +512,175 @@ function match(boards){
   if(!p.issues.includes('存在同分连接器，需选择'))p.issues.push('存在同分连接器，需选择')
   p.status='REVIEW'
  }
+ for(const pair of pairs){
+  const left=a.find(c=>c.ref===pair.left),right=b.find(c=>c.ref===pair.right)
+  pair.risk=assess(boards,left,right)
+  if(pair.risk.blocked){
+   pair.issues.push('源图 DRC 未通过')
+   if(pair.status!=='BLOCK')pair.status='REVIEW'
+  }
+ }
  return pairs
 }
-module.exports={inventory,project,compare,match,signals}
+module.exports={inventory,project,compare,match,signals,assess,connectorKind}
+
+return module.exports})();
+const footprints=(()=>{const module={exports:{}};
+'use strict'
+const {rows,stringify}=require('./schematic')
+const round=x=>Math.round(x*1000)/1000
+const rotate=(x,y,angle)=>({0:[x,y],90:[-y,x],180:[-x,-y],270:[y,-x]})[angle]
+function split(records){
+ const chunks=[]
+ for(const pair of records){
+  if(pair[0].type==='DOCHEAD')chunks.push([])
+  if(!chunks.length)throw Error('缺少封装文档头')
+  chunks.at(-1).push(pair)
+ }
+ return chunks
+}
+function extract(text){
+ return split(rows(text)).filter(c=>c[0][1].docType==='FOOTPRINT')
+  .map(c=>({uuid:c[0][1].uuid,source:stringify(c)}))
+}
+function parsePart(item,port){
+ if(typeof item.source!=='string'||item.source.length>3000000)throw Error('封装文件无效或过大')
+ const raw=item.source.trimEnd()
+ const list=rows(raw.endsWith('|')?raw:raw+'|'),head=list[0][1]
+ // Project-library exports may repeat the same head immediately after META.
+ if(list[1]?.[0].type==='META'&&list[2]?.[0].type==='DOCHEAD'&&list[2][1].docType==='FOOTPRINT'&&list[2][1].uuid===head.uuid)list.splice(2,1)
+ if(split(list).length!==1||head.docType!=='FOOTPRINT'||head.uuid!==port.footprintId||!/^[-\w]{6,80}$/.test(head.uuid))
+  throw Error('封装编号与网表不符')
+ const pads=[]
+ for(const [h,v] of list){
+  if(h.type==='CANVAS')v.layerBrightness??='NORMAL'
+  if(h.type==='PREFERENCE')v.preferenceConfig??=''
+  if(h.type==='PRIMITIVE')v.display??=true
+  if(h.type!=='PAD')continue
+  const shape=v.defaultPad
+  const values=[v.centerX,v.centerY,shape?.width,shape?.height,v.padAngle??0,v.hole?.width??0,v.hole?.height??0]
+  if(!values.every(q=>Number.isFinite(q)&&Math.abs(q)<=20000)||shape.width<=0||shape.height<=0||
+    ![1,12].includes(v.layerId)||!h.id||typeof h.id!=='string')throw Error('封装焊盘几何不支持')
+  const [x,y,w,hgt,angle,hole,slot]=values
+  pads.push({num:String(v.num),id:h.id,x,y,w,h:hgt,angle,hole,slot,layer:v.layerId,shape:shape.padType})
+ }
+ return {uuid:head.uuid,name:port.footprint,kind:port.kind,pads,source:stringify(list)}
+}
+function describe(board,port){
+ const sources=(board.footprints||[]).filter(x=>x.uuid===port.footprintId)
+ if(!sources.length)return null
+ if(sources.some(x=>x.source!==sources[0].source))throw Error('同一封装编号存在不同版本')
+ return parsePart(sources[0],port)
+}
+function prepare(plan,boards,ports){
+ const parts=ports.map((c,i)=>describe(boards[i]||boards[0],c))
+ if(!parts.some(Boolean)){
+  if(boards.some(b=>b.native))throw Error('缺少工程封装，请检查工程库或随网表导入同版 PCB 文件')
+  return
+ }
+ if(!parts.every(Boolean))throw Error('只有一端具备封装，请补充另一端同版本 PCB')
+ if(parts[0].uuid===parts[1].uuid&&parts[0].source!==parts[1].source)throw Error('同名封装版本不一致')
+ for(const part of parts){
+  if(part.pads.length!==plan.size||new Set(part.pads.map(x=>x.id)).size!==plan.size)throw Error('存在附加、重复或缺失焊盘，限预览')
+  part.pads.sort((a,b)=>Number(a.num)-Number(b.num))
+  if(part.pads.some((p,i)=>p.num!==String(i+1)||p.angle%90!==0||p.layer===12&&p.hole<=0))throw Error('仅自动布线连续数字焊盘、正交角度')
+  const a=part.pads[0],b=part.pads.at(-1)
+  part.angle=a.x===b.x?(a.y>b.y?0:180):(a.x>b.x?90:270)
+  let last
+  for(const p of part.pads){
+   const [x,y]=rotate(p.x,p.y,part.angle)
+   if(last&&(Math.abs(x-last.x)>.01||last.y-y<15))throw Error('非单排或间距过小，限预览')
+   last={x,y}
+  }
+ }
+ plan.footprints=parts
+ plan.note=plan.note.replace('通用 2.54 mm 单排针','源封装复用（请核对配对件及插合面）')
+}
+function route(plan){
+ const n=plan.size,parts=plan.footprints
+ const banks=parts.map(part=>part.pads.map(p=>{
+  const [x,y]=rotate(p.x,p.y,part.angle)
+  const side=(p.angle+part.angle)%180!==0
+  return {...p,x,y,w:side?p.h:p.w,h:side?p.w:p.h}
+ }))
+ const pitch=Math.max(100,...banks.map(ps=>(ps[0].y-ps.at(-1).y)/(n-1)))
+ const lane=Math.ceil(pitch/10)*10
+ const margin=Math.ceil(Math.max(300,...banks.flat().map(p=>Math.max(p.w,p.h)+170)))
+ const span=(n-1)*lane
+ const height=span+2*margin
+ const fan=Math.ceil(Math.max(120,...banks.map(ps=>Math.abs(span-ps[0].y+ps.at(-1).y))))
+ const mid=2*margin+fan+60+25*n,width=2*mid
+ const places=[],pads=[],shapes=[],lines=[],vias=[]
+ for(const [i,ps] of banks.entries()){
+  const x=i?width-margin:margin
+  const dx=x-ps[0].x,dy=(height-ps[0].y-ps.at(-1).y)/2
+  places.push({x:round(dx),y:round(dy),angle:parts[i].angle})
+  for(const p of ps){p.x=round(p.x+dx);p.y=round(p.y+dy)}
+ }
+ const minPitch=Math.min(...banks.flatMap(ps=>ps.slice(1).map((p,i)=>ps[i].y-p.y)))
+ const trace=minPitch<40?6:12
+ const straight=plan.paths.every(p=>p.input===p.output)
+ for(const p of plan.paths){
+  const a=banks[0][p.input-1],b=banks[1][p.output-1],net=p.net
+  pads.push(['J1',p.input,net,a.x,a.y],['J2',p.output,net,b.x,b.y])
+  shapes.push(a,b)
+  const wire=(layer,...pts)=>{
+   for(let j=1;j<pts.length;j++)if(pts[j-1].some((v,i)=>v!==pts[j][i]))lines.push([net,layer,...pts[j-1],...pts[j],trace])
+  }
+  const escape=margin-50
+  const left=[a.x+escape,a.y],right=[b.x-escape,b.y]
+  if(straight){wire(1,[a.x,a.y],left,right,[b.x,b.y]);continue}
+  const x=mid+(p.input-(n+1)/2)*50
+  const y1=height-margin-(p.input-1)*lane,y2=height-margin-(p.output-1)*lane+lane/2
+  wire(1,[a.x,a.y],left,[left[0]+fan,y1],[x,y1])
+  wire(2,[x,y1],[x,y2])
+  wire(1,[x,y2],[right[0]-fan,y2],right,[b.x,b.y])
+  for(const y of [y1,y2])vias.push([net,x,y,26,12])
+ }
+ return {width,height,lines,vias,pads,shapes,places}
+}
+function embed(text,plan){
+ const chunks=split(rows(text)),parts=plan.footprints
+ const doc=chunks.at(-1),types=new Map(),devices=new Map()
+ for(const [h,v] of doc)if(h.type==='ATTR'&&v?.key==='Designator'&&['J1','J2'].includes(v.value))types.set(v.parentId,Number(v.value[1])-1)
+ for(const [h,v] of doc)if(h.type==='ATTR'&&v&&types.has(v.parentId)){
+  const i=types.get(v.parentId)
+  if(v.key==='Device')devices.set(v.value,i)
+  if(v.key==='Footprint')v.value=parts[i].uuid
+ }
+ if(devices.size!==2)throw Error('无效器件模板')
+ for(const c of chunks)if(c[0][1].docType==='DEVICE'&&devices.has(c[0][1].uuid)){
+  const p=parts[devices.get(c[0][1].uuid)],attr=c.find(([h])=>h.type==='META')[1].attributes
+  attr.Footprint=p.uuid
+  attr.FootprintName=JSON.stringify({uuid:p.uuid,name:p.name,source:''})
+ }
+ const idx=chunks.findIndex(c=>c[0][1].docType==='FOOTPRINT')
+ if(idx<0)throw Error('模板缺少封装')
+ const unique=[...new Map(parts.map(p=>[p.uuid,p])).values()]
+ chunks.splice(idx,1,...unique.map(p=>rows(p.source)))
+ return stringify(chunks.flat())
+}
+function preview(part){
+ const ps=part.pads
+ if(!ps.length||ps.length>512)return ''
+ const range=k=>[Math.min(...ps.map(p=>p[k])),Math.max(...ps.map(p=>p[k]))]
+ const [x,X]=range('x'),[y,Y]=range('y')
+ const m=Math.max(...ps.map(p=>Math.max(p.w,p.h)))+10
+ const view=[x-m,-Y-m,X-x+2*m,Y-y+2*m].join(' ')
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+view+'">'+ps.map(p=>
+  '<g transform="translate('+p.x+' '+(-p.y)+') rotate('+(-p.angle)+')"><rect width="'+p.w+'" height="'+p.h+'" x="'+(-p.w/2)+'" y="'+(-p.h/2)+'" rx="'+(/ELLIPSE|ROUND|CIRCLE/i.test(p.shape)?Math.min(p.w,p.h)/2:1)+'" fill="'+(p.num==='1'?'#ff8855':'#f0c679')+'"/>'+
+  (p.hole?'<ellipse rx="'+p.hole/2+'" ry="'+(p.slot||p.hole)/2+'" fill="#122938"/>':'')+'</g>').join('')+'</svg>'
+}
+module.exports={preview,prepare,route,extract,describe,embed,rotate}
 
 return module.exports})();
 const pcb=(()=>{const module={exports:{}};
 'use strict'
 // Coordinates in mils. Through-hole headers are on the component side, pin 1 at the top.
 const {rows,stringify}=require('./schematic')
+const fp=require('./footprints')
 function layout(plan){
+ if(plan.footprints)return fp.route(plan)
  const n=plan.size,width=Math.max(800,550+50*n),height=300+n*100
  const left=150,right=width-150,y=i=>height-200-(i-1)*100
  const lines=[],vias=[],pads=[]
@@ -535,9 +726,48 @@ function checkCopper(plan,{lines,vias,pads}){
 function componentRefs(records){
  return new Map(records.filter(([h,v])=>h.type==='ATTR'&&v.key==='Designator'&&v.parentId&&['J1','J2'].includes(v.value)).map(([,v])=>[v.parentId,v.value]))
 }
+function verifyNative(plan,source,records,expected){
+ const parts=plan.footprints
+ const blocks=fp.extract(source)
+ if(blocks.length!==new Set(parts.map(p=>p.uuid)).size)throw Error('封装数量不一致')
+ for(const part of parts){
+  if(!blocks.some(x=>x.uuid===part.uuid&&x.source===part.source))throw Error('封装图元已变化')
+  const parsed=fp.describe({footprints:blocks},{footprintId:part.uuid})
+  parsed.pads.sort((a,b)=>Number(a.num)-Number(b.num))
+  if(JSON.stringify(parsed.pads)!==JSON.stringify(part.pads))throw Error('封装焊盘信息不一致')
+ }
+ const doc=records.slice(records.findIndex(([h,v])=>h.type==='DOCHEAD'&&v.docType==='PCB'))
+ const refs=componentRefs(doc),pads=[],lines=[],vias=[],nets=[],seen=new Set()
+ let edges=0
+ for(const [h,v] of doc){
+  if(h.type==='COMPONENT'){
+   const i=Number(refs.get(h.id)?.[1])-1,loc=expected.places[i]
+   if(!loc||loc.x!==v.x||loc.y!==v.y||loc.angle!==v.angle||v.layerId!==1)throw Error('器件位置不符')
+   if(!doc.some(([k,p])=>k.type==='ATTR'&&p?.parentId===h.id&&p.key==='Footprint'&&p.value===parts[i].uuid))throw Error('封装引用错误')
+   seen.add(i)
+  }
+  if(h.type==='PAD_NET'){
+   const [,id,num,pid]=JSON.parse(h.id),ref=refs.get(id),i=Number(ref?.[1])-1,p=parts[i]?.pads.find(x=>x.id===pid)
+   if(!p||p.num!==num)throw Error('焊盘引用错误')
+   const place=expected.places[i],[dx,dy]=fp.rotate(p.x,p.y,place.angle)
+   pads.push([ref,Number(num),v.padNet,place.x+dx,place.y+dy])
+  }
+  if(h.type==='LINE'&&[1,2].includes(v.layerId))lines.push([v.netName,v.layerId,v.startX,v.startY,v.endX,v.endY,v.width])
+  if(h.type==='VIA')vias.push([v.netName,v.centerX,v.centerY,v.viaDiameter,v.holeDiameter])
+  if(h.type==='NET'&&JSON.parse(h.id)[1])nets.push([JSON.parse(h.id)[1]])
+  if(h.type==='POLY'&&v.layerId===11){
+   if(JSON.stringify(v.path)!==JSON.stringify(['R',0,expected.height,expected.width,expected.height,0,0]))throw Error('板框异常')
+   edges++
+  }
+ }
+ if(edges!==1||seen.size!==2)throw Error('器件或板框不完整')
+ compareSets(nets,plan.paths.map(p=>[p.net]),'网络')
+ return checkCopper(plan,{pads,lines,vias})
+}
 function verifyBoard(plan,source){
  const records=rows(source)
  if(!plan.boardId||!records.some(([h,v])=>h.type==='DOCHEAD'&&v.docType==='PCB'&&v.uuid===plan.boardId))throw Error('PCB 编号不符')
+ if(plan.footprints)return verifyNative(plan,source,records,layout(plan))
  const refs=componentRefs(records),positions=new Map(),pads=[],lines=[],vias=[]
  const footprint=new Map(),nets=[]
  const expected=layout(plan)
@@ -573,27 +803,38 @@ function verifyBoard(plan,source){
 }
 function composeBoard(plan,base,randomId){
  const records=rows(base),refs=componentRefs(records)
- const {width,height,lines,vias}=layout(plan)
+ const {width,height,lines,vias,places}=layout(plan)
  let ticket=Math.max(...records.map(([h])=>h.ticket))
  function add(type,body){
   records.push([{type,ticket:++ticket,id:randomId()},{partitionId:'',groupId:0,...body,locked:false,zIndex:-1}])
  }
- for(const [h,v] of records){
+ const doc=records.slice(records.findIndex(([h,v])=>h.type==='DOCHEAD'&&v.docType==='PCB'))
+ for(const [h,v] of doc){
+  if(places&&h.type==='POLY'&&v.layerId===11)v.path=['R',0,height,width,height,0,0]
   if(h.type==='NET'){
    const label=JSON.parse(h.id)[1]
    if(label.startsWith('PB_ROUTE_'))h.id=JSON.stringify(['NET',plan.paths[Number(label.slice(-2))-1].net])
   }
   if(h.type==='PAD_NET'){
    const [,id,num]=JSON.parse(h.id)
+   if(places){
+    const pad=plan.footprints[Number(refs.get(id)[1])-1].pads[Number(num)-1]
+    h.id=JSON.stringify(['PAD_NET',id,num,pad.id])
+   }
    v.padNet=plan.paths.find(p=>(refs.get(id)==='J1'?p.input:p.output)===Number(num)).net
   }
   if(h.type==='COMPONENT'&&refs.has(h.id)){
+   if(places){
+    const i=Number(refs.get(h.id)[1])-1
+    Object.assign(v,places[i])
+    v.pinSwapInfo=Object.fromEntries(plan.footprints[i].pads.map(p=>[h.id+p.id,{pinClass:'',differentialPairClass:''}]))
+   }
    // Match JLCEDA's channel IDs for this fixed page: frame, J1, J2.
    v.attrs['Channel ID']=refs.get(h.id)==='J1'?'$1I2':'$1I3'
    v.attrs['Add into BOM']='yes'
   }
   if(h.type==='ATTR'&&v.key==='Designator'&&refs.has(v.parentId))
-   Object.assign(v,{y:height-85,angle:0,origin:'CENTER_MIDDLE',fontSize:42})
+   Object.assign(v,{...(places?{x:places[Number(refs.get(v.parentId)[1])-1].x}:{}),y:height-85,angle:0,origin:'CENTER_MIDDLE',fontSize:42})
  }
  for(const [netName,layerId,startX,startY,endX,endY,w] of lines)add('LINE',{netName,layerId,startX,startY,endX,endY,width:w})
  for(const [netName,centerX,centerY,viaDiameter,holeDiameter] of vias)add('VIA',{
@@ -603,8 +844,10 @@ function composeBoard(plan,base,randomId){
   add('STRING',{text,x,y,layerId:3,fontFamily:'default',fontSize,strokeWidth:6,bold:0,italic:0,origin:'CENTER_MIDDLE',angle:0,reverse:false,expansion:0,mirror:false})
  }
  label('PB '+plan.size+'P',width/2,height-85,42)
- label('PINBRIDGE',width/2,76,38)
- for(let i=1;i<=plan.size;i++)for(const x of [53,width-53])label(String(i),x,height-200-(i-1)*100,30)
+ label(plan.testOnly?'TEST ONLY':'PINBRIDGE',width/2,76,38)
+ if(places){
+  for(const [ref,num,,x,y] of layout(plan).pads)if(num===1)label('1',ref==='J1'?55:width-55,y,30)
+ }else for(let i=1;i<=plan.size;i++)for(const x of [53,width-53])label(String(i),x,height-200-(i-1)*100,30)
  const pcb=stringify(records)
  return {pcb,board:verifyBoard(plan,pcb)}
 }
@@ -659,15 +902,23 @@ function simulate(plan,fault='none'){
  }
  return {type:'pinbridge-meter-v1',mode:'simulation',boardId:plan.boardId,serial:'',maxOhms:2,minOhms:1000000,readings}
 }
-function draw(board){
+function draw(board,layerFilter=0,netFilter=""){
  const {width:w,height:h,pads,lines,vias}=board
- const traces=lines.slice().sort((a,b)=>b[1]-a[1]).map(([,layer,x1,y1,x2,y2,t])=>
+ const traces=lines.filter(([net,layer])=>(!layerFilter||layer===layerFilter)&&(!netFilter||net===netFilter)).sort((a,b)=>b[1]-a[1]).map(([,layer,x1,y1,x2,y2,t])=>
   '<path d="M'+x1+' '+(h-y1)+' L'+x2+' '+(h-y2)+'" fill="none" stroke="'+(layer===1?'#ff9c61':'#59cbff')+'" stroke-width="'+t+'" stroke-linecap="round"/>').join('')
  const pad=(x,y,r,d)=>'<circle cx="'+x+'" cy="'+(h-y)+'" r="'+r+'" fill="#ffe09b"/><circle cx="'+x+'" cy="'+(h-y)+'" r="'+d+'" fill="#081927"/>'
  const label=(x,y,s)=>'<text x="'+x+'" y="'+y+'" fill="white" text-anchor="middle" font-size="34" font-family="monospace">'+s+'</text>'
+ const land=(p,x,y)=>{
+  if(!p)return pad(x,y,30,20)
+  const shape=p.shape==='ELLIPSE'?'<ellipse cx="'+x+'" cy="'+(h-y)+'" rx="'+p.w/2+'" ry="'+p.h/2+'" fill="#ffe09b"/>':
+   '<rect x="'+(x-p.w/2)+'" y="'+(h-y-p.h/2)+'" width="'+p.w+'" height="'+p.h+'" fill="#ffe09b"/>'
+  return shape+(p.hole?'<circle cx="'+x+'" cy="'+(h-y)+'" r="'+p.hole/2+'" fill="#081927"/>':'')
+ }
+ const left=pads[0][3],right=pads[1][3]
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'"><rect width="100%" height="100%" rx="16" fill="#103d40"/>'+traces+
- vias.map(([,x,y])=>pad(x,y,13,6)).join('')+pads.map(([,num,,x,y])=>pad(x,y,30,20)+label(x===150?55:w-55,h-y+12,num)).join('')+
- label(150,103,'J1')+label(w-150,103,'J2')+label(w/2,103,'PB '+pads.length/2+'P')+label(w/2,h-60,'PINBRIDGE')+'</svg>'
+ vias.map(([,x,y])=>pad(x,y,13,6)).join('')+pads.map(([ref,num,net,x,y],i)=>'<g opacity="'+(netFilter&&netFilter!==net?0.25:1)+'">'+land(board.shapes?.[i],x,y)+
+ ((board.shapes?.some((p,j)=>j>1&&Math.abs(p.y-board.shapes[j-2].y)<38)&&num!==1)?'':label(ref==='J1'?55:w-55,h-y+12,num))+'</g>').join('')+
+ label(left,103,'J1')+label(right,103,'J2')+label(w/2,103,'PB '+pads.length/2+'P')+label(w/2,h-60,board.testOnly?'TEST ONLY':'PINBRIDGE')+'</svg>'
 }
 // Inlined into the generated report. Keep this function self contained.
 function start(plan){
@@ -786,7 +1037,7 @@ table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}td,th{p
 th{background:#f1f7f7}td input{width:105px}#entry{background:#eef7f6;padding:10px;border-radius:9px}label{display:inline-block;margin:4px}
 @media(max-width:770px){main{display:block}aside{margin-bottom:12px}section,aside{padding:14px}svg{max-height:280px}td{padding:5px}td input{width:80px}}
 </style><header><b>PinBridge 对针　/　PCB</b><h1>${plan.size} 针转接板 · 通断验收</h1>设计编号　${plan.boardId}</header>
-<main><aside><h2>元件面视图 · 上方为 1 脚</h2>${draw(board)}
+<main><aside>${plan.testOnly?'<p style="color:#a33"><b>仅供复核 · 不可投产或上电</b></p>':''}<h2>元件面视图 · 上方为 1 脚</h2>${draw({...board,testOnly:plan.testOnly})}
 <p>橙色为顶层，蓝色为底层。示意图按布线数据绘制，不含全部制造细节。</p>
 <p>仅用于已断电、断开外部设备的无源裸板。先检查表笔及量程，按仪表和项目规范核实阈值。示例值仅供演练。</p>
 <small>导通读数 ≤ 上限，隔离读数 ≥ 下限。OL 表示超量程，须确认量程覆盖隔离下限。检查每一对不同焊盘，包括同侧相邻脚。未输入的项按未测处理。</small>
@@ -805,9 +1056,10 @@ module.exports={points,evaluate,simulate,draw,sheet}
 return module.exports})();
 const multi=(()=>{const module={exports:{}};
 'use strict'
+const native=require('./footprints')
 const {sheet}=require('./meter')
 const {layout,composeBoard}=require('./pcb')
-const {compare}=require('./discovery')
+const {compare,assess}=require('./discovery')
 const {parse}=require('./core')
 const {rows,stringify}=require('./schematic')
 
@@ -824,15 +1076,20 @@ function planFor(report,index){
  const pair=report?.pairs?.[index]
  if(!pair||!Number.isInteger(index))throw Error('请先选择一个有效的接口组合')
  const [first,second=first]=report.boards
- if(report.boards.some(b=>b.drc===false))throw Error('源原理图 DRC 未通过，请先检查原图')
  const a=first.connectors.find(c=>c.ref===pair.left)
  const b=second.connectors.find(c=>c.ref===pair.right)
  if(!a||!b||a===b)throw Error('无法定位两端连接器')
+ const risk=assess(report.boards,a,b)
+ if(risk.blocked)throw Error('源原理图 DRC 未通过，存在错误、阻断警告或缺少详情')
  const count=a.pins.length
  if(count!==b.pins.length)throw Error('两端针数不同，需要先确定未接针脚的处理方式')
  if(count<2||count>40)throw Error('转接模板支持每端 2–40 针')
  const fresh=compare(a,b)
- if(fresh.status!=='CANDIDATE'||pair.status!=='CANDIDATE')
+ // A same-sheet mirror copies existing nets only. Never infer a supply voltage.
+ const mirror=report.boards.length===1&&typeof first.drc==='boolean'&&fresh.issues.length>0&&fresh.matched===count&&fresh.signal>0&&
+  fresh.status!=='BLOCK'&&pair.status!=='BLOCK'&&[...fresh.issues,...pair.issues].every(x=>x==='供电电压标注不完整')&&
+  a.pins.every(p=>b.pins.find(q=>q.num===fresh.rows.find(r=>r.from===p.num)?.to)?.net===p.net)
+ if(!mirror&&(fresh.status!=='CANDIDATE'||pair.status!=='CANDIDATE'))
   throw Error([...new Set([...fresh.issues,...pair.issues])].join('。')||'接口匹配待确认')
  for(const port of [a,b]){
   if(new Set(port.pins.map(p=>p.net)).size!==count)throw Error('存在共用网络，请先确认分支接法')
@@ -843,13 +1100,19 @@ function planFor(report,index){
   const r=fresh.rows.find(x=>x.from===pin.num)
   const j=right.findIndex(p=>p.num===r.to)
   if(j<0||pair.rows.find(x=>x.from===pin.num)?.to!==r.to)throw Error('接线目标与原网表不一致')
-  const role=pin.role==='POWER'?'V'+String(pin.voltage).replace('.','_'):pin.role
+  const role=pin.role==='POWER'&&pin.voltage!=null?'V'+String(pin.voltage).replace('.','_'):pin.role
   const suffix=pin.role===right[j].role?role:role+'_TO_'+right[j].role
   return {from:pin.num,input:i+1,output:j+1,to:right[j].num,role:pin.role,targetRole:right[j].role,
    sourceNet:pin.net,targetNet:right[j].net,net:'PB_'+String(i+1).padStart(2,'0')+'_'+suffix}
  })
  const plan={type:'pinbridge-passive-v1',size:count,left:a.ref,right:b.ref,boards:[first.name,second.name],
   note:'通用 2.54 mm 单排针，按脚号自然顺序映射，假设两端均使用一一对应的线缆。请核实机械配合、电源方向、信号电平与复用。',paths}
+ if(risk.review||mirror){
+  plan.testOnly=true
+  plan.sourceRisk=risk.details
+  plan.note='仅供复核，禁止投产或上电。'+(mirror?'复制同一原理图已有网络，不推断供电电压。':'源图存在属性警告。')+plan.note
+ }
+ native.prepare(plan,report.boards,[a,b])
  validate(plan)
  return plan
 }
@@ -896,6 +1159,10 @@ function compose(plan,base,randomId){
   pcb=pcb.replaceAll(old,id)
  }
  plan.boardId=Object.keys(JSON.parse(marker).profile.pcbs)[0]
+ if(plan.footprints){
+  page=native.embed(page,plan)
+  pcb=native.embed(pcb,plan)
+ }
  const board=composeBoard(plan,pcb,randomId)
  const graph={marker,page,cfg,vars:base.vars,pcb:board.pcb}
  const check=verify(plan,templateNet(page,plan.size))
@@ -922,6 +1189,9 @@ function verify(plan,net){
  })
  return {ok:!issues.length,paths,issues}
 }
+function preview(plan,layer=0,net=''){
+ return require('./meter').draw({...layout(plan),testOnly:plan.testOnly},layer,net)
+}
 function files(plan,graph){
  return {'board-check.html':sheet(plan,layout(plan)),'adapter/pcb/PCB1.epcb2':graph.pcb,'adapter/PinBridge.eprj3':graph.marker,'adapter/sch/Schematic1/P1.esch2':graph.page,
   'adapter/sch/Schematic1/Schematic1.ecfg':graph.cfg,'adapter/sch/Schematic1/Schematic1.evar':graph.vars,
@@ -930,8 +1200,7 @@ function files(plan,graph){
 function describe(report){
  const pairs=report.pairs.map((pair,i)=>{
   let build
-  if(pair.status!=='CANDIDATE')build={reason:pair.issues.join('。')||'请核实接口'}
-  else try{
+  try{
    const plan=planFor(report,i)
    build={size:plan.size,paths:plan.paths}
   }catch(e){build={reason:e.message}}
@@ -939,7 +1208,7 @@ function describe(report){
  })
  return {...report,pairs}
 }
-module.exports={validate,planFor,compose,templateNet,verify,files,describe}
+module.exports={preview,validate,planFor,compose,templateNet,verify,files,describe}
 
 return module.exports})();
 'use strict'
@@ -1060,7 +1329,8 @@ function createWorkbench(core,schematic,discovery,multi,data){
   const {graph,check,board}=multi.compose(plan,template,id)
   const entries=Object.entries(multi.files(plan,graph)).map(([k,v])=>[k,text(v)])
   const blob=zipStore(Object.fromEntries(entries))
-  return {plan,board,check:{...check,source:'template'},blob}
+  const pcbSvg=multi.preview(plan)
+  return {plan,board,pcbSvg,check:{...check,source:'template'},blob}
  }
  return {api,init,configure,links,scan,generate}
 }
@@ -1372,6 +1642,7 @@ if(document.body.hasAttribute('data-desktop')&&window.chrome?.webview){
     const title=check.source==='eda'?'EDA 网表回读与 DRC 通过':'模板端点复核通过，未运行 EDA DRC'
     zone.innerHTML='<div class="row"><b>'+check.paths.length+'/'+plan.size+'　'+title+'</b><a id="multiZip" href="'+(blobURL||base+'project.zip')+'" download="PinBridge-'+plan.size+'pin.zip">下载转接工程 ZIP ↓</a></div>'+
      '<p>双层 PCB　'+result.board.widthMm+' × '+result.board.heightMm+' mm　·　'+result.board.tracks+' 段走线　·　'+result.board.vias+' 个过孔　·　'+(result.board.drc?'PCB DRC 通过':'未运行 PCB DRC')+'</p><small>解压后打开 adapter/PinBridge.eprj3。打开 board-check.html 预览布局，模拟断路与短路或录入读数。实板未测。</small>'+
+     '<details open><summary>PCB 布局预览 · 顶层橙色 / 底层蓝色</summary><p>'+esc(plan.note)+'</p><img alt="PCB 布局预览" style="width:100%;max-height:440px" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(result.pcbSvg)+'"></details>'+
      (browser?'':'<p class="sub">工程位置　runs/'+esc(result.id)+'/adapter/PinBridge.eprj3</p>')+
      (native?'<p><a href="'+base+'adapter.enet" download>回读网表</a>'+(result.preview?'<a target="_blank" rel="noopener" href="'+base+'preview.png">原理图预览</a>':'')+'</p>':'')+
      '<details open><summary>转接板逐针对照</summary><table><tr><th>原端 '+esc(plan.left)+'</th><th>J1 → J2</th><th>目标 '+esc(plan.right)+'</th><th>转接板网络</th></tr>'+
@@ -1385,7 +1656,7 @@ if(document.body.hasAttribute('data-desktop')&&window.chrome?.webview){
   const [first,second=first]=r.boards
   download=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:'application/json'}))
   const inventory=r.boards.map((b,i)=>'<article><div class="row"><h3>'+('AB'[i])+'　'+esc(b.name)+'</h3><small>'+b.components+' 个器件 · '+b.connectors.length+' 个接口候选'+(b.pages?' · '+b.pages+' 页':'')+(typeof b.drc==='boolean'?' · DRC '+(b.drc?'通过':'未通过'):' · 未运行 DRC')+'</small></div>'+
-   (b.drc===false?'<div class="banner bad">'+esc(b.violations.join('、'))+'</div>':'')+
+   (b.drc===false?'<div class="banner bad">'+esc((b.violations||[]).map(v=>v.rule||v).join('、'))+'</div>':'')+
    (b.connectors.length?'':'<p>未定位到连接器，请确认网表内容或尝试 AI 识别。</p>')+
    b.connectors.map(c=>'<details><summary>'+esc(c.ref)+'　'+c.pins.length+' 针　'+esc(c.label)+'　<small>'+esc(c.reason)+(c.uncertain?' · 需确认':'')+'</small></summary><p>'+esc(c.footprint)+' '+esc(c.ai)+'</p>'+
    '<table><tr><th>脚</th><th>网名</th><th>功能</th><th>依据</th><th>同网器件</th></tr>'+c.pins.map(p=>'<tr><td>'+esc(p.num)+'</td><td>'+esc(p.net||'—')+'</td><td>'+esc(p.role||'?')+'</td><td>'+esc(p.source)+' '+esc(p.hint)+'</td><td>'+proof(p)+'</td></tr>').join('')+'</table></details>').join('')+b.warnings.map(w=>'<small>'+esc(w)+'</small>').join('')+'</article>').join('')
