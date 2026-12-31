@@ -10,6 +10,7 @@ const projectFiles=['adapter/PinBridge.eprj3','adapter/sch/Schematic1/P1.esch2',
 function projectZip(root){
  const entries=fs.existsSync(path.join(root,'routes.json'))?[...projectFiles,'routes.json']:projectFiles
  if(entries!==projectFiles&&fs.existsSync(path.join(root,'adapter/pcb/PCB1.epcb2')))entries.push('adapter/pcb/PCB1.epcb2','board-check.html')
+ if(entries!==projectFiles&&fs.existsSync(path.join(root,'repair.json')))entries.push('repair.json')
  const files=[],directory=[]
  let offset=0
  for(const entry of entries){

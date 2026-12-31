@@ -111,3 +111,22 @@ test('agent checks exact pair, voltage, stale tickets and failed DRC before buil
  assert.match((await call(job)).error,/失效/)
  assert.match((await call({...job,ticket:fresh.ticket})).error,/DRC/)
 })
+test('protocol 10 rotates tickets, locks permissions and requires a prior build for recovery',async t=>{
+ const call=await start(t)
+ const {ticket,report,protocol}=await call({action:'scan',engine:'rules',inputs})
+ assert.equal(protocol,10)
+ const job={ticket,index:report.pairs.findIndex(p=>p.left==='P2'&&p.right==='J9'),left:'P2',right:'J9'}
+ const request={...job,action:'decide',message:'',limits:{rewire:true,adapter:true}}
+ const one=await call(request)
+ assert.equal(one.turn.action,'REWIRE')
+ assert.match((await call({...job,action:'build'})).error,/失效/)
+ assert.match((await call({...job,ticket:one.ticket,action:'build'})).error,/不允许/)
+ const two=await call({...request,ticket:one.ticket,limits:{rewire:false,adapter:true}})
+ assert.equal(two.turn.action,'ADAPTER')
+ assert.match((await call({...job,ticket:two.ticket,action:'repair',boardId:'unknown'})).error,/先生成/)
+ const three=await call({...request,ticket:two.ticket})
+ assert.equal(three.turn.action,'ADAPTER')
+ assert.equal(three.turn.limits.rewire,false)
+ assert.match((await call({...request,ticket:three.ticket,limits:{}})).error,/明确/)
+ assert.match((await call({...job,ticket:three.ticket,action:'build'})).error,/不允许/)
+})

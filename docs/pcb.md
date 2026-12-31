@@ -35,6 +35,19 @@
 - 配对时本机 Agent 会接收网表、源图检查明细和封装。扫描报告、ZIP 和工程可能含原封装图元与工程元数据，分享前请核实授权。模型输入不含封装源文件。
 请单独审核封装尺寸、插合方向、防呆、供电、电流、上拉、电平和信号完整性。修改 PCB 后应重新核对设计和制造文件。
 
+## 0.10.0 副本修复
+
+在源码根目录运行 `node tools/repair-demo.js`，将构造两处断线并列出修改计划。已配置嘉立创 EDA 专业版 CLI 时加 `--live`，检查 `runs/repair-*/repair.json`。故障样例位于 before，通过复验的副本记录 accepted 为 true。失败目录仅供排错。
+
+已有转接工程时，保留首次下载的原始 ZIP，解压到 baseline。将改过的两份图页放在 edited 中。仅选择实际改动的图页。
+
+```sh
+node tools/repair.js baseline edited/P1.esch2 edited/PCB1.epcb2
+node tools/repair.js baseline edited/P1.esch2 edited/PCB1.epcb2 --live
+```
+
+第一条只诊断，第二条成功后打印独立修复包路径。Windows 便携包内使用 runtime/node.exe 替代 node。请仅使用自己的可信基准，保留原文件。支持恢复原位置缺失的线段、同一直线上被缩短的线段及缺失过孔。编辑器重排记录、换网和其他改动可能无法自动处理。不会降低规则或更改电气设计。
+
 ## 没有实板时从源码复现
 
 在仓库根目录使用 Node.js 22.2 或更高版本，无需安装 npm 依赖。第二条命令需要可调用的嘉立创 EDA 专业版 CLI。仅执行第一条即可在 runs 下获得离线工程和验收页。

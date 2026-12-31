@@ -103,7 +103,7 @@ function connect(){
   const code=value('pairInput').trim()
   if(code!==value('code').trim()){el('code').value=code;forgetSelection()}
   const result=await bridge({action:'profile-list'})
-  if(!Array.isArray(result.presets))throw Error('请启动 0.9.1 或以上版本的本机 Agent')
+  if(!Array.isArray(result.presets))throw Error('请启动 0.10.0 或以上版本的本机 Agent')
   renderCatalog(result,selectedProfile||result.active)
  })
 }

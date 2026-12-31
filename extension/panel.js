@@ -7,12 +7,19 @@ const host=()=>{
  return eda
 }
 let report,ticket,inputs,artifact,busy=false,selectedProfile
+let turns=[],fixed,planDirty=false
+const zipBlob=data=>new Blob([Uint8Array.from(atob(data),s=>s.charCodeAt(0))],{type:'application/zip'})
 function note(text,bad=false){
  el('status').textContent=text
  el('status').toggleAttribute('data-bad',bad)
 }
 function reset(){
- report=ticket=artifact=inputs=undefined
+ report=ticket=artifact=inputs=fixed=undefined
+ turns=[];planDirty=false
+ el('message').value=''
+ el('dialogue').replaceChildren()
+ el('rewire').checked=el('adapter').checked=true
+ el('autoBuild').checked=false
  el('result').hidden=true
  el('empty').hidden=false
  el('upload').hidden=!['files','cross'].includes(value('source'))
@@ -32,7 +39,11 @@ async function run(action){
  const controls=document.querySelectorAll('button,select,input,textarea')
  controls.forEach(c=>c.disabled=true)
  try{await action()}catch(e){if(!artifact)el('check').textContent='';note(e.message||String(e),true)}
- finally{controls.forEach(c=>c.disabled=false);busy=false}
+ finally{
+  controls.forEach(c=>c.disabled=false)
+  for(const k of ['rewire','adapter'])el(k).disabled=turns.at(-1)?.limits[k]===false
+  busy=false
+ }
 }
 async function bridge(payload){
  const match=/^(\d{1,5})-([0-9a-f]{32})$/.exec(value('code').trim())
@@ -71,7 +82,9 @@ function renderBoard(){
 }
 el('route').onchange=el('layer').onchange=renderBoard
 function showPair(){
- el('boardView').hidden=true
+ el('boardView').hidden=el('conversation').hidden=el('recovery').hidden=true
+ clearFix()
+ el('edits').value=''
  artifact=undefined
  el('save').hidden=el('build').hidden=true
  el('check').textContent=''
@@ -80,6 +93,13 @@ function showPair(){
  const index=Number(value('pairs'))
  const pair=report.pairs[index]
  if(!pair){el('reason').textContent='没有自动选定接口。请补充目标，或手动选择下拉列表中的一组。';return}
+ el('conversation').hidden=!ticket
+ el('followup').hidden=!isAI()
+ el('next').textContent=isAI()?'发送需求并规划':'按当前约束规划'
+ const changed=turns.length&&turns[0].index!==index
+ el('dialogueHelp').textContent=changed?'已更换目标，请重新分析以开始新对话。':'限制只会收紧。要解除限制或更换接口，请重新分析。'
+ el('next').hidden=!!changed
+ el('dialogue').hidden=!!changed
  const [a,b=a]=report.boards
  const left=a.connectors.find(c=>c.ref===pair.left),right=b.connectors.find(c=>c.ref===pair.right)
  for(const [board,c] of [[a,left],[b,right]]){
@@ -106,7 +126,7 @@ function showPair(){
  try{
   const plan=multi.planFor(report,index)
   message=plan.size+' 条路径唯一对应 · '+(plan.footprints?'复用工程封装':'通用排针')+' · '+plan.note
-  el('build').hidden=false
+  el('build').hidden=!!(changed||planDirty||turns.length&&turns.at(-1).action!=='ADAPTER')
   el('build').textContent=ticket?'生成原理图与 PCB 并执行 DRC':'生成原理图与 PCB'
  }catch(e){message=(pair.status==='BLOCK'?'已拦截 · ':'待核实 · ')+e.message}
  const risk=discovery.assess(report.boards,left,right)
@@ -158,7 +178,7 @@ el('settings').onsubmit=event=>{
    note(isAI()?'Agent 正在追踪同网引脚、选择目标。随后由本地规则复核。':'正在本机核对接口…')
    const configured=value('engine')==='api'
    const reply=await bridge({action:configured?'scan-profile':'scan',profileId:configured?selectedProfile:undefined,inputs:inputs.map(({net,drc,violations,footprints,native})=>({net,drc,violations,footprints,native})),engine:value('engine')==='env'?'api':value('engine'),goal:value('goal'),consent:el('agree').checked})
-   if(reply.protocol!==9)throw Error('请同时更新本机 Agent 到 0.9.1')
+   if(reply.protocol!==10)throw Error('请同时更新本机 Agent 到 0.10.0')
    ticket=reply.ticket
    report=reply.report
    show(reply.index)
@@ -166,7 +186,8 @@ el('settings').onsubmit=event=>{
  })
 }
 el('pairs').onchange=showPair
-el('build').onclick=()=>run(async()=>{
+el('build').onclick=()=>run(buildNow)
+async function buildNow(){
  const index=Number(value('pairs')),plan=multi.planFor(report,index)
  showPair()
  if(isCurrent()){
@@ -191,10 +212,73 @@ el('build').onclick=()=>run(async()=>{
  el('boardView').hidden=false
  renderBoard()
  el('save').hidden=false
-})
+ el('recovery').hidden=!ticket
+ if(plan.testOnly)el('check').textContent+=' 仅供复核，禁止上电或投产。'
+}
 el('save').onclick=()=>run(()=>host().sys_FileSystem.saveFile(artifact.blob,'PinBridge-'+artifact.plan.size+'pin.zip'))
 el('report').onclick=()=>run(()=>{
- const log={...report,selection:Number(value('pairs')),goal:isAI()?value('goal'):undefined,plan:artifact?.plan,check:artifact?.check,board:artifact?.board}
+ const log={...report,turns,repair:fixed?.log,selection:Number(value('pairs')),goal:isAI()?value('goal'):undefined,plan:artifact?.plan,check:artifact?.check,board:artifact?.board}
  return host().sys_FileSystem.saveFile(new Blob([JSON.stringify(log,null,2)],{type:'application/json'}),'PinBridge-report.json')
+})
+function clearFix(){
+ fixed=undefined
+ el('saveFixed').hidden=true
+ el('fixResult').textContent=''
+}
+el('edits').onchange=clearFix
+el('fix').onclick=()=>run(async()=>{
+ clearFix()
+ const files=Array.from(el('edits').files),edits={}
+ if(!files.length||files.length>2)throw Error('请选择本次转接工程的改动文件')
+ for(const f of files){
+  const kind=/\.esch2$/i.test(f.name)?'page':/\.epcb2$/i.test(f.name)?'pcb':''
+  if(!kind||edits[kind]||f.size>8388608)throw Error('原理图、PCB 各限一份，每份至多 8 MB')
+  edits[kind]=await f.text()
+ }
+ const {left,right,boardId}=artifact.plan
+ el('fixResult').textContent='正在核对原图、诊断故障和复验候选副本。请等待两次 EDA 回读…'
+ try{
+  const {zip,log}=await bridge({action:'repair',ticket,index:Number(value('pairs')),left,right,boardId,edits})
+  if(!log?.accepted||!log.after?.ok)throw Error('未通过复验')
+  fixed={log,blob:zipBlob(zip)}
+  const summary=r=>r.paths+'/'+r.total+' 条路径 · 原理图 DRC '+(r.schematicDrc?'通过':'未通过')+' · PCB DRC '+(r.pcbDrc?'通过':'未通过')
+  el('fixResult').textContent=['修复前　'+summary(log.before),...log.changes.map(c=>c.net+' · '+({RESTORE_VIA:'补回过孔',EXTEND_LINE:'延长断线',RESTORE_LINE:'补回线段'})[c.action]),'修复后　'+summary(log.after),log.testOnly?'仅供复核，禁止上电或投产。':'请另核对机械和电气条件。'].join('\n')
+  el('saveFixed').hidden=false
+  note('修复副本已通过复验，原文件保持不变。')
+ }catch(e){el('fixResult').textContent='未导出修复副本 · '+e.message;throw e}
+})
+el('saveFixed').onclick=()=>run(()=>host().sys_FileSystem.saveFile(fixed.blob,'PinBridge-repaired.zip'))
+for(const k of ['message','rewire','adapter'])el(k).oninput=()=>{
+ planDirty=true
+ showPair()
+}
+el('next').onclick=()=>run(async()=>{
+ const index=Number(value('pairs')),{left,right}=report.pairs[index]
+ const message=value('message').trim()
+ const limits={rewire:el('rewire').checked,adapter:el('adapter').checked}
+ const auto=el('autoBuild').checked
+ el('autoBuild').checked=false
+ planDirty=true
+ showPair()
+ note(isAI()?'模型正在核对本轮限制…':'正在按本地规则规划…')
+ const reply=await bridge({action:'decide',ticket,index,left,right,message,limits,consent:el('agree').checked})
+ ticket=reply.ticket
+ turns=reply.turns
+ const turn=reply.turn
+ planDirty=false
+ el('message').value=''
+ for(const k of ['rewire','adapter'])el(k).checked=turn.limits[k]
+ const labels={DIRECT:'按脚号直通',REWIRE:'调整线序',ADAPTER:'新增转接板',ASK:'待确认',STOP:'停止',BLOCK:'拦截'}
+ const article=document.createElement('article'),title=document.createElement('b')
+ title.textContent='第 '+turns.length+' 轮 · '+labels[turn.action]+' · '+(turn.model||turn.source)
+ article.toggleAttribute('data-hold',!['DIRECT','REWIRE','ADAPTER'].includes(turn.action))
+ const order=turn.order?.map(r=>r.join('→')).join('　')
+ const lines=[turn.message&&'需求　'+turn.message,turn.reason,order&&'脚号　'+order,turn.review&&'仅供复核，禁止上电或投产。',turn.trace.join(' → ')]
+ article.append(title,document.createTextNode('\n'+lines.filter(Boolean).join('\n')))
+ el('dialogue').append(article)
+ el('dialogue').scrollTop=el('dialogue').scrollHeight
+ showPair()
+ note('第 '+turns.length+' 轮 · '+labels[turn.action]+' · '+left+' → '+right)
+ if(auto&&turn.action==='ADAPTER')await buildNow()
 })
 reset()

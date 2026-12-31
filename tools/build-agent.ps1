@@ -16,7 +16,7 @@ if($LASTEXITCODE){throw 'Extension build failed'}
 $version=(Get-Content "$root/extension/extension.json" -Raw -Encoding utf8|ConvertFrom-Json).version
 $name="PinBridge-$version.eext"
 $assets=[ordered]@{'runtime/node.exe'=$Runtime;'runtime/LICENSE'=$License;'START-HERE.md'="$root/docs/extension.md";$name="$root/dist/$name"}
-foreach($p in @('src/archive.js','src/core.js','src/eda.js','src/extension-agent.js','src/discovery.js','src/generate.js',
+foreach($p in @('src/archive.js','src/core.js','src/eda.js','src/extension-agent.js','src/decision.js','src/repair.js','tools/repair.js','tools/repair-demo.js','src/discovery.js','src/generate.js',
  'src/model.js','src/llm-api.js','src/model-profiles.js','src/meter.js','src/footprints.js','src/pcb.js','src/multipin.js','src/scan.js','src/schematic.js','Start-Agent.cmd','examples/headers.json',
  'tools/check-board.js','tools/check-fit.js','docs/pcb.md','examples/NOTICE.txt','LICENSE','examples/mainboard/mainboard.enet','examples/expansion/expansion.enet')){
  $assets[$p]=Join-Path $root $p

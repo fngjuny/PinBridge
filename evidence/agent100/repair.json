@@ -1,0 +1,70 @@
+{
+  "boardId": "2b00659ce483668b",
+  "testOnly": false,
+  "changes": [
+    {
+      "file": "page",
+      "id": "d20ef5b342220d94",
+      "net": "PB_05_SCK",
+      "action": "EXTEND_LINE",
+      "from": [
+        1040,
+        490,
+        1270,
+        490
+      ],
+      "to": [
+        1040,
+        490,
+        1350,
+        490
+      ]
+    },
+    {
+      "file": "pcb",
+      "id": "4a6306033eeafb00",
+      "net": "PB_01_GND",
+      "action": "RESTORE_LINE",
+      "layer": 1,
+      "from": null,
+      "to": [
+        150,
+        700,
+        375,
+        700
+      ]
+    }
+  ],
+  "attempts": 1,
+  "accepted": true,
+  "inputs": {
+    "page": "6b5818d5e48bb370a659335aa86abaab823c6e101b1638bbe9e712c56e5c5672",
+    "pcb": "01fdde499605fb7570d0ef9c9c6a671c08419461aacc932e6ddee405ae37869b"
+  },
+  "before": {
+    "ok": false,
+    "paths": 5,
+    "total": 6,
+    "issues": [
+      "SCK J1.5 → J2.6 错接、断开、改名或并网"
+    ],
+    "copper": false,
+    "schematicDrc": false,
+    "pcbDrc": false,
+    "rules": [
+      "SHOWDANDLING",
+      "CHECKFLOATPIN",
+      "PCB_DRC"
+    ]
+  },
+  "after": {
+    "ok": true,
+    "paths": 6,
+    "total": 6,
+    "issues": [],
+    "copper": true,
+    "schematicDrc": true,
+    "pcbDrc": true,
+    "rules": []
+  }
+}

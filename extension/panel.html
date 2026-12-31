@@ -55,6 +55,17 @@ dialog::backdrop{background:#0b233a75}
 #modelChoices{margin-top:6px}
 #storeNote{display:block;margin-top:10px}
 @media(max-width:640px){#preferencesBody{grid-template-columns:1fr}#savedList{max-height:135px}.inline{flex-wrap:wrap}.inline input{flex:1 0 130px}#modelForm{padding:9px 13px}.actions{gap:5px}.actions button{padding:7px 10px}}
+#conversation,#recovery{border:1px solid #b7dad7;background:#f4fbfa;border-radius:10px;padding:14px;margin:16px 0}
+#conversation h2,#recovery h2{color:#075b57;margin:0 0 8px}
+#conversation .choiceLine{display:flex;gap:18px;flex-wrap:wrap}
+#conversation label{margin:5px 0;font-weight:500}
+#conversation input[type=checkbox]{width:auto}
+#dialogue{max-height:300px;overflow:auto}
+#dialogue article,#fixResult:not(:empty){background:white;margin:8px 0;padding:10px;border-left:4px solid #168777;white-space:pre-line;overflow-wrap:anywhere}
+#dialogue b{color:#006759}
+#dialogue article[data-hold]{border-color:#bd6929}
+#dialogue article[data-hold] b{color:#a44c10}
+#next,#fix,#saveFixed{margin-top:9px}
 </style></head><body>
 <header><strong>PinBridge 对针</strong> 原理图助手 <span>AI AGENT　 /　只读原图 · 独立生成</span><button id="preferences">模型设置</button></header>
 <main>
@@ -71,7 +82,7 @@ dialog::backdrop{background:#0b233a75}
 <small>运行 Start-Agent.cmd，允许本扩展外部交互。网表仅传给 127.0.0.1 上的配对服务。</small>
 <div id="apiControls" hidden><button type="button" id="apiSettings">选择或配置模型</button><strong id="currentModel">请先选择模型</strong></div>
 <div id="ai" hidden><label for="goal">要找哪个接口？</label><textarea rows="2" id="goal" maxlength="500" placeholder="如：只查六针 SPI，核对片选和时钟"></textarea>
-<label><input type="checkbox" id="agree"> 同意向所选模型发送需求、器件及引脚网络摘要</label></div></div>
+<label><input type="checkbox" id="agree"> 同意向所选模型发送需求、器件及引脚网络摘要和后续规划对话</label></div></div>
 <button type="submit" id="scan" class="primary">读取并分析</button></form>
 <small>仅检查当前原理图所属图页并执行 DRC。其他版本请逐张切换检查。请等分析结束再切换图纸。导入网表与示例不执行源图 DRC。</small>
 </aside>
@@ -84,6 +95,22 @@ dialog::backdrop{background:#0b233a75}
 <div id="choice"><label for="pairs">接口组合</label><select id="pairs"></select>
 <div id="reason"></div><div id="landViews" style="display:flex;gap:12px"></div>
 <table><thead><tr><th>左脚</th><th>网络</th><th>功能</th><th>右脚</th><th>网络</th><th>判据</th></tr></thead><tbody id="pins"></tbody></table>
+<div id="conversation" hidden>
+<h2>03　接线决策</h2>
+<small id="dialogueHelp"></small>
+<div id="dialogue" aria-live="polite"></div>
+<div class="choiceLine">
+<label><input type="checkbox" id="rewire" checked> 允许换线</label>
+<label><input type="checkbox" id="adapter" checked> 允许加转接板</label>
+</div>
+<div id="followup">
+<label for="message">补充需求</label>
+<textarea rows="2" maxlength="500" id="message" placeholder="例如：两端已灌胶，请保留现有线缆。"></textarea>
+<small>本轮需求、同一目标的历史约束与映射概况会发送给已选模型。不会发送封装源文件。</small>
+</div>
+<label><input id="autoBuild" type="checkbox"> 若建议转接，本轮自动生成独立工程并执行双项 DRC</label>
+<button id="next" class="primary">按当前约束规划</button>
+</div>
 <div id="check"></div>
 <div id="boardView" hidden><label for="layer">布局预览 · 顶层橙色 / 底层蓝色</label>
 <div class="row"><select id="layer"><option value="0">双层叠加</option><option value="1">顶层</option><option value="2">底层</option></select><select id="route" aria-label="高亮网络"></select></div>
@@ -91,6 +118,15 @@ dialog::backdrop{background:#0b233a75}
 </div>
 <div class="row"><button id="build" class="primary" hidden>生成原理图与 PCB</button><button id="save" hidden>保存工程 ZIP</button><button id="report">保存分析报告</button></div>
 <small>有原封装数据时复用实际焊盘，否则只提供通用排针示意。须另核机械、电气与通信条件，请勿直接据此上电。</small>
+<div id="recovery" hidden>
+<h2>04　断线诊断与自动修复</h2>
+<small>以本次生成的转接板为基准。选取该板改动后的 P1.esch2 或 PCB1.epcb2（可同时选）。仅恢复原线段和过孔，保留源文件，前后均由本机 EDA 回读。基准有效期 15 分钟。</small>
+<label for="edits">选择待检查的转接副本</label>
+<input type="file" id="edits" accept=".esch2,.epcb2" multiple>
+<button id="fix">检查并修复副本</button>
+<div id="fixResult" role="status"></div>
+<button hidden id="saveFixed" class="primary">保存修复工程与复验记录</button>
+</div>
 <details><summary>查看接口清单、同网引脚及判断过程</summary><div id="trace"></div></details>
 </div></section></main>
 <dialog id="modelsDialog" aria-labelledby="modelTitle">
